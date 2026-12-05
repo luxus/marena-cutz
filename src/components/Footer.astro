@@ -1,59 +1,63 @@
 ---
-import { getEntry } from 'astro:content';
 import InstagramIcon from './InstagramIcon.astro';
 import Logo from './Logo.astro';
 import ThemeSwitcher from './ThemeSwitcher.svelte';
 import TikTokIcon from './TikTokIcon.astro';
+import type { StudioSiteData } from '../lib/cms';
 
-const settingsEntry = await getEntry('settings', 'settings');
-const s = settingsEntry!.data;
+interface Props {
+  data: StudioSiteData;
+}
+
+const { data } = Astro.props;
+const { settings } = data;
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-outline-variant bg-background px-5 py-10 pb-28 md:pb-10">
+<footer
+  class="border-t border-outline-variant bg-surface px-4 py-10 pb-28 md:px-6 md:py-12 md:pb-12"
+>
   <div class="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-center md:justify-between">
-    <div>
+    <div class="space-y-2">
       <a
         href="/"
-        class="inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        class="inline-flex rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <Logo alt={`${s.name} – ${s.tagline}`} class="site-logo-footer" />
+        <Logo alt={`${settings.name} – ${settings.tagline}`} class="site-logo-footer" />
       </a>
-      <div class="mt-4 text-xs text-on-surface-variant opacity-70 space-y-0.5">
-        <div>{s.address}</div>
-        <div>{s.zipCity}</div>
-      </div>
+      <p class="font-mono-num text-xs text-on-surface-variant">
+        {settings.address} · {settings.zipCity}
+      </p>
     </div>
-    <p class="text-xs tracking-widest text-on-surface-variant uppercase">
-      © {year} {s.name}. Alle Rechte vorbehalten.
-    </p>
-    <div class="flex items-center gap-4 text-xs tracking-widest text-on-surface-variant">
-      <a href="/impressum/" class="nav-link hover:text-primary">Impressum</a>
-      <a href="/datenschutz/" class="nav-link hover:text-primary">Datenschutz</a>
 
-      <div class="flex gap-3 pl-3 border-l border-outline-variant text-on-surface-variant">
+    <p class="text-xs text-on-surface-variant">
+      © {year}
+      {settings.name}. Alle Rechte vorbehalten.
+    </p>
+
+    <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-on-surface-variant">
+      <a href="/impressum/" class="transition-colors hover:text-on-surface">Impressum</a>
+      <a href="/datenschutz/" class="transition-colors hover:text-on-surface">Datenschutz</a>
+
+      <div class="flex items-center gap-2 pl-3 border-l border-outline-variant">
         <a
-          href={s.instagramUrl}
+          href={settings.instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Instagram"
-          class="social-icon-link hover:text-primary"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-background text-on-surface-variant transition-colors hover:border-outline hover:text-on-surface"
         >
-          <InstagramIcon />
+          <InstagramIcon class="h-4 w-4" />
         </a>
         <a
-          href={s.tiktokUrl}
+          href={settings.tiktokUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="TikTok"
-          class="social-icon-link hover:text-primary"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-background text-on-surface-variant transition-colors hover:border-outline hover:text-on-surface"
         >
-          <TikTokIcon />
+          <TikTokIcon class="h-4 w-4" />
         </a>
-      </div>
-
-      <!-- Light/dark toggle (architectural theme only; more themes may return later) -->
-      <div class="pl-3 border-l border-outline-variant">
         <ThemeSwitcher client:idle />
       </div>
     </div>

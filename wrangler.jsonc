@@ -1,17 +1,43 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "compatibility_date": "2026-07-02",
-  "compatibility_flags": [
-    "nodejs_compat",
-    "global_fetch_strictly_public"
-  ],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "name": "marena-cutz",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "./src/worker.ts",
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
   },
   "observability": {
-    "enabled": true
-  }
+    "enabled": true,
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "marena-cutz",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "marena-cutz-media",
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "EMDASH_ROOMS",
+        "class_name": "EmDashRoom",
+      },
+    ],
+  },
+  "exports": {
+    "EmDashRoom": {
+      "type": "durable-object",
+      "storage": "sqlite",
+    },
+  },
+  "triggers": {
+    "crons": ["* * * * *"],
+  },
 }

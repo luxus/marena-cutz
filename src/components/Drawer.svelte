@@ -55,7 +55,6 @@
     }
   }
 
-  // Focus management: move into dialog on open, restore on close.
   $effect(() => {
     if (!open) return;
 
@@ -77,9 +76,6 @@
     };
   });
 
-  // Portal action: moves the element into document.body so fixed positioning
-  // is never clipped by an ancestor overflow/transform.
-  // Uses $effect teardown per Svelte 5 current practice.
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
     $effect(() => () => node.remove());
@@ -89,58 +85,58 @@
 <svelte:window onkeydown={onKeydown} />
 
 {#if open}
-  <!-- Backdrop -->
   <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
   <div
     use:portal
-    class="drawer-backdrop fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm"
+    class="drawer-backdrop fixed inset-0 z-[100] bg-black/55 backdrop-blur-sm"
     onclick={close}
     aria-hidden="true"
   ></div>
 
-  <!-- Sheet: full-width on mobile, centered max-w-lg on desktop -->
   <div
     use:portal
-    bind:this={panel}
-    role="dialog"
-    aria-modal="true"
-    aria-label={title}
-    tabindex="-1"
-    class="drawer-sheet fixed bottom-0 z-[101] max-h-[85dvh] overflow-y-auto border border-outline-variant bg-surface outline-none"
-    style="left: 50%; transform: translateX(-50%); width: min(100%, 32rem);"
+    class="fixed inset-0 z-[101] flex items-end sm:items-center justify-center sm:p-4 pointer-events-none"
   >
-    <!-- Handle -->
-    <div class="flex justify-center pt-3 pb-1">
-      <div class="h-1 w-10 rounded-full bg-outline-variant"></div>
-    </div>
+    <div
+      bind:this={panel}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      tabindex="-1"
+      class="drawer-sheet pointer-events-auto w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-outline-variant bg-surface text-on-surface shadow-2xl outline-none"
+    >
+      <div class="flex justify-center pt-3 pb-1 sm:hidden">
+        <div class="h-1 w-10 rounded-full bg-outline-variant"></div>
+      </div>
 
-    <!-- Header -->
-    <div class="flex items-center justify-between border-b border-outline-variant px-5 py-4">
-      <h2 class="text-label-caps text-on-surface">{title}</h2>
-      <button
-        type="button"
-        onclick={close}
-        aria-label="Schließen"
-        class="grid h-8 w-8 place-items-center text-on-surface-variant hover:text-on-surface transition-colors"
+      <div
+        class="flex items-center justify-between gap-4 border-b border-outline-variant px-6 py-4"
       >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          aria-hidden="true"
+        <h2 class="font-display text-lg font-bold tracking-tight text-on-surface">{title}</h2>
+        <button
+          type="button"
+          onclick={close}
+          aria-label="Schließen"
+          class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-outline-variant bg-surface-subtle text-on-surface-variant hover:border-outline hover:text-on-surface transition-colors cursor-pointer"
         >
-          <path d="M18 6L6 18M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
 
-    <!-- Content -->
-    <div class="px-5 py-6">
-      {@render children?.()}
+      <div class="px-6 py-6">
+        {@render children?.()}
+      </div>
     </div>
   </div>
 {/if}

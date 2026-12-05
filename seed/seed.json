@@ -1,0 +1,494 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "defaultLocale": "de-CH",
+  "meta": {
+    "name": "Marena Cutz",
+    "description": "Modern Barber in Bülach — Haarschnitte, Fades, Bartpflege & Styles",
+    "author": "Angelo Marena"
+  },
+  "settings": {
+    "title": "Marena Cutz",
+    "tagline": "Modern Barber in Bülach",
+    "timezone": "Europe/Zurich",
+    "seo": {
+      "titleSeparator": "·"
+    }
+  },
+  "collections": [
+    {
+      "slug": "site_config",
+      "label": "Studio & Infos",
+      "labelSingular": "Studio-Konfiguration",
+      "supports": ["drafts", "revisions"],
+      "fields": [
+        { "slug": "title", "label": "Studio-Name", "type": "string", "required": true },
+        { "slug": "tagline", "label": "Tagline", "type": "string" },
+        { "slug": "eyebrow", "label": "Hero Eyebrow", "type": "string" },
+        { "slug": "headline", "label": "Hero Headline", "type": "string", "required": true },
+        { "slug": "subheadline", "label": "Hero Subheadline", "type": "text" },
+        { "slug": "hero_image", "label": "Hero Bild", "type": "image" },
+        { "slug": "about_title", "label": "Über uns Titel", "type": "string" },
+        { "slug": "about_text", "label": "Über uns Text", "type": "text" },
+        { "slug": "owner", "label": "Inhaber", "type": "string" },
+        { "slug": "address", "label": "Adresse", "type": "string" },
+        { "slug": "zip_city", "label": "PLZ & Ort", "type": "string" },
+        { "slug": "phone", "label": "Telefon", "type": "string" },
+        { "slug": "email", "label": "E-Mail", "type": "string" },
+        { "slug": "booking_url", "label": "Buchungs-URL", "type": "url" },
+        { "slug": "instagram_url", "label": "Instagram URL", "type": "url" },
+        { "slug": "tiktok_url", "label": "TikTok URL", "type": "url" },
+        { "slug": "maps_url", "label": "Google Maps URL", "type": "url" },
+        {
+          "slug": "opening_hours",
+          "label": "Öffnungszeiten",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              { "slug": "day", "label": "Tag", "type": "string", "required": true },
+              { "slug": "hours", "label": "Zeiten", "type": "string", "required": true }
+            ]
+          }
+        },
+        {
+          "slug": "payment_methods",
+          "label": "Zahlungsmittel",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              { "slug": "name", "label": "Name", "type": "string", "required": true },
+              { "slug": "enabled", "label": "Aktiv", "type": "boolean" }
+            ]
+          }
+        },
+        { "slug": "booking_title", "label": "Buchung Modal Titel", "type": "string" },
+        { "slug": "booking_payment_note", "label": "Zahlungshinweis", "type": "string" },
+        { "slug": "booking_availability_title", "label": "Verfügbarkeit Titel", "type": "string" },
+        { "slug": "booking_availability_text", "label": "Verfügbarkeit Text", "type": "text" },
+        { "slug": "booking_cancellation_title", "label": "Terminabsagen Titel", "type": "string" },
+        { "slug": "booking_cancellation_text", "label": "Terminabsagen Text", "type": "text" },
+        { "slug": "booking_cta_label", "label": "Buchung CTA Text", "type": "string" },
+        { "slug": "booking_cancel_label", "label": "Abbrechen Text", "type": "string" },
+        { "slug": "parking_title", "label": "Anfahrt & Parken Titel", "type": "string" },
+        { "slug": "parking_entrance", "label": "Eingang Hinweis", "type": "text" },
+        { "slug": "parking_info", "label": "Parkplätze Hinweis", "type": "text" },
+        { "slug": "parking_transit", "label": "ÖV Hinweis", "type": "text" },
+        { "slug": "parking_image", "label": "Parkplatz Foto", "type": "image" },
+        { "slug": "location_map_image", "label": "Standort Karte Bild", "type": "image" }
+      ]
+    },
+    {
+      "slug": "barbers",
+      "label": "Barbers",
+      "labelSingular": "Barber",
+      "supports": ["drafts", "revisions"],
+      "fields": [
+        { "slug": "name", "label": "Name", "type": "string", "required": true, "searchable": true },
+        { "slug": "position", "label": "Position", "type": "string" },
+        {
+          "slug": "chair_accent",
+          "label": "Stuhl-Akzentfarbe",
+          "type": "select",
+          "options": ["tangerine", "teal", "pink"]
+        },
+        { "slug": "sort_order", "label": "Reihenfolge", "type": "integer" },
+        { "slug": "bio", "label": "Über", "type": "text" },
+        { "slug": "portrait", "label": "Portrait", "type": "image" },
+        { "slug": "fallback_image", "label": "Lokaler Bildpfad", "type": "string" },
+        {
+          "slug": "services",
+          "label": "Preise & Services",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              { "slug": "name", "label": "Service", "type": "string", "required": true },
+              { "slug": "duration", "label": "Dauer", "type": "string" },
+              { "slug": "price", "label": "Preis", "type": "string", "required": true },
+              { "slug": "featured", "label": "Hervorgehoben", "type": "boolean" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "social_posts",
+      "label": "Cuts & Social",
+      "labelSingular": "Social Post",
+      "supports": ["drafts"],
+      "fields": [
+        { "slug": "title", "label": "Titel / Alt-Text", "type": "string", "required": true },
+        {
+          "slug": "platform",
+          "label": "Plattform",
+          "type": "select",
+          "required": true,
+          "options": ["Instagram", "TikTok"]
+        },
+        { "slug": "permalink", "label": "Link zum Post", "type": "url", "required": true },
+        { "slug": "image", "label": "Bild", "type": "image" },
+        { "slug": "fallback_image", "label": "Lokaler Bildpfad", "type": "string" },
+        { "slug": "sort_order", "label": "Reihenfolge", "type": "integer" },
+        { "slug": "featured", "label": "Featured", "type": "boolean" }
+      ]
+    },
+    {
+      "slug": "pages",
+      "label": "Seiten",
+      "labelSingular": "Seite",
+      "supports": ["drafts", "revisions", "seo"],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Titel",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        { "slug": "content", "label": "Inhalt", "type": "portableText", "searchable": true }
+      ]
+    }
+  ],
+  "content": {
+    "site_config": [
+      {
+        "id": "site-main",
+        "slug": "main",
+        "status": "published",
+        "data": {
+          "title": "Marena Cutz",
+          "tagline": "Modern Barber",
+          "eyebrow": "Bülach · Kasernenstrasse 4",
+          "headline": "Clean Cuts. Sharp Fades.",
+          "subheadline": "Präzise Fades, klare Konturen, Dauerwellen und Styles — direkt im Studio in Bülach.",
+          "about_title": "Über uns",
+          "about_text": "Details machen den Unterschied. Jeder Cut sitzt: saubere Übergänge, klare Konturen und ein Look, der zu dir passt. Kein Zufall. Nur Qualität.",
+          "owner": "Angelo Marena",
+          "address": "Kasernenstrasse 4",
+          "zip_city": "8180 Bülach",
+          "phone": "+41799104725",
+          "email": "marenacutz@gmail.com",
+          "booking_url": "https://one.localsearch.ch/site/marenacutz/online-scheduling?utm_source=ig&utm_medium=social&utm_content=link_in_bio",
+          "instagram_url": "https://www.instagram.com/marenacutz/",
+          "tiktok_url": "https://www.tiktok.com/@marenacutz",
+          "maps_url": "https://www.google.com/maps/search/?api=1&query=Marena+Cutz+Kasernenstrasse+4+8180+B%C3%BClach",
+          "opening_hours": [
+            { "day": "Montag", "hours": "Geschlossen" },
+            { "day": "Dienstag", "hours": "09:00–19:00" },
+            { "day": "Mittwoch", "hours": "09:00–19:00" },
+            { "day": "Donnerstag", "hours": "09:00–19:00" },
+            { "day": "Freitag", "hours": "09:00–19:00" },
+            { "day": "Samstag", "hours": "09:00–16:00" },
+            { "day": "Sonntag", "hours": "Geschlossen" }
+          ],
+          "payment_methods": [
+            { "name": "Bar", "enabled": true },
+            { "name": "TWINT", "enabled": false }
+          ],
+          "booking_title": "Wichtige Hinweise zur Terminbuchung",
+          "booking_payment_note": "Nur Barzahlung möglich",
+          "booking_availability_title": "Termine & Walk-ins",
+          "booking_availability_text": "Alle Termine sind online direkt buchbar — 3 Wochen im Voraus, jederzeit einsehbar. Walk-ins sind leider nur sehr begrenzt möglich, daher empfehlen wir dringend eine Terminbuchung.",
+          "booking_cancellation_title": "Terminvereinbarungen",
+          "booking_cancellation_text": "Bei Nicht-Erscheinen oder Verspätung von mehr als 10 Minuten wird der Termin in Rechnung gestellt. Bitte sage Termine mindestens 24 Stunden im Voraus ab, damit andere Kunden nachrücken können.",
+          "booking_cta_label": "Ich habe verstanden — Termin buchen",
+          "booking_cancel_label": "Abbrechen",
+          "parking_title": "Hinweise zur Anfahrt & Parken",
+          "parking_entrance": "Der Eingang befindet sich direkt an der Kasernenstrasse 4. Das Klingelschild trägt den Namen Marena Cutz.",
+          "parking_info": "Direkt vor dem Gebäude stehen 3 kostenlose Kurzparkplätze zur Verfügung. Weitere kostenpflichtige Parkplätze sind in der direkten Umgebung verfügbar.",
+          "parking_transit": "Bahnhof Bülach — ca. 10 Minuten zu Fuss."
+        }
+      }
+    ],
+    "barbers": [
+      {
+        "id": "barber-angelo",
+        "slug": "angelo",
+        "status": "published",
+        "data": {
+          "name": "Angelo",
+          "position": "Master Barber",
+          "chair_accent": "tangerine",
+          "sort_order": 1,
+          "bio": "Mit jahrelanger Erfahrung und dem Auge fürs Detail sorgt Angelo für präzise Schnitte und perfekte Fades. Ein Master Barber, der sein Handwerk versteht.",
+          "fallback_image": "/images/angelo.jpg",
+          "services": [
+            { "name": "Haarschnitt", "duration": "30 min", "price": "45 CHF", "featured": true },
+            {
+              "name": "Haarschnitt inkl. Kinnbart",
+              "duration": "30 min",
+              "price": "50 CHF",
+              "featured": false
+            },
+            {
+              "name": "Haarschnitt inkl. Vollbart",
+              "duration": "1 Stunde",
+              "price": "60 CHF",
+              "featured": false
+            },
+            {
+              "name": "Haarschnitt bis 15J.",
+              "duration": "30 min",
+              "price": "35 CHF",
+              "featured": false
+            },
+            {
+              "name": "Blonde-Strähnen inkl. Haarschnitt",
+              "duration": "5 Stunden",
+              "price": "200 CHF",
+              "featured": false
+            },
+            {
+              "name": "Dauerwelle inkl. Haarschnitt",
+              "duration": "2 Stunden 30 min",
+              "price": "170 CHF",
+              "featured": false
+            },
+            { "name": "Full Blond", "duration": "5 Stunden", "price": "250 CHF", "featured": false }
+          ]
+        }
+      },
+      {
+        "id": "barber-eros",
+        "slug": "eros",
+        "status": "published",
+        "data": {
+          "name": "Eros",
+          "position": "Barber",
+          "chair_accent": "teal",
+          "sort_order": 2,
+          "bio": "Eros bringt frische Energie und moderne Technik in jeden Cut. Spezialisiert auf präzise Haarschnitte und stylische Looks.",
+          "fallback_image": "/images/eros.jpg",
+          "services": [
+            { "name": "Haarschnitt", "duration": "45 min", "price": "35 CHF", "featured": true },
+            {
+              "name": "Haarschnitt bis 15J.",
+              "duration": "45 min",
+              "price": "30 CHF",
+              "featured": false
+            },
+            {
+              "name": "Haarschnitt inkl. Bart",
+              "duration": "45 min",
+              "price": "45 CHF",
+              "featured": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "barber-sean",
+        "slug": "sean",
+        "status": "draft",
+        "data": {
+          "name": "Sean",
+          "position": "Barber",
+          "chair_accent": "pink",
+          "sort_order": 3,
+          "bio": "Sean ist ein leidenschaftlicher Barber, der sich auf saubere Übergänge und moderne Stylings spezialisiert hat.",
+          "fallback_image": "/images/sean.jpg",
+          "services": [
+            { "name": "Haarschnitt", "duration": "45 min", "price": "25 CHF", "featured": true },
+            {
+              "name": "Haarschnitt + Bart",
+              "duration": "45 min",
+              "price": "30 CHF",
+              "featured": false
+            }
+          ]
+        }
+      }
+    ],
+    "social_posts": [
+      {
+        "id": "social-1",
+        "slug": "instagram-crop-fade",
+        "status": "published",
+        "data": {
+          "title": "Clean Crop Fade — Instagram Cut",
+          "platform": "Instagram",
+          "permalink": "https://www.instagram.com/p/DXjDIcbjLd0/",
+          "fallback_image": "/images/instagram-dxjdicbjld0-browser.jpg",
+          "sort_order": 1,
+          "featured": true
+        }
+      },
+      {
+        "id": "social-2",
+        "slug": "tiktok-taper-fade",
+        "status": "published",
+        "data": {
+          "title": "Sharp Taper Fade — TikTok Clip",
+          "platform": "TikTok",
+          "permalink": "https://www.tiktok.com/@marenacutz/video/7559314663998278934",
+          "fallback_image": "/images/tiktok-7559314663998278934.jpg",
+          "sort_order": 2,
+          "featured": false
+        }
+      },
+      {
+        "id": "social-3",
+        "slug": "instagram-textured-cut",
+        "status": "published",
+        "data": {
+          "title": "Textured Cut & Styling — Instagram Reel",
+          "platform": "Instagram",
+          "permalink": "https://www.instagram.com/reel/DXw-HmiMrPk/",
+          "fallback_image": "/images/instagram-dxwhmimrpk-browser.jpg",
+          "sort_order": 3,
+          "featured": false
+        }
+      },
+      {
+        "id": "social-4",
+        "slug": "tiktok-blonde-highlights",
+        "status": "published",
+        "data": {
+          "title": "Blonde Strähnen & Taper — TikTok Clip",
+          "platform": "TikTok",
+          "permalink": "https://www.tiktok.com/@marenacutz/video/7573325880508927254",
+          "fallback_image": "/images/tiktok-7573325880508927254.jpg",
+          "sort_order": 4,
+          "featured": false
+        }
+      },
+      {
+        "id": "social-5",
+        "slug": "instagram-dauerwelle",
+        "status": "published",
+        "data": {
+          "title": "Dauerwelle Inspiration — Instagram Reel",
+          "platform": "Instagram",
+          "permalink": "https://www.instagram.com/reel/DXBxNZ7jEFD/",
+          "fallback_image": "/images/instagram-dxbxnz7jefd-browser.jpg",
+          "sort_order": 5,
+          "featured": false
+        }
+      },
+      {
+        "id": "social-6",
+        "slug": "tiktok-middle-part",
+        "status": "published",
+        "data": {
+          "title": "Textured Flow & Scissor Cut — TikTok Clip",
+          "platform": "TikTok",
+          "permalink": "https://www.tiktok.com/@marenacutz/video/7592735864283827478",
+          "fallback_image": "/images/tiktok-7592735864283827478.jpg",
+          "sort_order": 6,
+          "featured": false
+        }
+      }
+    ],
+    "pages": [
+      {
+        "id": "page-impressum",
+        "slug": "impressum",
+        "status": "published",
+        "data": {
+          "title": "Impressum",
+          "content": [
+            {
+              "_type": "block",
+              "style": "h2",
+              "children": [{ "_type": "span", "text": "Marena Cutz" }]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Angelo Marena · Kasernenstrasse 4 · 8180 Bülach · Schweiz"
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Telefon: +41 79 910 47 25 · E-Mail: marenacutz@gmail.com"
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "h2",
+              "children": [{ "_type": "span", "text": "Verantwortlich für den Inhalt" }]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [{ "_type": "span", "text": "Angelo Marena" }]
+            }
+          ]
+        }
+      },
+      {
+        "id": "page-datenschutz",
+        "slug": "datenschutz",
+        "status": "published",
+        "data": {
+          "title": "Datenschutz",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Diese Datenschutzerklärung informiert darüber, welche Personendaten beim Besuch dieser Website bearbeitet werden."
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "h2",
+              "children": [{ "_type": "span", "text": "Zugriffsdaten" }]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Beim Besuch der Website können technische Daten wie IP-Adresse, Datum, Uhrzeit, Browser, Betriebssystem und aufgerufene Seiten verarbeitet werden. Diese Daten dienen dem sicheren und stabilen Betrieb der Website."
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "h2",
+              "children": [{ "_type": "span", "text": "Externe Links" }]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Diese Website kann Links zu externen Diensten enthalten, zum Beispiel Buchung, Google Maps, Instagram oder TikTok. Beim Öffnen dieser Links gelten die Datenschutzbestimmungen der jeweiligen Anbieter."
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "h2",
+              "children": [{ "_type": "span", "text": "Rechte" }]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Betroffene Personen können Auskunft, Berichtigung oder Löschung ihrer Personendaten verlangen, soweit gesetzlich vorgesehen."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

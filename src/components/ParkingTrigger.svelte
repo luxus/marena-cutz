@@ -2,20 +2,20 @@
   import { parkingDrawer } from '../lib/ui.svelte.js';
 
   let {
-    class: className = '',
+    extraClass = '',
     label = 'Hinweise zur Anfahrt & Parken',
-  }: { class?: string; label?: string } = $props();
+  }: { extraClass?: string; label?: string } = $props();
 </script>
 
 <button
   type="button"
   aria-haspopup="dialog"
   onclick={() => (parkingDrawer.open = true)}
-  class="group/parking inline-flex items-center gap-2 text-label-caps text-on-surface-variant hover:text-primary transition-colors duration-150 {className}"
+  class="btn-studio-secondary {extraClass}"
 >
   <svg
-    width="14"
-    height="14"
+    width="15"
+    height="15"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -24,7 +24,8 @@
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 3" />
+    <rect x="3" y="3" width="18" height="18" rx="4" />
+    <path d="M9 17V7h4a3 3 0 0 1 0 6H9" />
   </svg>
-  <span class="nav-link group-hover/parking:[&::after]:scale-x-100">{label}</span>
+  <span>{label}</span>
 </button>

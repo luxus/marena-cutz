@@ -1,0 +1,179 @@
+---
+import { Image } from 'emdash/ui';
+import MailIcon from './MailIcon.astro';
+import MapPinIcon from './MapPinIcon.astro';
+import OpeningHours from './OpeningHours.svelte';
+import ParkingTrigger from './ParkingTrigger.svelte';
+import PhoneIcon from './PhoneIcon.astro';
+import type { StudioSiteData } from '../lib/cms';
+
+interface Props {
+  data: StudioSiteData;
+}
+
+const { data } = Astro.props;
+const { about, settings, parking, siteConfigEdit } = data;
+---
+
+<!-- Band 1: Über uns, Kontakt & Live-Öffnungszeiten -->
+<section id="ueber" class="border-t border-outline-variant py-16 md:py-24">
+  <div class="mx-auto max-w-7xl px-4 md:px-6">
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+      <div class="scroll-reveal lg:col-span-6 space-y-6">
+        <div>
+          <p class="text-studio-kicker text-accent" {...siteConfigEdit?.about_title}>
+            {about.title}
+          </p>
+          <h2 class="text-studio-heading mt-2 text-3xl uppercase md:text-5xl text-on-surface">
+            Kein Zufall. Nur Qualität.
+          </h2>
+        </div>
+
+        <p
+          class="text-lg leading-relaxed text-on-surface-variant md:text-xl"
+          {...siteConfigEdit?.about_text}
+        >
+          {about.text}
+        </p>
+
+        <div class="rounded-2xl border border-outline-variant bg-surface p-5 space-y-4">
+          <div class="flex items-center justify-between gap-4 border-b border-outline-variant pb-3">
+            <span class="text-studio-kicker text-on-surface-variant">Inhaber</span>
+            <span class="font-semibold text-on-surface" {...siteConfigEdit?.owner}>
+              {settings.owner}
+            </span>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            <a
+              href={`tel:${settings.phone}`}
+              class="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-subtle/60 px-4 py-3 text-sm font-medium text-on-surface transition-colors hover:border-on-surface"
+            >
+              <PhoneIcon class="h-4 w-4 shrink-0 text-accent" />
+              <span class="font-mono-num text-[13px] truncate">{settings.phone}</span>
+            </a>
+            <a
+              href={`mailto:${settings.email}`}
+              class="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-subtle/60 px-4 py-3 text-sm font-medium text-on-surface transition-colors hover:border-on-surface"
+            >
+              <MailIcon class="h-4 w-4 shrink-0 text-accent" />
+              <span class="truncate">{settings.email}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-reveal lg:col-span-6">
+        <OpeningHours client:load openingHours={about.openingHours} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Band 2: Standort, Anfahrt & Parken -->
+<section id="standort" class="border-t border-outline-variant py-16 md:py-24">
+  <div class="mx-auto max-w-7xl px-4 md:px-6">
+    <div class="scroll-reveal mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="text-studio-kicker text-accent">Bülach · Zürich Unterland</p>
+        <h2 class="text-studio-heading mt-2 text-4xl uppercase md:text-6xl text-on-surface">
+          Standort &amp; Anfahrt
+        </h2>
+      </div>
+      <p class="font-mono-num text-sm text-on-surface-variant">
+        {settings.address}, {settings.zipCity}
+      </p>
+    </div>
+
+    <div
+      class="scroll-reveal overflow-hidden rounded-2xl border border-outline-variant bg-surface grid grid-cols-1 lg:grid-cols-[1.4fr_1fr]"
+    >
+      <a
+        href={settings.mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Route zu ${settings.name} auf Google Maps öffnen`}
+        class="group relative block min-h-[280px] lg:min-h-[420px] overflow-hidden bg-surface-subtle"
+        {...siteConfigEdit?.location_map_image}
+      >
+        {
+          parking.mapImage.cmsImage ? (
+            <Image
+              image={parking.mapImage.cmsImage}
+              alt={parking.mapImage.alt}
+              class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+          ) : (
+            <img
+              src={parking.mapImage.src}
+              alt={parking.mapImage.alt}
+              loading="lazy"
+              class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+          )
+        }
+
+        <div
+          class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 md:p-5 text-white"
+        >
+          <span
+            class="inline-flex items-center gap-2 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-medium backdrop-blur-sm"
+          >
+            <MapPinIcon class="h-3.5 w-3.5 text-accent" />
+            <span>{settings.address}, {settings.zipCity}</span>
+          </span>
+          <span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-black">
+            Route ↗
+          </span>
+        </div>
+      </a>
+
+      <div class="flex flex-col justify-between gap-6 p-6 md:p-8">
+        <div class="space-y-4">
+          <div class="space-y-1 border-b border-outline-variant pb-4">
+            <h3 class="text-studio-kicker text-on-surface">Eingang</h3>
+            <p
+              class="text-sm leading-relaxed text-on-surface-variant"
+              {...siteConfigEdit?.parking_entrance}
+            >
+              {parking.entrance}
+            </p>
+          </div>
+
+          <div class="space-y-1 border-b border-outline-variant pb-4">
+            <h3 class="text-studio-kicker text-on-surface">Parkplätze</h3>
+            <p
+              class="text-sm leading-relaxed text-on-surface-variant"
+              {...siteConfigEdit?.parking_info}
+            >
+              {parking.parking}
+            </p>
+          </div>
+
+          <div class="space-y-1">
+            <h3 class="text-studio-kicker text-on-surface">ÖV</h3>
+            <p
+              class="text-sm leading-relaxed text-on-surface-variant"
+              {...siteConfigEdit?.parking_transit}
+            >
+              {parking.transit}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2.5 pt-2">
+          <a
+            href={settings.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-studio-primary w-full justify-between"
+          >
+            <span>In Google Maps öffnen</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <ParkingTrigger client:visible label={parking.title} extraClass="w-full justify-center" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

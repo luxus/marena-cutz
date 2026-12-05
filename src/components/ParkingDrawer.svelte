@@ -20,23 +20,33 @@
 </script>
 
 <Drawer bind:open={parkingDrawer.open} {title}>
-  <div class="space-y-6 text-on-surface-variant text-sm leading-relaxed">
+  <div class="space-y-4 text-sm leading-relaxed">
     {#if entrance}
-      <div class="space-y-2">
-        <h3 class="text-label-caps !text-on-surface">Eingang</h3>
-        <p>{entrance}</p>
+      <div class="rounded-2xl border border-outline-variant bg-surface-subtle/60 p-4 space-y-1">
+        <h3 class="text-studio-kicker text-on-surface">Eingang</h3>
+        <p class="text-on-surface-variant">{entrance}</p>
       </div>
     {/if}
     {#if parking}
-      <div class="space-y-2">
-        <h3 class="text-label-caps !text-on-surface">Parkplätze</h3>
-        <p>{parking}</p>
+      <div class="rounded-2xl border border-outline-variant bg-surface-subtle/60 p-4 space-y-1">
+        <h3 class="text-studio-kicker text-on-surface">Parkplätze</h3>
+        <p class="text-on-surface-variant">{parking}</p>
       </div>
     {/if}
     {#if transit}
-      <div class="space-y-2">
-        <h3 class="text-label-caps !text-on-surface">ÖV</h3>
-        <p>{transit}</p>
+      <div class="rounded-2xl border border-outline-variant bg-surface-subtle/60 p-4 space-y-1">
+        <h3 class="text-studio-kicker text-on-surface">ÖV</h3>
+        <p class="text-on-surface-variant">{transit}</p>
+      </div>
+    {/if}
+    {#if image}
+      <div class="overflow-hidden rounded-2xl border border-outline-variant">
+        <img
+          src={image}
+          alt="Parkplatz vor dem Studio"
+          class="w-full object-cover"
+          loading="lazy"
+        />
       </div>
     {/if}
     {#if mapsUrl}
@@ -44,34 +54,11 @@
         href={mapsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="mt-2 inline-flex items-center gap-2 border border-outline-variant px-4 py-3 text-label-caps text-on-surface hover:border-primary hover:text-primary transition-colors"
+        class="btn-studio-primary w-full justify-between"
       >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          ><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle
-            cx="12"
-            cy="10"
-            r="3"
-          /></svg
-        >
-        In Google Maps öffnen
+        <span>In Google Maps öffnen</span>
+        <span aria-hidden="true">↗</span>
       </a>
-    {/if}
-    {#if image}
-      <img
-        src={image}
-        alt="Parkplatz"
-        class="w-full object-cover border border-outline-variant"
-        loading="lazy"
-      />
     {/if}
   </div>
 </Drawer>

@@ -1,77 +1,115 @@
 ---
-import { getEntry } from 'astro:content';
+import { Image } from 'emdash/ui';
 import BookingTrigger from './BookingTrigger.svelte';
-import ReceiptIcon from './ReceiptIcon.astro';
+import type { StudioSiteData } from '../lib/cms';
 
-const homeEntry = await getEntry('home', 'home');
-const c = homeEntry!.data;
+interface Props {
+  data: StudioSiteData;
+}
+
+const { data } = Astro.props;
+const { hero, barbers, siteConfigEdit } = data;
+
+const headlineParts = hero.headline
+  .split(/(?<=\.)\s+/)
+  .map((part) => part.trim())
+  .filter(Boolean);
+
+const lowestPrice =
+  barbers
+    .flatMap((b) =>
+      b.services
+        .filter((s) => !s.name.toLowerCase().includes('15j'))
+        .map((s) => Number.parseInt(s.price, 10))
+    )
+    .filter((n) => !Number.isNaN(n) && n > 0)
+    .sort((a, b) => a - b)[0] ?? 35;
 ---
 
-<section
-  class="hero relative min-h-[700px] lg:min-h-[100vh] overflow-hidden border-b border-outline-variant"
->
-  <!-- Full-bleed background using the same pattern as About/Barber sections -->
-  <div
-    class="absolute inset-0 bg-cover bg-center hero-bg"
-    style="background-image: url('/images/salon-hero-new.png')"
-  >
-  </div>
+<section id="hero" class="pt-24 pb-12 md:pt-32 md:pb-16">
+  <div class="mx-auto max-w-7xl px-4 md:px-6">
+    <!-- Top Swiss Poster Header -->
+    <div class="hero-settle">
+      <div class="mb-5 flex flex-wrap items-center gap-3">
+        <span class="text-studio-kicker text-on-surface-variant" {...siteConfigEdit?.eyebrow}>
+          {hero.eyebrow}
+        </span>
+        <span class="flex items-center gap-1.5" aria-hidden="true">
+          <span class="h-2 w-2 rounded-full bg-chair-teal"></span>
+          <span class="h-2 w-2 rounded-full bg-chair-pink"></span>
+          <span class="h-2 w-2 rounded-full bg-chair-orange"></span>
+        </span>
+      </div>
 
-  <!-- Subtle mouse-following glow -->
-  <div class="mouse-glow absolute inset-0 pointer-events-none"></div>
-
-  <div class="absolute inset-0 hero-overlay"></div>
-  <!-- Content layer: anchored to the bottom with padding -->
-  <div class="relative z-10 min-h-[700px] lg:min-h-[85vh] flex flex-col">
-    <!-- Spacer that pushes content to the bottom -->
-    <div class="flex-1"></div>
-
-    <div class="mx-auto max-w-7xl px-5 pb-16 md:pb-20">
-      <div class="w-full">
-        <p class="hero-text hero-text-1 mb-5 text-label-caps text-secondary">{c.eyebrow}</p>
-
-        <h1
-          class="text-display-lg text-[48px] md:text-[102px] md:line-height-[94px] uppercase overflow-hidden"
-        >
-          <span class="hero-slide hero-slide-left hero-text-2 block">{c.headline}</span>
-        </h1>
-
-        <div class="hero-text hero-text-6 mt-8 flex flex-col gap-4 sm:flex-row">
-          <BookingTrigger
-            client:idle
-            label="Termin buchen"
-            showIcons={true}
-            class="group btn-primary w-full justify-between bg-primary px-8 py-4 sm:w-72 active:scale-[0.982]"
-          />
-
-          <a
-            href="#preise"
-            class="group btn-secondary w-full justify-between px-8 py-4 sm:w-72 active:scale-[0.982]"
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+        <div class="lg:col-span-8">
+          <h1
+            class="text-studio-display text-[clamp(2.9rem,8.4vw,6.75rem)] uppercase text-on-surface"
+            {...siteConfigEdit?.headline}
           >
-            <ReceiptIcon class="h-4 w-4" /> Preise ansehen
-          </a>
+            {
+              headlineParts.length > 1
+                ? headlineParts.map((line, i) => (
+                    <span class:list={['block', i === 1 ? 'text-accent' : '']}>{line}</span>
+                  ))
+                : hero.headline
+            }
+          </h1>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col gap-5">
+          <p
+            class="text-base leading-relaxed text-on-surface-variant md:text-[17px]"
+            {...siteConfigEdit?.subheadline}
+          >
+            {hero.subheadline}
+          </p>
+
+          <div class="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+            <BookingTrigger client:idle label="Termin buchen" extraClass="flex-1 justify-between" />
+            <a href="#preise" class="btn-studio-secondary flex-1 justify-between">
+              <span>Preise ab {lowestPrice} CHF</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- Framed Studio Window (Real Interior Photo, Unobscured) -->
+    <div
+      class="relative mt-8 md:mt-11 overflow-hidden rounded-2xl md:rounded-3xl border border-outline-variant bg-surface-ink"
+      {...siteConfigEdit?.hero_image}
+    >
+      {
+        hero.image.cmsImage ? (
+          <Image
+            image={hero.image.cmsImage}
+            alt={hero.image.alt}
+            priority={true}
+            class="aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] max-h-[560px] w-full object-cover object-center"
+          />
+        ) : (
+          <img
+            src={hero.image.src}
+            alt={hero.image.alt}
+            loading="eager"
+            fetchpriority="high"
+            class="aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] max-h-[560px] w-full object-cover object-center"
+          />
+        )
+      }
+
+      <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-4 py-4 md:px-6 md:py-5 text-white"
+      >
+        <span class="font-mono-num text-[11px] uppercase tracking-wider text-white/90">
+          Studio Bülach · 3 Stühle
+        </span>
+        <span class="font-mono-num text-[11px] uppercase tracking-wider text-white/90">
+          Di–Sa · Nur Barzahlung
+        </span>
+      </div>
+    </div>
   </div>
-
-  <!-- Mouse glow script (works for any .mouse-glow in the page) -->
-  <script>
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll<HTMLElement>('.mouse-glow').forEach((glow) => {
-        const container = glow.closest<HTMLElement>('section') || glow.parentElement;
-
-        if (container) {
-          container.addEventListener('mousemove', (e) => {
-            const rect = container.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-
-            glow.style.setProperty('--mouse-x', `${x}px`);
-            glow.style.setProperty('--mouse-y', `${y}px`);
-          });
-        }
-      });
-    }
-  </script>
 </section>

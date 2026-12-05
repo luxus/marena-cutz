@@ -2,33 +2,44 @@
   import { bookingDrawer } from '../lib/ui.svelte.js';
 
   let {
-    class: className = '',
-    label = 'Termin',
-    showIcons = true,
-  }: { class?: string; label?: string; showIcons?: boolean } = $props();
+    variant = 'primary',
+    size = 'md',
+    extraClass = '',
+    label = 'Termin buchen',
+    showArrow = true,
+  }: {
+    variant?: 'primary' | 'inverted';
+    size?: 'xs' | 'sm' | 'md';
+    extraClass?: string;
+    label?: string;
+    showArrow?: boolean;
+  } = $props();
+
+  const baseClass = $derived(
+    variant === 'inverted'
+      ? 'inline-flex items-center justify-center gap-3 rounded-full bg-white font-semibold text-black transition-colors hover:bg-accent hover:text-white cursor-pointer'
+      : 'btn-studio-primary'
+  );
+
+  const sizeClass = $derived(
+    size === 'xs'
+      ? '!px-5 !py-2.5 !text-xs'
+      : size === 'sm'
+        ? '!px-5 !py-2.5 !text-sm'
+        : variant === 'inverted'
+          ? 'px-7 py-4 text-sm'
+          : ''
+  );
 </script>
 
 <button
   type="button"
   aria-haspopup="dialog"
   onclick={() => (bookingDrawer.open = true)}
-  class={className}
+  class="{baseClass} {sizeClass} {extraClass}"
 >
-  {#if showIcons}
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="4" width="18" height="18" rx="2" />
-      <path d="M16 2v4M8 2v4M3 10h18" />
-    </svg>
+  <span>{label}</span>
+  {#if showArrow}
+    <span aria-hidden="true">↗</span>
   {/if}
-  {label}
 </button>

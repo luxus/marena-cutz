@@ -1,39 +1,88 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { render } from 'astro:content';
+import { PortableText } from 'emdash/ui';
+import BookingDrawer from '../components/BookingDrawer.svelte';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadLegalPage, loadSiteData } from '../lib/cms';
 
-const [entryImp, settingsEntry] = await Promise.all([
-  getEntry('impressum', 'impressum'),
-  getEntry('settings', 'settings'),
+const [data, legal] = await Promise.all([
+  loadSiteData(Astro.locals.emdash?.getPublicMediaUrl),
+  loadLegalPage('impressum'),
 ]);
-const c = entryImp!.data;
-const s = settingsEntry!.data;
-const { Content } = await render(entryImp!);
+
+if (Astro.cache?.enabled) {
+  for (const hint of data.cacheHints) Astro.cache.set(hint);
+  if (legal.cacheHint) Astro.cache.set(legal.cacheHint);
+}
+
+const { settings, booking } = data;
+const renderedLocal = legal.localEntry ? await render(legal.localEntry) : null;
+const LocalContent = renderedLocal?.Content;
 ---
 
-<BaseLayout title={`${c.title} | ${s.name}`}>
-  <Header />
-  <main id="main" class="min-h-screen border-b border-outline-variant bg-surface px-5 py-20">
-    <article class="legal-content mx-auto max-w-3xl">
-      <h1 class="text-headline-lg uppercase">{c.title}</h1>
+<BaseLayout
+  title={`${legal.title} | ${settings.name}`}
+  description={`${legal.title} von ${settings.name} in ${settings.zipCity}.`}
+  siteName={settings.name}
+  content={legal.pageEntry
+    ? { collection: 'pages', id: legal.pageEntry.id, slug: 'impressum' }
+    : undefined}
+>
+  <Header {data} />
+  <main id="main" class="min-h-[75vh] pt-28 pb-20 md:pt-36 md:pb-28">
+    <article class="legal-content mx-auto max-w-3xl px-4 md:px-6">
+      <p class="text-studio-kicker text-accent">Rechtliches</p>
+      <h1
+        class="text-studio-heading mt-2 text-4xl uppercase md:text-6xl text-on-surface"
+        {...legal.pageEntry?.edit?.title}
+      >
+        {legal.title}
+      </h1>
 
-      <h2>{s.name}</h2>
-      <p>
-        {s.owner}<br />
-        {s.address}<br />
-        {s.zipCity}<br />
-        Schweiz
-      </p>
-      <p>
-        Telefon: <a href={`tel:${s.phone}`}>{s.phone}</a><br />
-        E-Mail: <a href={`mailto:${s.email}`}>{s.email}</a>
-      </p>
-
-      <Content />
-      <p>{s.owner}</p>
+      <div class="mt-8 rounded-2xl border border-outline-variant bg-surface p-6 md:p-10">
+        {
+          legal.source === 'emdash' && legal.portableText ? (
+            <div {...legal.pageEntry?.edit?.content}>
+              <PortableText value={legal.portableText} />
+            </div>
+          ) : (
+            <>
+              <h2 class="!mt-0">{settings.name}</h2>
+              <p>
+                {settings.owner}
+                <br />
+                {settings.address}
+                <br />
+                {settings.zipCity}
+                <br />
+                Schweiz
+              </p>
+              <p>
+                Telefon: <a href={`tel:${settings.phone}`}>{settings.phone}</a>
+                <br />
+                E-Mail: <a href={`mailto:${settings.email}`}>{settings.email}</a>
+              </p>
+              {LocalContent && <LocalContent />}
+              <p>{settings.owner}</p>
+            </>
+          )
+        }
+      </div>
     </article>
   </main>
-  <Footer />
+  <Footer {data} />
+  <BookingDrawer
+    client:idle
+    bookingUrl={settings.bookingUrl}
+    drawerTitle={booking.title}
+    paymentNote={booking.paymentNote}
+    availabilityTitle={booking.availabilityTitle}
+    availabilityText={booking.availabilityText}
+    cancellationTitle={booking.cancellationTitle}
+    cancellationText={booking.cancellationText}
+    ctaLabel={booking.ctaLabel}
+    cancelLabel={booking.cancelLabel}
+  />
 </BaseLayout>

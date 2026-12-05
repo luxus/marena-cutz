@@ -6,90 +6,99 @@ test.describe('Homepage', () => {
   test('loads with 200 and shows the shop name', async ({ page }) => {
     const response = await page.goto('/');
     expect(response?.status()).toBe(200);
-    // The page title contains the shop name from settings.md
     await expect(page).toHaveTitle(/Marena/i);
   });
 
-  test('hero section is visible', async ({ page }) => {
+  test('hero section and headline are visible', async ({ page }) => {
     await page.goto('/');
-    const hero = page.locator('#hero, section').first();
+    const hero = page.locator('#hero');
     await expect(hero).toBeVisible();
-  });
 
-  test('hero headline is visible after entrance animation', async ({ page }) => {
-    await page.goto('/');
-    const headline = page.locator('main h1 span.hero-slide-left');
+    const headline = page.locator('main h1');
     await expect(headline).toBeVisible();
-    // Production CSS minification once broke split animation rules (opacity stuck at 0).
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(500);
     const opacity = await headline.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
     expect(opacity).toBeGreaterThan(0.9);
   });
 
-  test('main nav links are present', async ({ page }) => {
+  test('core sections and visible barber prices render upfront', async ({ page }) => {
     await page.goto('/');
-    // Header is present
     await expect(page.locator('header')).toBeVisible();
-  });
-
-  test('footer is present', async ({ page }) => {
-    await page.goto('/');
+    await expect(page.locator('#preise')).toBeVisible();
+    await expect(page.locator('#cuts')).toBeVisible();
+    await expect(page.locator('#barbers')).toBeVisible();
+    await expect(page.locator('#ueber')).toBeVisible();
+    await expect(page.locator('#standort')).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
+
+    // Both Angelo and Eros services are visible upfront without collapsed accordions
+    await expect(page.locator('#preise')).toContainText('Angelo');
+    await expect(page.locator('#preise')).toContainText('45 CHF');
+    await expect(page.locator('#preise')).toContainText('Dauerwelle inkl. Haarschnitt');
+    await expect(page.locator('#preise')).toContainText('Eros');
+    await expect(page.locator('#preise')).toContainText('35 CHF');
   });
 });
 
-// ─── Booking Drawer ────────────────────────────────────────────────────────
+// ─── Booking & Parking Drawers ─────────────────────────────────────────────
 
-test.describe('Booking drawer', () => {
-  test('opens when the booking trigger is clicked', async ({ page }) => {
+test.describe('Booking and parking drawers', () => {
+  test('booking drawer opens and closes cleanly', async ({ page }) => {
     await page.goto('/');
 
-    // BookingTrigger renders a button with label "Termin" (default)
-    const trigger = page.getByRole('button', { name: /termin/i }).first();
+    const trigger = page.getByRole('button', { name: /termin buchen/i }).first();
     await expect(trigger).toBeVisible();
     await trigger.click();
 
-    // Drawer renders with role="dialog"
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
+    await expect(drawer).toContainText('Nur Barzahlung möglich');
+
+    await page.getByRole('button', { name: /schließen/i }).click();
+    await expect(drawer).not.toBeVisible();
   });
 
-  test('closes when the close button is clicked', async ({ page }) => {
+  test('parking drawer opens and closes cleanly', async ({ page }) => {
     await page.goto('/');
 
-    const trigger = page.getByRole('button', { name: /termin/i }).first();
+    const trigger = page.getByRole('button', { name: /anfahrt & parken/i });
+    await trigger.scrollIntoViewIfNeeded();
+    await expect(trigger).toBeVisible();
     await trigger.click();
 
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
+    await expect(drawer).toContainText('Kurzparkplätze');
 
-    // Drawer close button has aria-label="Schließen"
     await page.getByRole('button', { name: /schließen/i }).click();
     await expect(drawer).not.toBeVisible();
   });
 });
 
-// ─── Light / dark toggle ─────────────────────────────────────────────────────
+// ─── Light / Dark toggle ───────────────────────────────────────────────────
 
 test.describe('Light/dark toggle', () => {
-  test('mode toggle is visible and switches data-mode', async ({ page }) => {
+  test('defaults to studio light mode and toggles data-mode', async ({ page }) => {
     await page.goto('/');
 
     const toggleBtn = page.getByRole('button', { name: /hell- oder dunkelmodus/i });
+    await toggleBtn.scrollIntoViewIfNeeded();
     await expect(toggleBtn).toBeVisible();
 
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'architectural');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'studio');
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
 
-    const modeBefore = await page.locator('html').getAttribute('data-mode');
-    const expectedMode = modeBefore === 'dark' ? 'light' : 'dark';
     await toggleBtn.click();
-    await expect(page.locator('html')).toHaveAttribute('data-mode', expectedMode);
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+
+    await toggleBtn.click();
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
   });
 });
 
-// ─── Legal pages ──────────────────────────────────────────────────────────
+// ─── Legal pages & EmDash Admin ────────────────────────────────────────────
 
-test.describe('Legal pages', () => {
+test.describe('Legal pages and EmDash CMS', () => {
   test('impressum loads', async ({ page }) => {
     const res = await page.goto('/impressum');
     expect(res?.status()).toBe(200);
@@ -100,5 +109,11 @@ test.describe('Legal pages', () => {
     const res = await page.goto('/datenschutz');
     expect(res?.status()).toBe(200);
     await expect(page.locator('h1')).toBeVisible();
+  });
+
+  test('emdash admin route responds with setup or admin UI', async ({ page }) => {
+    const res = await page.goto('/_emdash/admin');
+    expect(res?.status()).toBeLessThan(400);
+    expect(page.url()).toContain('/_emdash/admin');
   });
 });

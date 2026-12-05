@@ -1,33 +1,26 @@
 /* ==========================================================================
-   Marena Cutz — Premium Global Styles
-   Tailwind 4 + extensible theme runtime ([data-theme][data-mode] blocks in themes.ts + global.css)
-   Premium restrained motion, first-paint polished, editorial barber feel.
+   Marena Cutz — Zürich Studio 27 Design System
+   Tailwind 4 + Light-First Studio Paper / Obsidian Dark Mode
    ========================================================================== */
 
 @import "tailwindcss";
 
-/* Map Tailwind semantic colors to our runtime CSS variables (set via data-theme + data-mode attributes + the blocks below).
-   This enables instant live theme switching with full View Transitions support. */
 @theme inline {
   --color-background: var(--color-background);
   --color-surface: var(--color-surface);
-  --color-surface-dim: var(--color-surface-dim);
-  --color-surface-bright: var(--color-surface-bright);
-  --color-surface-container-lowest: var(--color-surface-container-lowest);
-  --color-surface-container-low: var(--color-surface-container-low);
-  --color-surface-container: var(--color-surface-container);
-  --color-surface-container-high: var(--color-surface-container-high);
-  --color-surface-container-highest: var(--color-surface-container-highest);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-surface-ink: var(--color-surface-ink);
   --color-on-surface: var(--color-on-surface);
   --color-on-surface-variant: var(--color-on-surface-variant);
   --color-primary: var(--color-primary);
   --color-on-primary: var(--color-on-primary);
-  --color-primary-container: var(--color-primary-container);
-  --color-on-primary-container: var(--color-on-primary-container);
-  --color-secondary: var(--color-secondary);
-  --color-on-secondary: var(--color-on-secondary);
-  --color-secondary-container: var(--color-secondary-container);
-  --color-on-secondary-container: var(--color-on-secondary-container);
+  --color-accent: var(--color-accent);
+  --color-on-accent: var(--color-on-accent);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-chair-teal: var(--color-chair-teal);
+  --color-chair-pink: var(--color-chair-pink);
+  --color-chair-orange: var(--color-chair-orange);
+  --color-status-open: var(--color-status-open);
   --color-outline: var(--color-outline);
   --color-outline-variant: var(--color-outline-variant);
   --color-error: var(--color-error);
@@ -35,672 +28,207 @@
 }
 
 /* --------------------------------------------------------------------------
-   DEFAULT / FALLBACK PALETTE (progressive enhancement contract)
-   Architectural Neon (dark) — the canonical brand theme from DESIGN.md.
-   Applied to :root / html when no data-theme/data-mode attributes are present
-   (no-JS users, bootstrap script failure in the try/catch, or very early paint).
-   Per-theme [data-theme][data-mode] blocks below override when the inline bootstrap succeeds.
-   This guarantees the site is *always* fully themed and beautiful, even with JS disabled.
---------------------------------------------------------------------------- */
+   Theme Tokens: Zürich Studio (Light Default + Dark Studio Mode)
+   -------------------------------------------------------------------------- */
 :root,
-html {
-  /* :root must mirror [data-theme="architectural"][data-mode="dark"] exactly —
-     this is the no-JS fallback and cannot self-import from that block. */
-  --color-background: #131313;
-  --color-surface: #131313;
-  --color-surface-dim: #131313;
-  --color-surface-bright: #393939;
-  --color-surface-container-lowest: #0e0e0e;
-  --color-surface-container-low: #1c1b1b;
-  --color-surface-container: #201f1f;
-  --color-surface-container-high: #2a2a2a;
-  --color-surface-container-highest: #353534;
-  --color-on-surface: #e5e2e1;
-  --color-on-surface-variant: #e0c0af;
-  --color-primary: #ffb68b;
-  --color-on-primary: #522300;
-  --color-primary-container: #ff7a00;
-  --color-on-primary-container: #5c2800;
-  --color-secondary: #d3fbff;
-  --color-on-secondary: #00363a;
-  --color-secondary-container: #00eefc;
-  --color-on-secondary-container: #00686f;
-  --color-outline: #a78b7c;
-  --color-outline-variant: #584235;
-  --color-error: #ffb4ab;
-  --color-on-error: #690005;
-  /* Polish extras (same as architectural dark) */
-  --team-card-bg: rgba(32, 31, 31, 0.92);
-  --team-card-border: #584235;
-  --team-card-blur: 6px;
-  --map-tint-color: #ffb68b;
-  --map-tint-opacity: 0.09;
-  --map-tint-blend: multiply;
-
-  /* Architectural Neon (default) - from original design system */
-  --font-display: 'Bodoni Moda', ui-serif, serif;
-  --font-display-weight: 700;
-  --font-display-letter-spacing: -0.03em;
-
-  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --font-sans-weight: 500;
-  --font-sans-letter-spacing: 0.015em;
-
-  --font-mono: 'Space Mono', ui-monospace, monospace;
-}
-
-/* Base document colors — ensures headings, text, and sections pick up the active theme */
-html {
-  color: var(--color-on-surface);
-  background-color: var(--color-background);
-  -webkit-font-smoothing: antialiased;
-  /* Fixed header + breathing room below section dividers on hash navigation */
-  scroll-padding-top: 6.5rem;
-}
-
-@media (min-width: 768px) {
-  html {
-    scroll-padding-top: 7.25rem;
-  }
-}
-
-body {
-  color: inherit;
-  background-color: inherit;
-  font-family: var(--font-sans);
-  font-weight: var(--font-sans-weight, 400);
-  letter-spacing: var(--font-sans-letter-spacing, 0);
-  font-size: 1rem;
-  line-height: 1.65;
-}
-
-p, li, a {
-  font-family: inherit;
-  font-weight: inherit;
-  letter-spacing: inherit;
-}
-
-/* --------------------------------------------------------------------------
-   8-Theme Color System — single source of truth for all colour tokens.
-   src/lib/themes.ts holds only keys, names, and allowlists; no colour values.
-   Applied via attribute selectors so dataset changes + startViewTransition
-   produce smooth, premium cross-fades between editorial palettes.
-   Extra vars for component polish (team cards, map overlays, etc.).
-   These have higher specificity and override the :root fallback when present.
---------------------------------------------------------------------------- */
-
-[data-theme="architectural"][data-mode="dark"] {
-  --color-background: #131313;
-  --color-surface: #131313;
-  --color-surface-dim: #131313;
-  --color-surface-bright: #393939;
-  --color-surface-container-lowest: #0e0e0e;
-  --color-surface-container-low: #1c1b1b;
-  --color-surface-container: #201f1f;
-  --color-surface-container-high: #2a2a2a;
-  --color-surface-container-highest: #353534;
-  --color-on-surface: #e5e2e1;
-  --color-on-surface-variant: #e0c0af;
-  --color-primary: #ffb68b;
-  --color-on-primary: #522300;
-  --color-primary-container: #ff7a00;
-  --color-on-primary-container: #5c2800;
-  --color-secondary: #d3fbff;
-  --color-on-secondary: #00363a;
-  --color-secondary-container: #00eefc;
-  --color-on-secondary-container: #00686f;
-  --color-outline: #a78b7c;
-  --color-outline-variant: #584235;
-  --color-error: #ffb4ab;
-  --color-on-error: #690005;
-  /* Polish extras */
-  --team-card-bg: rgba(32, 31, 31, 0.92);
-  --team-card-border: #584235;
-  --team-card-blur: 6px;
-  --map-tint-color: #ffb68b;
-  --map-tint-opacity: 0.09;
-  --map-tint-blend: multiply;
-}
-
-[data-theme="architectural"][data-mode="light"] {
-  --color-background: #f5f3f0;
-  --color-surface: #f5f3f0;
-  --color-surface-dim: #e8e4df;
-  --color-surface-bright: #ffffff;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f5f3f0;
-  --color-surface-container: #e8e4df;
-  --color-surface-container-high: #d9d3ca;
-  --color-surface-container-highest: #c9c2b8;
-  --color-on-surface: #2c2520;
-  --color-on-surface-variant: #5c5248;
-  --color-primary: #c45c2e;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #f5d3c0;
-  --color-on-primary-container: #3d1f12;
-  --color-secondary: #3a6b7a;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #c5e4f0;
-  --color-on-secondary-container: #0f2a33;
-  --color-outline: #8a7d70;
-  --color-outline-variant: #c9c2b8;
-  --color-error: #b3261e;
+html,
+[data-theme="studio"][data-mode="light"] {
+  --color-background: #f6f5f1;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #eceae3;
+  --color-surface-ink: #111111;
+  --color-on-surface: #111111;
+  --color-on-surface-variant: #57554f;
+  --color-primary: #111111;
+  --color-on-primary: #f6f5f1;
+  --color-accent: #e85a1b;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #fdeee7;
+  --color-chair-teal: #168f82;
+  --color-chair-pink: #c95b8a;
+  --color-chair-orange: #e85a1b;
+  --color-status-open: #15803d;
+  --color-outline: #c9c5bc;
+  --color-outline-variant: #dfdcd4;
+  --color-error: #c83222;
   --color-on-error: #ffffff;
-  --team-card-bg: rgba(232, 228, 223, 0.92);
-  --team-card-border: #c9c2b8;
-  --team-card-blur: 4px;
-  --map-tint-color: #c45c2e;
-  --map-tint-opacity: 0.07;
-  --map-tint-blend: multiply;
+
+  --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
-/* --------------------------------------------------------------------------
-   Typography Scale — Premium editorial barber aesthetic
-   These are defined as Tailwind components so they have correct layer ordering
-   and are not overridden by utilities or base styles.
---------------------------------------------------------------------------- */
-@layer components {
-  .text-display-lg {
-    font-family: var(--font-display);
-    font-size: 84px;
-    font-weight: var(--font-display-weight, 900);
-    letter-spacing: var(--font-display-letter-spacing, -0.02em);
-    line-height: 90px;
-    color: inherit;
-  }
+[data-theme="studio"][data-mode="dark"] {
+  --color-background: #0e0e10;
+  --color-surface: #161619;
+  --color-surface-subtle: #1f1f24;
+  --color-surface-ink: #1c1c21;
+  --color-on-surface: #f3f1ec;
+  --color-on-surface-variant: #a09d96;
+  --color-primary: #f3f1ec;
+  --color-on-primary: #0e0e10;
+  --color-accent: #ff6b2c;
+  --color-on-accent: #111111;
+  --color-accent-soft: #2b1b14;
+  --color-chair-teal: #2bc4b3;
+  --color-chair-pink: #e685af;
+  --color-chair-orange: #ff6b2c;
+  --color-status-open: #34d399;
+  --color-outline: #3a3a42;
+  --color-outline-variant: #27272d;
+  --color-error: #ff7b6b;
+  --color-on-error: #1a0604;
+}
 
-  .text-headline-lg {
-    font-family: var(--font-display);
-    font-size: 36px;
-    font-weight: var(--font-display-weight, 700);
-    letter-spacing: var(--font-display-letter-spacing, -0.03em);
-    line-height: 42px;
-    color: inherit;
+@layer base {
+  html {
+    color: var(--color-on-surface);
+    background-color: var(--color-background);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
   @media (min-width: 768px) {
-    .text-headline-lg {
-      font-size: 48px;
-      line-height: 56px;
+    html {
+      scroll-padding-top: 6.25rem;
     }
   }
 
-  .text-title-md {
-    font-family: var(--font-sans);
-    font-size: 20px;
-    font-weight: var(--font-sans-weight, 600);
-    letter-spacing: var(--font-sans-letter-spacing, 0.05em);
-    line-height: 28px;
-    text-transform: uppercase;
+  body {
     color: inherit;
-  }
-
-  .text-body-lg {
+    background-color: inherit;
     font-family: var(--font-sans);
-    font-size: 18px;
     font-weight: 400;
-    line-height: 28px;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
     color: inherit;
   }
 
-  .text-label-caps {
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Typography Utilities
+   -------------------------------------------------------------------------- */
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
     font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 16px;
-    letter-spacing: 0.15em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-studio-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+  }
+
+  .text-studio-heading {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+  }
+
+  .text-studio-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
     text-transform: uppercase;
-    color: inherit;
-  }
-}
-
-/* Base heading safety (in case custom classes are omitted) */
-h1, h2, h3, h4 {
-  font-weight: 600;
-  line-height: 1.2;
-  text-wrap: balance;
-  color: inherit;
-}
-
-/* --------------------------------------------------------------------------
-   Premium Scroll Reveals — Polished first paint + intentional motion
-   - Content is 100% visible & styled on first HTML paint (no white/half-loaded phase).
-   - Single vanilla enhancer (in BaseLayout) preps off-screen elements AFTER initial paint
-     (using reveal-prep + transition:none to avoid any flash).
-   - Elegant 420ms eased fade + lift + micro-scale on scroll, with sibling stagger.
-   - Fully respects reduced-motion + progressive enhancement.
---------------------------------------------------------------------------- */
-
-.scroll-reveal {
-  transition: opacity 420ms cubic-bezier(0.23, 1, 0.32, 1),
-              transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
-  will-change: opacity, transform;
-}
-
-/* Post-paint prep state for offscreen elements (added by enhancer).
-   transition:none prevents a visible "hide" snap on elements that were just painted visible. */
-.scroll-reveal.reveal-prep:not(.in-view) {
-  transition: none;
-  opacity: 0;
-  transform: translateY(18px) scale(0.992);
-}
-
-.scroll-reveal.in-view {
-  opacity: 1;
-  transform: none;
-}
-
-/* Variant: subtle X-axis drift for section headings */
-.scroll-reveal.reveal-from-left.reveal-prep:not(.in-view) {
-  transition: none;
-  opacity: 0;
-  transform: translateX(-14px);
-}
-
-/* Variant: deeper Y lift for heavier card elements */
-.scroll-reveal.reveal-deep.reveal-prep:not(.in-view) {
-  transition: none;
-  opacity: 0;
-  transform: translateY(32px) scale(0.988);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-reveal,
-  .scroll-reveal.reveal-prep,
-  .scroll-reveal.in-view,
-  .scroll-reveal.reveal-from-left.reveal-prep,
-  .scroll-reveal.reveal-deep.reveal-prep {
-    transition: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-    will-change: auto;
   }
 
-  .hero-text,
-  .hero-slide-left,
-  .hero-slide-right,
-  .hero-bg {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
+  /* Primary pill CTA: ink fill -> signal tangerine hover */
+  .btn-studio-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    white-space: nowrap;
+    border-radius: 9999px;
+    padding: 0.875rem 1.35rem;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    cursor: pointer;
+    transition:
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-studio-primary:hover {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    transform: translateY(-1px);
+  }
+
+  .btn-studio-primary:active {
+    transform: scale(0.985);
+  }
+
+  /* Secondary outlined pill CTA */
+  .btn-studio-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    white-space: nowrap;
+    border-radius: 9999px;
+    padding: 0.875rem 1.35rem;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    border: 1px solid var(--color-outline);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    cursor: pointer;
+    transition:
+      border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-studio-secondary:hover {
+    border-color: var(--color-on-surface);
+    background-color: var(--color-surface-subtle);
+    transform: translateY(-1px);
+  }
+
+  .btn-studio-secondary:active {
+    transform: scale(0.985);
   }
 }
 
 /* --------------------------------------------------------------------------
-   Extra editorial polish & micro-interactions (theme-aware, restrained)
---------------------------------------------------------------------------- */
-
-/* Desktop nav links — subtle animated underline on hover (replaces the removed active-section indicator) */
-.nav-link {
-  position: relative;
-  transition: color 150ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.nav-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  height: 2px;
-  width: 100%;
-  background: var(--color-primary);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.nav-link:hover::after {
-  transform: scaleX(1);
-}
-
-/* Reusable left-to-right animated underline for text links and secondary actions */
-.link-underline {
-  position: relative;
-  overflow: hidden;
-  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
-              color 150ms cubic-bezier(0.23, 1, 0.32, 1),
-              background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.link-underline:hover {
-  transform: translateY(-2px) scale(1.01);
-}
-
-.link-underline::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  height: 1px;
-  width: 100%;
-  background: var(--color-primary);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.link-underline:hover::after {
-  transform: scaleX(1);
-}
-
-/* Price rows & barber accordion */
-.price-row {
-  transition: background-color 160ms ease;
-}
-.price-row:hover {
-  background-color: color-mix(in srgb, var(--color-primary) 6%, transparent);
-}
-
-.barber-price__toggle {
-  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-.barber-price__toggle--open {
-  transform: rotate(45deg);
-}
-
-/* One DOM for peek + expanded — height animates, typography stays put */
-.price-more {
-  overflow: hidden;
-  max-height: 3.25rem;
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent);
-  transition:
-    max-height 320ms cubic-bezier(0.23, 1, 0.32, 1),
-    -webkit-mask-image 200ms ease,
-    mask-image 200ms ease;
-}
-.price-more--open {
-  max-height: 40rem;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .barber-price__toggle,
-  .price-more {
-    transition: none;
-  }
-}
-
-.opening-hour-row:hover {
-  background-color: color-mix(in srgb, var(--color-primary) 4%, transparent);
-}
-
-/* Social image tiles — refined "editorial cut" treatment */
-.social-tile {
-  transition: border-color 200ms ease, box-shadow 300ms ease;
-}
-.social-tile:hover {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 20%, transparent);
-}
-
-/* Mobile bottom nav links — top accent bar slides in from centre on hover/tap */
-.mobile-nav-link {
-  position: relative;
-  transition: color 150ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.mobile-nav-link::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%) scaleX(0);
-  width: 32px;
-  height: 2px;
-  background: var(--color-primary);
-  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.mobile-nav-link:hover::before,
-.mobile-nav-link:active::before {
-  transform: translateX(-50%) scaleX(1);
-}
-
-/* Payment method tags — same shimmer + lift as btn-primary/secondary */
-.payment-tag {
-  position: relative;
-  overflow: hidden;
-  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
-              color 150ms cubic-bezier(0.23, 1, 0.32, 1),
-              border-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.payment-tag:hover {
-  transform: translateY(-2px) scale(1.02);
-}
-
-.payment-tag::before {
-  content: '';
-  position: absolute;
-  left: -100%;
-  top: 0;
-  bottom: 0;
-  width: 38%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--color-secondary) 30%, transparent) 40%,
-    transparent 100%
-  );
-  transition: left 580ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.payment-tag:hover::before {
-  left: 260%;
-}
-
-/* Social icon links — small centered underline on hover for consistency with text links */
-.social-icon-link {
-  position: relative;
-  display: inline-flex;
-  transition: color 150ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.social-icon-link::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -4px;
-  width: 13px;
-  height: 1px;
-  background: var(--color-primary);
-  transform: translateX(-50%) scaleX(0);
-  transform-origin: center;
-  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
-  pointer-events: none;
-}
-
-.social-icon-link:hover::after {
-  transform: translateX(-50%) scaleX(1);
-}
-
-/* Unified button styles for visual consistency across the site */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem 2rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  position: relative;
-  overflow: hidden;
-  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.btn-primary:hover {
-  transform: translateY(-3px) scale(1.032);
-  box-shadow: 
-    0 22px 50px -10px color-mix(in srgb, var(--color-primary) 38%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--color-primary) 28%, transparent);
-  background-color: color-mix(in srgb, var(--color-primary) 100%, #fff 10%);
-}
-
-/* Dramatic left-to-right wipe with sharper highlight */
-.btn-primary::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 42%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, #fff 68%, transparent) 35%,
-    transparent 100%
-  );
-  transition: left 680ms cubic-bezier(0.23, 1, 0.32, 1);
-  pointer-events: none;
-}
-
-.btn-primary:hover::after {
-  left: 240%;
-}
-
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem 2rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border: 1px solid var(--color-secondary);
-  color: var(--color-secondary);
-  position: relative;
-  overflow: hidden;
-  transition: all 150ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.btn-secondary:hover {
-  background-color: var(--color-secondary);
-  color: var(--color-on-secondary);
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 
-    0 16px 40px -8px color-mix(in srgb, var(--color-secondary) 30%, transparent);
-}
-
-
-
-
-
-/* Share the fancy wipe effect with secondary buttons and link-underline */
-.btn-primary::after,
-.btn-secondary::after,
-.link-underline::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 38%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, #fff 55%, transparent) 40%,
-    transparent 100%
-  );
-  transition: left 620ms cubic-bezier(0.23, 1, 0.32, 1);
-  pointer-events: none;
-}
-
-.btn-primary:hover::after,
-.btn-secondary:hover::after,
-.link-underline:hover::before {
-  left: 260%;
-}
-.social-tile img {
-  transition: transform 700ms cubic-bezier(0.23, 1, 0.32, 1), filter 700ms ease;
-}
-.social-tile:hover img {
-  transform: scale(1.04);
-  filter: contrast(1.04) saturate(1.06);
-}
-
-/* Theme switcher dropdown — feels expensive */
-.theme-menu {
-  transform-origin: bottom right;
-  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
-              transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
-  opacity: 0;
-  transform: scale(0.96) translateY(4px);
-  pointer-events: none;
-}
-.theme-menu.open {
-  opacity: 1;
-  transform: scale(1) translateY(0);
-  pointer-events: auto;
-}
-.theme-option[aria-selected="true"]::after {
-  content: '✓';
-  margin-left: auto;
-  color: var(--color-primary);
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-/* Subtle brand accent line treatment — 2px thick, fades out on both ends */
-.section-accent {
-  transition: width 400ms cubic-bezier(0.23, 1, 0.32, 1);
-  mask-image: linear-gradient(to right, transparent, black 25%, black 75%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 25%, black 75%, transparent);
-}
-.scroll-reveal.in-view .section-accent {
-  width: 2rem;
-}
-
-/* Button micro-interactions already excellent — reinforce with primary glow on dark themes */
-a[class*="bg-primary"],
-button[class*="bg-primary"] {
-  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
-              transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
-              box-shadow 200ms ease;
-}
-a[class*="bg-primary"]:hover,
-button[class*="bg-primary"]:hover {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 40%, transparent);
-}
-
-/* Skip link (a11y) */
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: auto;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-.skip-link:focus {
-  position: fixed;
-  top: 8px;
-  left: 8px;
-  width: auto;
-  height: auto;
-  padding: 12px 20px;
-  background: var(--color-surface);
-  color: var(--color-on-surface);
-  border: 1px solid var(--color-outline-variant);
-  z-index: 100;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 12px;
-}
-
-/* Ensure images never cause layout surprises on first paint */
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-/* Brand logo — dark/light assets in public/images/logo.webp (+ logo-light.webp) */
+   Brand Logo (light/dark variants)
+   -------------------------------------------------------------------------- */
 .brand-logo {
-  display: block;
+  display: inline-flex;
+  align-items: center;
   line-height: 0;
 }
 
@@ -720,52 +248,54 @@ html[data-mode='dark'] .brand-logo__img--light {
   display: none;
 }
 
-/* Header logo — wide asset; override global img sizing (max-width: 100% blew it up) */
 .site-logo {
-  height: 3.1rem;
-  max-height: 3.1rem;
-  max-width: 13.5rem;
+  height: 2.35rem;
+  max-height: 2.35rem;
+  max-width: 10.75rem;
 }
 
 @media (min-width: 768px) {
   .site-logo {
-    height: 3.45rem;
-    max-height: 3.45rem;
-    max-width: 16.5rem;
+    height: 2.7rem;
+    max-height: 2.7rem;
+    max-width: 12.75rem;
   }
 }
 
 .site-logo-footer {
-  height: 2.55rem;
-  max-height: 2.55rem;
-  max-width: 11.5rem;
+  height: 2.4rem;
+  max-height: 2.4rem;
+  max-width: 11rem;
 }
 
-@media (min-width: 768px) {
-  .site-logo-footer {
-    height: 2.85rem;
-    max-height: 2.85rem;
-    max-width: 13rem;
-  }
+/* --------------------------------------------------------------------------
+   Header states
+   -------------------------------------------------------------------------- */
+.header-top {
+  background-color: color-mix(in srgb, var(--color-background) 78%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: transparent;
 }
 
-/* Hero entrance animations */
-.hero-text {
-  opacity: 0;
-  animation: heroFlyIn 800ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+.header-scrolled {
+  background-color: color-mix(in srgb, var(--color-background) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: var(--color-outline-variant);
 }
 
-.hero-text-1 { animation-delay: 200ms; }
-.hero-text-2 { animation-delay: 380ms; }
-.hero-text-3 { animation-delay: 520ms; }
-.hero-text-4 { animation-delay: 680ms; }
-.hero-text-5 { animation-delay: 820ms; }
-.hero-text-6 { animation-delay: 980ms; }
+/* --------------------------------------------------------------------------
+   Restrained Motion (Scroll Reveals, Hero Settle, Drawers)
+   -------------------------------------------------------------------------- */
+.hero-settle {
+  animation: heroSettle 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
-@keyframes heroFlyIn {
+@keyframes heroSettle {
   from {
-    opacity: 0;
-    transform: translateY(16px);
+    opacity: 0.01;
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -773,140 +303,117 @@ html[data-mode='dark'] .brand-logo__img--light {
   }
 }
 
-/* Hero headline slide-in from sides
-   Keep each direction as one complete animation shorthand — splitting base + animation-name
-   breaks in production CSS minification (duration becomes 0s, headline stays opacity: 0). */
-.hero-slide-left {
+.scroll-reveal {
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-reveal.reveal-prep:not(.in-view) {
+  transition: none;
   opacity: 0;
-  animation: heroSlideLeft 1300ms cubic-bezier(0.12, 1, 0.2, 1) forwards;
+  transform: translateY(14px);
 }
 
-.hero-slide-right {
-  opacity: 0;
-  animation: heroSlideRight 1300ms cubic-bezier(0.12, 1, 0.2, 1) forwards;
-}
-
-@keyframes heroSlideLeft {
-  from { opacity: 0; transform: translateX(-120vw); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes heroSlideRight {
-  from { opacity: 0; transform: translateX(120vw); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-/* Social carousel — intentional right-edge fade: signals scrollable content */
-.social-carousel-fade-mask {
-  position: relative;
-}
-
-.social-carousel-fade-mask::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 120px;
-  height: 100%;
-  background: linear-gradient(to right, transparent, var(--color-background));
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* Header scroll states */
-.header-transparent {
-  background-color: transparent;
-  backdrop-filter: none;
-  border-color: transparent;
-}
-
-.header-solid {
-  background-color: color-mix(in srgb, var(--color-surface) 80%, transparent);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-color: var(--color-outline-variant);
-}
-
-/* Hero overlay — dark: even wash; light: gradient so ceiling/color panels stay vivid, text area still readable */
-.hero-overlay {
-  background-color: color-mix(in srgb, var(--color-background) 60%, transparent);
-}
-
-[data-mode='light'] .hero-overlay {
-  background-color: transparent;
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-background) 22%, transparent) 0%,
-    color-mix(in srgb, var(--color-background) 42%, transparent) 45%,
-    color-mix(in srgb, var(--color-background) 68%, transparent) 100%
-  );
-}
-
-/* Hero background — slow late fade
-   Starts after all text has settled (~1.8s), eases in unhurried over 2s.
-   The long ease-in curve keeps it near-invisible for the first half,
-   then glides to full opacity — moody, not mechanical. */
-.hero-bg {
-  opacity: 0;
-  animation: heroBgFade 2000ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
-  animation-delay: 1000ms;
-  filter: contrast(1.12) saturate(1.3) brightness(0.88);
-}
-
-[data-mode='light'] .hero-bg {
-  /* Salon photo is muted in-camera; lift warmth (ceiling) + cyan panels without milky wash */
-  filter: contrast(1.14) saturate(1.72) brightness(1.04);
-}
-
-@keyframes heroBgFade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+.scroll-reveal.in-view {
+  opacity: 1;
+  transform: none;
 }
 
 @keyframes drawerSlideUp {
-  from { transform: translateX(-50%) translateY(100%); }
-  to   { transform: translateX(-50%) translateY(0); }
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 @keyframes drawerFadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .drawer-sheet {
-  animation: drawerSlideUp 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: drawerSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .drawer-backdrop {
-  animation: drawerFadeIn 200ms ease both;
+  animation: drawerFadeIn 180ms ease both;
 }
 
-/* Subtle mouse-following light/glow effect */
-.mouse-glow {
-  background: radial-gradient(
-    700px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(255, 255, 255, 0.07),
-    transparent 40%
-  );
-  pointer-events: none;
-  z-index: 5;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-settle,
+  .scroll-reveal,
+  .scroll-reveal.reveal-prep,
+  .scroll-reveal.in-view,
+  .drawer-sheet,
+  .drawer-backdrop {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
-/* Light hero — secondary teal is too pale on the bright photo */
-[data-mode='light'] .hero .hero-text-1 {
-  color: var(--color-on-secondary-container);
+/* --------------------------------------------------------------------------
+   Accessibility Skip Link & Legal Prose
+   -------------------------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
-[data-mode='light'] .hero .btn-secondary {
-  color: var(--color-on-secondary-container);
-  border-color: var(--color-on-secondary-container);
-  background-color: rgba(255, 253, 250, 0.82);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+.skip-link:focus {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  width: auto;
+  height: auto;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  z-index: 120;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
-[data-mode='light'] .hero .btn-secondary:hover {
-  background-color: var(--color-on-secondary-container);
-  border-color: var(--color-on-secondary-container);
-  color: var(--color-secondary-container);
+.legal-content h2 {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 2rem;
+  margin-bottom: 0.65rem;
+  color: var(--color-on-surface);
+}
+
+.legal-content p {
+  color: var(--color-on-surface-variant);
+  margin-bottom: 1rem;
+  line-height: 1.7;
+}
+
+.legal-content a {
+  color: var(--color-on-surface);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-content a:hover {
+  color: var(--color-accent);
 }

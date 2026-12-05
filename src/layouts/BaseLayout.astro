@@ -1,58 +1,91 @@
 ---
 import '../styles/global.css';
-import { getEntry } from 'astro:content';
+import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from 'emdash/ui';
+import { createPublicPageContext } from 'emdash/page';
+import type { StudioSiteData } from '../lib/cms';
 
-const settingsEntry = await getEntry('settings', 'settings');
-const s = settingsEntry!.data;
+interface Props {
+  title?: string;
+  description?: string;
+  ogDescription?: string;
+  ogImageAlt?: string;
+  twitterDescription?: string;
+  siteName?: string;
+  siteTagline?: string;
+  content?: { collection: string; id: string; slug?: string | null };
+  siteData?: StudioSiteData;
+}
+
+const {
+  title = 'Marena Cutz',
+  description = 'Marena Cutz – Modern Barber in Bülach. Präzise Fades, Haarschnitte, Dauerwellen & Bartpflege.',
+  ogDescription = description,
+  ogImageAlt = 'Marena Cutz Studio in Bülach',
+  twitterDescription = description,
+  siteName = 'Marena Cutz',
+  content,
+} = Astro.props;
 
 const siteUrl = 'https://marenacutz.ch';
 const ogImage = `${siteUrl}/images/salon-hero-new.png`;
 
-const { title = s.name } = Astro.props;
+const pageCtx = createPublicPageContext({
+  Astro,
+  kind: content ? 'content' : 'custom',
+  pageType: 'website',
+  title,
+  pageTitle: title,
+  description,
+  canonical: `${Astro.url.origin}${Astro.url.pathname}`,
+  image: ogImage,
+  content,
+  seo: {
+    ogDescription,
+    ogImage,
+  },
+  siteName,
+});
 ---
 
 <!doctype html>
-<html lang="de">
+<html lang="de-CH" data-theme="studio" data-mode="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta
-      name="description"
-      content={s.metaDescription ||
-        `${s.name} ${s.tagline} in Bülach. Clean cuts, sharp fades und präzise Schnitte.`}
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f6f5f1" />
+
+    <!-- Fonts: Archivo (Display) + DM Sans (Body) + IBM Plex Mono (Tabular Prices/Hours) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
     />
-    <meta name="theme-color" content="#131313" />
 
     <!-- Open Graph / Social -->
-    <meta property="og:title" content={`${s.name} | ${s.tagline} in Bülach`} />
-    <meta
-      property="og:description"
-      content={s.ogDescription || 'Präzise Schnitte. Klare Linien. Dein Style. Unser Fokus.'}
-    />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={ogDescription} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={siteUrl} />
     <meta property="og:locale" content="de_CH" />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content={s.ogImageAlt || `${s.name} barber shop in Bülach`} />
+    <meta property="og:image:alt" content={ogImageAlt} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={`${s.name} | ${s.tagline}`} />
-    <meta
-      name="twitter:description"
-      content={s.twitterDescription || 'Clean Cuts. Sharp Fades. Präzise Schnitte in Bülach.'}
-    />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={twitterDescription} />
     <meta name="twitter:image" content={ogImage} />
 
     <!-- Favicon -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Theme initialization (prevents flash).
-         Priority: URL params (testing/sharing) > localStorage > defaults.
-         The allowlist arrays below MUST stay in sync with src/lib/themes.ts VALID_THEMES / VALID_MODES
-         (is:inline scripts cannot import ES modules). Add a theme: update themes.ts, this script, and global.css. -->
+    <EmDashHead page={pageCtx} />
+
+    <!-- Theme initialization (prevents flash; sync validThemes with src/lib/themes.ts) -->
     <script is:inline>
       (function () {
         try {
@@ -60,8 +93,7 @@ const { title = s.name } = Astro.props;
           let theme = params.get('theme');
           let mode = params.get('mode');
 
-          // Keep in sync with src/lib/themes.ts (see export comment there). Duplication is unavoidable for is:inline.
-          const validThemes = ['architectural'];
+          const validThemes = ['studio'];
           const validModes = ['light', 'dark', 'system'];
 
           if (!theme || !validThemes.includes(theme)) {
@@ -71,32 +103,34 @@ const { title = s.name } = Astro.props;
             mode = localStorage.getItem('mode');
           }
 
-          if (!theme) theme = 'architectural';
-          if (!mode) mode = 'dark';
-          // Resolve 'system' to actual OS preference at paint time
+          if (!theme || !validThemes.includes(theme)) theme = 'studio';
+          if (!mode || !validModes.includes(mode)) mode = 'light';
+
           if (mode === 'system') {
             mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           }
 
-          // Persist chosen values so they survive when URL params are removed
           localStorage.setItem('theme', theme);
           localStorage.setItem('mode', mode);
 
           document.documentElement.dataset.theme = theme;
           document.documentElement.dataset.mode = mode;
-
-          // Mark that JS is active early — used by any progressive enhancement (reveals, etc.)
-          // This runs before body paint so first paint is always fully styled.
           document.documentElement.classList.add('js');
+
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute('content', mode === 'dark' ? '#0e0e10' : '#f6f5f1');
+          }
         } catch (e) {}
       })();
     </script>
   </head>
-  <body>
+  <body class="bg-background text-on-surface selection:bg-accent selection:text-on-accent">
+    <EmDashBodyStart page={pageCtx} />
     <a href="#main" class="skip-link">Zum Inhalt springen</a>
     <slot />
+    <EmDashBodyEnd page={pageCtx} />
 
-    <!-- Scroll-reveal: extracted to src/lib/scroll-reveal.ts, run after first paint -->
     <script>
       import { initScrollReveals } from '../lib/scroll-reveal';
 
