@@ -31,7 +31,7 @@ npm run build       # Runs astro check && astro build
 npm run deploy      # Builds and deploys via Wrangler (D1 + R2)
 ```
 
-Cloudflare bindings (`DB` D1 database, `MEDIA` R2 bucket, `EMDASH_ROOMS` Durable Object) are configured in `wrangler.jsonc`, with the Worker entrypoint at `src/worker.ts`.
+Cloudflare bindings (`SESSION` KV namespace, `DB` D1 database, and `MEDIA` R2 bucket) are configured in `wrangler.jsonc`, with the Worker entrypoint at `src/worker.ts`.
 
 ## Tests & Formatting
 

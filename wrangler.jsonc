@@ -11,10 +11,17 @@
   "observability": {
     "enabled": true,
   },
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "5820b69bd9ca439b9c0d7cf272b60536",
+    },
+  ],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "marena-cutz",
+      "database_id": "711a1f50-7312-4ee2-af12-914a73f278dd",
     },
   ],
   "r2_buckets": [
@@ -23,20 +30,6 @@
       "bucket_name": "marena-cutz-media",
     },
   ],
-  "durable_objects": {
-    "bindings": [
-      {
-        "name": "EMDASH_ROOMS",
-        "class_name": "EmDashRoom",
-      },
-    ],
-  },
-  "exports": {
-    "EmDashRoom": {
-      "type": "durable-object",
-      "storage": "sqlite",
-    },
-  },
   "triggers": {
     "crons": ["* * * * *"],
   },
