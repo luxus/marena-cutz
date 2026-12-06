@@ -46,6 +46,7 @@ export interface BarberServiceRow {
   duration?: string;
   price: string;
   featured?: boolean;
+  inquiryOnEmpty?: boolean;
   imageUrl?: string;
 }
 
@@ -78,6 +79,23 @@ export interface StudioSocialPost {
   edit?: EditProxy;
 }
 
+export function collectInquiryServiceTargets(barbers: readonly StudioBarber[]): {
+  ids: string[];
+  names: string[];
+} {
+  const ids = new Set<string>();
+  const names = new Set<string>();
+  for (const barber of barbers) {
+    for (const svc of barber.services) {
+      if (!svc.inquiryOnEmpty) continue;
+      if (svc.serviceId) ids.add(svc.serviceId);
+      if (svc.canonicalName) names.add(svc.canonicalName.trim().toLowerCase());
+      if (svc.name) names.add(svc.name.trim().toLowerCase());
+    }
+  }
+  return { ids: Array.from(ids), names: Array.from(names) };
+}
+
 export interface StudioSiteData {
   locale: SiteLocale;
   source: 'emdash' | 'local';
@@ -105,6 +123,7 @@ export interface StudioSiteData {
     eyebrow: string;
     headline: string;
     subheadline: string;
+    showSubheadline: boolean;
     image: ResolvedImageRef;
     lightImage: ResolvedImageRef;
     darkImage: ResolvedImageRef;
@@ -499,7 +518,7 @@ export async function loadSiteData(
   function resolveSyncedServiceMeta(
     barberSlug: string,
     rawServiceName: string
-  ): { serviceId?: string; canonicalName: string } {
+  ): { serviceId?: string; canonicalName: string; inquiryOnEmpty: boolean } {
     const trimmed = rawServiceName.trim();
     const canonical = reverseServiceNames.get(trimmed.toLowerCase()) ?? trimmed;
     const localBarber = localBarberBySlug.get(barberSlug);
@@ -509,6 +528,7 @@ export async function loadSiteData(
     return {
       serviceId: matched?.serviceId,
       canonicalName: matched?.name ?? canonical,
+      inquiryOnEmpty: Boolean(matched?.inquiryOnEmpty),
     };
   }
 
@@ -534,6 +554,7 @@ export async function loadSiteData(
           duration: svc.duration ? (tr?.serviceDurations[svc.duration] ?? svc.duration) : '',
           price: svc.price,
           featured: svc.featured ?? false,
+          inquiryOnEmpty: Boolean(svc.inquiryOnEmpty),
           imageUrl: svc.image || inferServiceFallbackImage(svc.name),
         })),
       };
@@ -656,6 +677,7 @@ export async function loadSiteData(
                     price: string;
                     featured?: boolean | null;
                     service_id?: string | null;
+                    inquiry_on_empty?: boolean | null;
                     image?: EmDashImageValue | string | null;
                   };
                   const synced = resolveSyncedServiceMeta(entry.id, rawSvc.name);
@@ -676,6 +698,10 @@ export async function loadSiteData(
                     duration: rawSvc.duration || '',
                     price: rawSvc.price,
                     featured: Boolean(rawSvc.featured),
+                    inquiryOnEmpty:
+                      typeof rawSvc.inquiry_on_empty === 'boolean'
+                        ? rawSvc.inquiry_on_empty
+                        : synced.inquiryOnEmpty,
                     imageUrl: resolvedSvcImage,
                   };
                 }),
@@ -766,6 +792,13 @@ export async function loadSiteData(
           cfg?.subheadline ||
           tr?.subheadline ||
           'Präzise Fades, klare Konturen, Dauerwellen und Styles — direkt im Studio in Bülach.',
+        showSubheadline: Boolean(
+          (cfg as { show_hero_subheadline?: boolean | null } | undefined)?.show_hero_subheadline ??
+          (sharedCfg as { show_hero_subheadline?: boolean | null } | undefined)
+            ?.show_hero_subheadline ??
+          localHome.showSubheadline ??
+          false
+        ),
         image: darkImage,
         lightImage,
         darkImage,
@@ -869,6 +902,7 @@ export async function loadSiteData(
         subheadline:
           tr?.subheadline ??
           'Präzise Fades, klare Konturen, Dauerwellen und Styles — direkt im Studio in Bülach.',
+        showSubheadline: Boolean(localHome.showSubheadline ?? false),
         image: darkImage,
         lightImage,
         darkImage,

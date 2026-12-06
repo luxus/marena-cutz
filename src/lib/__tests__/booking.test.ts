@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildInquiryMailto,
   buildLocalsearchDeepLink,
   formatNextSlotLabel,
   formatSelectDateParam,
@@ -165,5 +166,29 @@ describe('booking helpers', () => {
     expect(detectSuggestedLocale(['es-ES', 'en-GB'], 'de')).toBe('en');
     expect(detectSuggestedLocale(['es-ES'], 'de')).toBeNull();
     expect(detectSuggestedLocale(['en-US'], 'en')).toBeNull();
+  });
+
+  it('builds localized mailto inquiry links with encoded subject and body', () => {
+    const deHref = buildInquiryMailto({
+      email: 'marenacutz@gmail.com',
+      barberName: 'Angelo Marena',
+      serviceName: 'Dauerwelle inkl. Haarschnitt',
+      locale: 'de',
+    });
+    expect(deHref.startsWith('mailto:marenacutz@gmail.com?subject=')).toBe(true);
+    expect(deHref).not.toContain('+');
+    const decodedDe = decodeURIComponent(deHref);
+    expect(decodedDe).toContain('Terminanfrage — Dauerwelle inkl. Haarschnitt — Angelo Marena');
+    expect(decodedDe).toContain('Wunschtage / Uhrzeiten');
+
+    const enHref = decodeURIComponent(
+      buildInquiryMailto({
+        email: 'marenacutz@gmail.com',
+        barberName: 'Eros',
+        serviceName: 'Perm incl. Haircut',
+        locale: 'en',
+      })
+    );
+    expect(enHref).toContain('Appointment Inquiry — Perm incl. Haircut — Eros');
   });
 });

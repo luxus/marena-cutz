@@ -136,6 +136,9 @@ export interface UiStrings {
     selectedContextPrefix: string;
     calendarReadyHint: string;
     backToPoliciesLabel: string;
+    calendarDrawerTitle: string;
+    inquiryButtonLabel: string;
+    inquiryHint: string;
   };
   parking: {
     closeAria: string;
@@ -246,6 +249,10 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       selectedContextPrefix: 'Ausgewählt',
       calendarReadyHint: 'Kalender bereit',
       backToPoliciesLabel: 'Richtlinien',
+      calendarDrawerTitle: 'Termin wählen',
+      inquiryButtonLabel: 'Andere Termine auf Anfrage',
+      inquiryHint:
+        'Für diesen Service sind online aktuell keine Termine frei — sende uns gerne eine unverbindliche Terminanfrage per E-Mail.',
     },
     parking: {
       closeAria: 'Parkplatz-Informationen schliessen',
@@ -353,6 +360,10 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       selectedContextPrefix: 'Selected',
       calendarReadyHint: 'Calendar ready',
       backToPoliciesLabel: 'Policies',
+      calendarDrawerTitle: 'Select Appointment',
+      inquiryButtonLabel: 'Other dates on request',
+      inquiryHint:
+        'No online slots are currently available for this service — feel free to send us a booking inquiry by email.',
     },
     parking: {
       closeAria: 'Close parking info',
@@ -465,6 +476,10 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       selectedContextPrefix: 'Sélectionné',
       calendarReadyHint: 'Calendrier prêt',
       backToPoliciesLabel: 'Conditions',
+      calendarDrawerTitle: 'Choisir un créneau',
+      inquiryButtonLabel: 'Autres créneaux sur demande',
+      inquiryHint:
+        'Aucun créneau en ligne n’est disponible actuellement pour cette prestation — envoyez-nous une demande par e-mail.',
     },
     parking: {
       closeAria: 'Fermer les infos parking',
@@ -573,6 +588,10 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       selectedContextPrefix: 'Selezionato',
       calendarReadyHint: 'Calendario pronto',
       backToPoliciesLabel: 'Regole',
+      calendarDrawerTitle: 'Scegli appuntamento',
+      inquiryButtonLabel: 'Altre date su richiesta',
+      inquiryHint:
+        'Al momento non ci sono orari online per questo servizio — inviaci una richiesta via e-mail.',
     },
     parking: {
       closeAria: 'Chiudi info parcheggio',

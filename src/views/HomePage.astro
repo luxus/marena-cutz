@@ -12,7 +12,7 @@ import SocialMedia from '../components/SocialMedia.astro';
 import StickyMobileNav from '../components/StickyMobileNav.astro';
 import StudioLocation from '../components/StudioLocation.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSiteData } from '../lib/cms';
+import { collectInquiryServiceTargets, loadSiteData } from '../lib/cms';
 import { DEFAULT_LOCALE, getUiStrings, type SiteLocale } from '../lib/i18n';
 
 interface Props {
@@ -29,7 +29,8 @@ if (Astro.cache?.enabled) {
   }
 }
 
-const { settings, booking, parking, siteConfigId } = data;
+const { settings, booking, parking, siteConfigId, barbers } = data;
+const inquiryTargets = collectInquiryServiceTargets(barbers);
 
 const closingCopy: Record<SiteLocale, { title: string; headline: string; sub: string }> = {
   de: {
@@ -123,6 +124,9 @@ const copy = closingCopy[locale] ?? closingCopy.de;
     client:idle
     locale={locale}
     bookingUrl={settings.bookingUrl}
+    contactEmail={settings.email}
+    inquiryServiceIds={inquiryTargets.ids}
+    inquiryServiceNames={inquiryTargets.names}
     drawerTitle={booking.title}
     paymentNote={booking.paymentNote}
     availabilityTitle={booking.availabilityTitle}

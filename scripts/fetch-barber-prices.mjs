@@ -84,6 +84,12 @@ function mergeServices(existing, fetched) {
   const featuredItem = existing.find((s) => s.featured);
   const featuredId = featuredItem?.serviceId?.trim();
   const featuredName = featuredItem?.name?.trim();
+  const inquiryIds = new Set(
+    existing.filter((s) => s.inquiryOnEmpty).map((s) => s.serviceId?.trim()).filter(Boolean)
+  );
+  const inquiryNames = new Set(
+    existing.filter((s) => s.inquiryOnEmpty).map((s) => s.name?.trim()).filter(Boolean)
+  );
 
   return fetched.map((svc, index) => {
     const isFeatured = featuredId
@@ -91,12 +97,15 @@ function mergeServices(existing, fetched) {
       : featuredName
         ? svc.name === featuredName
         : index === 0;
+    const isInquiryOnEmpty =
+      inquiryIds.has(svc.serviceId) || inquiryNames.has(svc.name);
     return {
       serviceId: svc.serviceId,
       name: svc.name,
       duration: svc.duration,
       price: svc.price,
       ...(isFeatured ? { featured: true } : {}),
+      ...(isInquiryOnEmpty ? { inquiryOnEmpty: true } : {}),
     };
   });
 }

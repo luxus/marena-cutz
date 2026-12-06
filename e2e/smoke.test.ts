@@ -20,6 +20,14 @@ test.describe('Homepage', () => {
     await page.waitForTimeout(450);
     const opacity = await headline.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
     expect(opacity).toBeGreaterThan(0.9);
+
+    // Hero subheadline is disabled by default and Termin + Preise buttons are stacked vertically
+    await expect(hero).not.toContainText('Präzise Fades, klare Konturen');
+    const heroTerminBox = await hero.getByTestId('availability-studio').boundingBox();
+    const heroPreiseBox = await hero.getByRole('link', { name: /preise ab/i }).boundingBox();
+    expect(heroTerminBox).not.toBeNull();
+    expect(heroPreiseBox).not.toBeNull();
+    expect(heroTerminBox!.y + heroTerminBox!.height).toBeLessThanOrEqual(heroPreiseBox!.y + 1);
   });
 
   test('core sections and visible barber prices render upfront', async ({ page }) => {
@@ -171,6 +179,17 @@ test.describe('Booking and parking drawers', () => {
                   currency: 'CHF',
                   hasDescription: true,
                 },
+                {
+                  id: 'k54s7ohf4i631w6l',
+                  categoryId: 'btb22sov7pnvnnql',
+                  categoryName: 'Perm & Color',
+                  categoryPosition: 4,
+                  name: 'Dauerwelle inkl. Haarschnitt',
+                  duration: 150,
+                  price: 190,
+                  currency: 'CHF',
+                  hasDescription: false,
+                },
               ],
             },
             {
@@ -202,7 +221,28 @@ test.describe('Booking and parking drawers', () => {
       const reqUrl = new URL(route.request().url());
       const staffId = reqUrl.searchParams.get('staffId') ?? 'tiewr2m7o653xe55';
       const serviceId = reqUrl.searchParams.get('serviceId') ?? 'u7jk5evrqos611wh';
+      const isEmptyPerm = serviceId === 'k54s7ohf4i631w6l';
+      const isEmptyRegular = serviceId === 'pvgoejpc9ucae1w0';
       const isEros = staffId === 'kg807exysq8ze1p9';
+
+      if (isEmptyPerm || isEmptyRegular) {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            serviceId,
+            staffId,
+            timeZone: 'Europe/Zurich',
+            startDate: today,
+            endDate: futureDate2,
+            fetchedAt: new Date().toISOString(),
+            totalSlots: 0,
+            nextSlot: null,
+            days: {},
+          }),
+        });
+      }
+
       const days = isEros
         ? {
             [futureDate2]: [
@@ -276,12 +316,18 @@ test.describe('Booking and parking drawers', () => {
 
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
+    await expect(drawer.locator('h2')).toContainText('Wichtige Hinweise zur Terminbuchung');
     await expect(drawer).toContainText('Nur Barzahlung möglich');
-    await expect(drawer).toContainText('09:00');
+    await expect(drawer).not.toContainText('09:00');
+    await expect(drawer).not.toContainText('Ausgewählt');
+
     const acceptBtn = drawer.getByTestId('booking-accept-policies');
     await expect(acceptBtn).toBeVisible();
     await acceptBtn.click();
 
+    await expect(drawer.locator('h2')).toContainText('Termin wählen');
+    await expect(drawer.getByTestId('drawer-barber-angelo')).toContainText('13:30');
+    await expect(drawer.getByTestId('drawer-barber-eros')).toContainText('09:00');
     await expect(drawer.getByRole('button', { name: /10:30/ })).toBeVisible();
 
     await drawer.getByRole('button', { name: /10:30/ }).click();
@@ -307,12 +353,24 @@ test.describe('Booking and parking drawers', () => {
     await serviceRow.click();
 
     await expect(drawer).toBeVisible();
-    await expect(drawer).toContainText('Haarschnitt inkl. Vollbart');
+    await expect(drawer).not.toContainText('Haarschnitt inkl. Vollbart');
     await drawer.getByTestId('booking-accept-policies').click();
     await expect(drawer.locator('#booking-service-select')).toHaveValue('pvgoejpc9ucae1w0');
     await expect(drawer.getByTestId('booking-portal-cta')).toHaveAttribute(
       'href',
       /staff_id=tiewr2m7o653xe55&service_id=pvgoejpc9ucae1w0/
+    );
+    // Regular service without inquiryOnEmpty should NOT show the email inquiry button when empty
+    await expect(drawer.getByTestId('booking-inquiry-cta')).toHaveCount(0);
+
+    // Selecting an inquiryOnEmpty service (Dauerwelle) with 0 slots reveals the mailto inquiry CTA
+    await drawer.locator('#booking-service-select').selectOption('k54s7ohf4i631w6l');
+    const inquiryBtn = drawer.getByTestId('booking-inquiry-cta');
+    await expect(inquiryBtn).toBeVisible();
+    await expect(inquiryBtn).toContainText('Andere Termine auf Anfrage');
+    await expect(inquiryBtn).toHaveAttribute(
+      'href',
+      /^mailto:marenacutz@gmail\.com\?subject=.*Dauerwelle/
     );
   });
 });

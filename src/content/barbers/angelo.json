@@ -40,19 +40,22 @@
       "serviceId": "mlh130n88bgdk1kz",
       "name": "Blonde-Strähnen inkl. Haarschnitt",
       "duration": "5 Stunden",
-      "price": "200 CHF"
+      "price": "200 CHF",
+      "inquiryOnEmpty": true
     },
     {
       "serviceId": "k54s7ohf4i631w6l",
       "name": "Dauerwelle inkl. Haarschnitt",
       "duration": "2 Stunden 30 min",
-      "price": "190 CHF"
+      "price": "190 CHF",
+      "inquiryOnEmpty": true
     },
     {
       "serviceId": "jvlsvmcuhnsmama0",
       "name": "Full Blond",
       "duration": "5 Stunden",
-      "price": "250 CHF"
+      "price": "250 CHF",
+      "inquiryOnEmpty": true
     }
   ],
   "staffId": "tiewr2m7o653xe55"

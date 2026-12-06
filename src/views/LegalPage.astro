@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import StickyMobileNav from '../components/StickyMobileNav.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadLegalPage, loadSiteData } from '../lib/cms';
+import { collectInquiryServiceTargets, loadLegalPage, loadSiteData } from '../lib/cms';
 import { DEFAULT_LOCALE, getUiStrings, localePath, type SiteLocale } from '../lib/i18n';
 
 interface Props {
@@ -27,7 +27,8 @@ if (Astro.cache?.enabled) {
   if (legal.cacheHint) Astro.cache.set(legal.cacheHint);
 }
 
-const { settings, booking } = data;
+const { settings, booking, barbers } = data;
+const inquiryTargets = collectInquiryServiceTargets(barbers);
 const renderedLocal = legal.localEntry ? await render(legal.localEntry) : null;
 const LocalContent = renderedLocal?.Content;
 const basePath = `/${slug}/`;
@@ -115,6 +116,9 @@ const basePath = `/${slug}/`;
     client:idle
     locale={locale}
     bookingUrl={settings.bookingUrl}
+    contactEmail={settings.email}
+    inquiryServiceIds={inquiryTargets.ids}
+    inquiryServiceNames={inquiryTargets.names}
     drawerTitle={booking.title}
     paymentNote={booking.paymentNote}
     availabilityTitle={booking.availabilityTitle}

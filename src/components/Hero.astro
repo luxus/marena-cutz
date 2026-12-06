@@ -1,7 +1,6 @@
 ---
 import { Image } from 'emdash/ui';
-import AvailabilityBadge from './AvailabilityBadge.svelte';
-import BookingTrigger from './BookingTrigger.svelte';
+import HeroBookingButton from './HeroBookingButton.svelte';
 import LiveStatus from './LiveStatus.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
@@ -120,19 +119,21 @@ const pricesCtaText: Record<string, string> = {
         </h1>
       </div>
 
-      <div class="lg:col-span-4 flex flex-col gap-5">
-        <p
-          class="text-sm leading-relaxed text-on-surface/90 md:text-base"
-          {...siteConfigEdit?.subheadline}
-        >
-          {hero.subheadline}
-        </p>
+      <div class="lg:col-span-4 flex flex-col gap-4">
+        {
+          hero.showSubheadline && hero.subheadline && (
+            <p
+              class="text-sm leading-relaxed text-on-surface/90 md:text-base"
+              {...siteConfigEdit?.subheadline}
+            >
+              {hero.subheadline}
+            </p>
+          )
+        }
 
-        <AvailabilityBadge client:idle locale={locale} variant="hero" />
-
-        <div class="flex flex-col gap-2.5 sm:flex-row lg:flex-col xl:flex-row">
-          <BookingTrigger client:idle label={ui.nav.book} extraClass="flex-1 justify-between" />
-          <a href="#preise" class="btn-arch-secondary flex-1 justify-between">
+        <div class="flex flex-col gap-2.5">
+          <HeroBookingButton client:idle locale={locale} label={ui.nav.book} />
+          <a href="#preise" class="btn-arch-secondary w-full justify-between">
             <span>{pricesCtaText[locale] ?? pricesCtaText.de}</span>
             <span aria-hidden="true">↓</span>
           </a>

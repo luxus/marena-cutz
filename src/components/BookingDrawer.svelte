@@ -1,6 +1,7 @@
 <script lang="ts">
   import { parseDate, type DateValue } from '@internationalized/date';
   import {
+    buildInquiryMailto,
     buildLocalsearchDeepLink,
     formatNextSlotLabel,
     formatSelectedDateHeading,
@@ -22,6 +23,9 @@
 
   let {
     bookingUrl,
+    contactEmail = 'marenacutz@gmail.com',
+    inquiryServiceIds = [],
+    inquiryServiceNames = [],
     locale = DEFAULT_LOCALE,
     drawerTitle = 'Wichtige Hinweise zur Terminbuchung',
     paymentNote = '',
@@ -34,6 +38,9 @@
     closeAria = 'Schließen',
   }: {
     bookingUrl: string;
+    contactEmail?: string;
+    inquiryServiceIds?: string[];
+    inquiryServiceNames?: string[];
     locale?: SiteLocale;
     drawerTitle?: string;
     paymentNote?: string;
@@ -96,6 +103,29 @@
     selectedIsoDate && availability?.days[selectedIsoDate] ? availability.days[selectedIsoDate] : []
   );
 
+  const isInquiryEligible = $derived.by(() => {
+    if (!selectedService) return false;
+    if (inquiryServiceIds.includes(selectedService.id)) return true;
+    const normalized = selectedService.name.trim().toLowerCase();
+    return inquiryServiceNames.some((n) => n.trim().toLowerCase() === normalized);
+  });
+
+  const showInquiryCta = $derived(
+    !availabilityLoading &&
+      Boolean(availability) &&
+      availability?.totalSlots === 0 &&
+      isInquiryEligible
+  );
+
+  const inquiryMailtoUrl = $derived(
+    buildInquiryMailto({
+      email: contactEmail,
+      barberName: selectedStaff?.displayName ?? null,
+      serviceName: selectedService?.name ?? null,
+      locale,
+    })
+  );
+
   const deepLinkUrl = $derived(
     buildLocalsearchDeepLink({
       staffId: selectedStaff?.id ?? null,
@@ -109,13 +139,6 @@
     if (!selectedIsoDate) return ui.booking.pickTimePrompt;
     const dateLabel = formatNextSlotLabel(selectedIsoDate, selectedTime ?? '', locale);
     return selectedService ? `${selectedService.name} · ${dateLabel}` : dateLabel;
-  });
-
-  const policyContextLabel = $derived.by(() => {
-    const barberLabel = selectedStaff?.displayName ?? bookingDrawer.barberSlug;
-    const svcLabel = selectedService?.name ?? bookingDrawer.serviceName;
-    if (barberLabel && svcLabel) return `${barberLabel} · ${svcLabel}`;
-    return svcLabel || barberLabel || null;
   });
 
   function formatDurationShort(minutes: number): string {
@@ -157,7 +180,7 @@
     selectedTime = null;
   }
 
-  // On each fresh open: reset to policy gate AND preload catalog + availability in the background.
+  // On each fresh open: reset to policy gate AND silently preload catalog + availability in background.
   $effect(() => {
     const isOpen = bookingDrawer.open;
     if (!isOpen) {
@@ -270,26 +293,13 @@
 
 <Drawer
   bind:open={bookingDrawer.open}
-  title={drawerTitle}
+  title={policyAccepted ? ui.booking.calendarDrawerTitle : drawerTitle}
   {closeAria}
   maxWidthClass={policyAccepted ? 'max-w-2xl' : 'max-w-lg'}
 >
   {#if !policyAccepted}
-    <!-- Step 1: Termin-Richtlinien (Kalender lädt bereits im Hintergrund) -->
+    <!-- Step 1: Termin-Richtlinien (Kalender lädt still im Hintergrund) -->
     <div class="space-y-4">
-      {#if policyContextLabel}
-        <div
-          class="flex items-center justify-between gap-2 border border-outline-variant bg-surface-subtle/60 px-4 py-2.5"
-        >
-          <span class="text-studio-kicker text-on-surface-variant">
-            {ui.booking.selectedContextPrefix}
-          </span>
-          <span class="font-mono-num text-xs font-semibold text-on-surface truncate">
-            {policyContextLabel}
-          </span>
-        </div>
-      {/if}
-
       {#if paymentNote}
         <div class="flex items-center gap-3 border border-accent/40 bg-accent-soft px-4 py-3.5">
           <span class="h-2 w-2 bg-accent shrink-0" aria-hidden="true"></span>
@@ -325,45 +335,6 @@
           <span>{ctaLabel}</span>
           <span aria-hidden="true">→</span>
         </button>
-
-        <div
-          class="flex flex-wrap items-center justify-between gap-2 border border-outline-variant/80 bg-surface-subtle/30 px-3.5 py-2"
-        >
-          {#if bookingStore.catalogLoading || availabilityLoading}
-            <span
-              class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant"
-            >
-              {ui.booking.loadingLabel}
-            </span>
-          {:else if availability}
-            <span
-              class="inline-flex items-center gap-2 font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface"
-            >
-              <span
-                class="h-1.5 w-1.5 shrink-0 {availability.totalSlots > 0
-                  ? 'bg-status-open'
-                  : 'bg-outline'}"
-                aria-hidden="true"
-              ></span>
-              <span>
-                {availability.totalSlots > 0
-                  ? ui.booking.slotsCount(availability.totalSlots)
-                  : ui.booking.noSlots}
-              </span>
-            </span>
-            <span class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-accent">
-              {availability.nextSlot
-                ? `${formatNextSlotLabel(availability.nextSlot.date, availability.nextSlot.time, locale)} · ${ui.booking.calendarReadyHint}`
-                : ui.booking.calendarReadyHint}
-            </span>
-          {:else}
-            <span
-              class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant"
-            >
-              {ui.booking.windowNote}
-            </span>
-          {/if}
-        </div>
 
         <button
           type="button"
@@ -410,7 +381,7 @@
           </p>
         </div>
       {:else if staffList.length > 0}
-        <!-- Barber selector -->
+        <!-- Barber selector with next slot on 2nd line -->
         <div class="space-y-2">
           <span class="text-studio-kicker block text-on-surface-variant">
             {ui.booking.barberLabel}
@@ -425,26 +396,48 @@
                 type="button"
                 onclick={() => selectBarber(member.id)}
                 aria-pressed={active}
-                class="flex items-center justify-between gap-3 rounded-none border px-3.5 py-2.5 text-left transition-colors cursor-pointer {active
+                data-testid={`drawer-barber-${member.slugHint}`}
+                class="flex flex-col gap-1 rounded-none border px-3.5 py-2.5 text-left transition-colors cursor-pointer {active
                   ? 'border-accent bg-accent-soft/70 text-on-surface'
                   : 'border-outline-variant bg-surface-subtle/50 text-on-surface-variant hover:border-on-surface hover:text-on-surface'}"
               >
-                <span class="flex items-center gap-2.5 min-w-0">
-                  <span
-                    class="h-2 w-2 shrink-0 {active ? 'bg-accent' : 'bg-outline'}"
-                    aria-hidden="true"
-                  ></span>
-                  <span
-                    class="truncate font-display text-sm font-bold uppercase tracking-tight text-on-surface"
-                  >
-                    {member.displayName}
+                <span class="flex w-full items-center justify-between gap-3">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="h-2 w-2 shrink-0 {active ? 'bg-accent' : 'bg-outline'}"
+                      aria-hidden="true"
+                    ></span>
+                    <span
+                      class="truncate font-display text-sm font-bold uppercase tracking-tight text-on-surface"
+                    >
+                      {member.displayName}
+                    </span>
                   </span>
+                  {#if memberSummary}
+                    <span
+                      class="font-mono-num shrink-0 text-[10px] uppercase tracking-[0.08em] text-on-surface-variant"
+                    >
+                      {memberSummary.totalSlots > 10 ? '10+' : memberSummary.totalSlots}
+                    </span>
+                  {/if}
                 </span>
+
                 {#if memberSummary}
                   <span
-                    class="font-mono-num shrink-0 text-[10px] uppercase tracking-[0.08em] text-on-surface-variant"
+                    class="font-mono-num pl-4.5 text-[10px] uppercase tracking-[0.06em] text-on-surface-variant truncate"
                   >
-                    {memberSummary.totalSlots > 10 ? '10+' : memberSummary.totalSlots}
+                    {#if memberSummary.nextSlot}
+                      {ui.booking.nextSlotShort}:
+                      <span class="font-semibold text-accent">
+                        {formatNextSlotLabel(
+                          memberSummary.nextSlot.date,
+                          memberSummary.nextSlot.time,
+                          locale
+                        )}
+                      </span>
+                    {:else}
+                      {ui.booking.noSlots}
+                    {/if}
                   </span>
                 {/if}
               </button>
@@ -554,6 +547,27 @@
                 >
                   {ui.booking.loadingLabel}
                 </p>
+              {:else if showInquiryCta}
+                <div class="flex h-full flex-col justify-between gap-4 py-2">
+                  <div class="space-y-2">
+                    <p
+                      class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface font-semibold"
+                    >
+                      {ui.booking.noSlots}
+                    </p>
+                    <p class="text-xs leading-relaxed text-on-surface-variant">
+                      {ui.booking.inquiryHint}
+                    </p>
+                  </div>
+                  <a
+                    href={inquiryMailtoUrl}
+                    class="btn-arch-secondary w-full justify-between !py-2.5 !px-3.5 !text-[11px]"
+                    data-testid="booking-inquiry-cta"
+                  >
+                    <span>{ui.booking.inquiryButtonLabel}</span>
+                    <span aria-hidden="true">✉</span>
+                  </a>
+                </div>
               {:else if !selectedIsoDate}
                 <p class="text-xs text-on-surface-variant py-6 text-center">
                   {availability && availability.totalSlots === 0
@@ -596,26 +610,37 @@
 
       <!-- Action Footer -->
       <div class="pt-1 flex flex-col gap-2.5">
-        <a
-          href={deepLinkUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onclick={() => (bookingDrawer.open = false)}
-          class="btn-arch-primary w-full justify-between"
-          data-testid="booking-portal-cta"
-        >
-          <span class="truncate">
-            {selectedStaff && selectedService && selectedIsoDate
-              ? `${ui.booking.continueAtPortal} (${selectedSummaryText})`
-              : ctaLabel}
-          </span>
-          <span aria-hidden="true" class="shrink-0">↗</span>
-        </a>
+        {#if showInquiryCta}
+          <a
+            href={inquiryMailtoUrl}
+            class="btn-arch-primary w-full justify-between"
+            data-testid="booking-inquiry-footer-cta"
+          >
+            <span class="truncate">{ui.booking.inquiryButtonLabel}</span>
+            <span aria-hidden="true" class="shrink-0">✉</span>
+          </a>
+        {:else}
+          <a
+            href={deepLinkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick={() => (bookingDrawer.open = false)}
+            class="btn-arch-primary w-full justify-between"
+            data-testid="booking-portal-cta"
+          >
+            <span class="truncate">
+              {selectedStaff && selectedService && selectedIsoDate
+                ? `${ui.booking.continueAtPortal} (${selectedSummaryText})`
+                : ctaLabel}
+            </span>
+            <span aria-hidden="true" class="shrink-0">↗</span>
+          </a>
 
-        {#if selectedIsoDate && selectedStaff && selectedService}
-          <p class="font-mono-num text-[10px] leading-relaxed text-on-surface-variant">
-            {ui.booking.deepLinkHint}
-          </p>
+          {#if selectedIsoDate && selectedStaff && selectedService}
+            <p class="font-mono-num text-[10px] leading-relaxed text-on-surface-variant">
+              {ui.booking.deepLinkHint}
+            </p>
+          {/if}
         {/if}
 
         <button

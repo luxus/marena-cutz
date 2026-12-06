@@ -10,6 +10,7 @@ const serviceSchema = z.object({
   duration: z.string().optional().default(''),
   price: z.string(),
   featured: z.boolean().optional().default(false),
+  inquiryOnEmpty: z.boolean().optional().default(false),
   image: z.string().optional(),
 });
 
@@ -74,6 +75,7 @@ const home = defineCollection({
   schema: z.object({
     eyebrow: z.string().optional().default(''),
     headline: z.string().optional().default(''),
+    showSubheadline: z.boolean().optional().default(false),
     text: z.string().optional().default(''),
     socialItems: z.array(socialItemSchema).optional().default([]),
   }),

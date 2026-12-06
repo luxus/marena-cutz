@@ -317,6 +317,92 @@ export function formatSelectedDateHeading(
   }).format(midday);
 }
 
+const INQUIRY_MAILTO_COPY: Record<
+  SiteLocale,
+  {
+    subjectPrefix: string;
+    greeting: string;
+    intro: string;
+    serviceLabel: string;
+    barberLabel: string;
+    preferredLabel: string;
+    phoneLabel: string;
+    closing: string;
+  }
+> = {
+  de: {
+    subjectPrefix: 'Terminanfrage',
+    greeting: 'Hallo Marena Cutz Team,',
+    intro: 'ich möchte gerne eine unverbindliche Terminanfrage stellen:',
+    serviceLabel: 'Service',
+    barberLabel: 'Barber',
+    preferredLabel: 'Wunschtage / Uhrzeiten',
+    phoneLabel: 'Telefonnummer (optional)',
+    closing: 'Vielen Dank und liebe Grüsse',
+  },
+  en: {
+    subjectPrefix: 'Appointment Inquiry',
+    greeting: 'Hello Marena Cutz team,',
+    intro: 'I would like to request an appointment:',
+    serviceLabel: 'Service',
+    barberLabel: 'Barber',
+    preferredLabel: 'Preferred days / times',
+    phoneLabel: 'Phone number (optional)',
+    closing: 'Thank you and best regards',
+  },
+  fr: {
+    subjectPrefix: 'Demande de rendez-vous',
+    greeting: 'Bonjour l’équipe Marena Cutz,',
+    intro: 'Je souhaite faire une demande de rendez-vous :',
+    serviceLabel: 'Prestation',
+    barberLabel: 'Barber',
+    preferredLabel: 'Jours / horaires souhaités',
+    phoneLabel: 'Téléphone (optionnel)',
+    closing: 'Merci d’avance et meilleures salutations',
+  },
+  it: {
+    subjectPrefix: 'Richiesta appuntamento',
+    greeting: 'Ciao team Marena Cutz,',
+    intro: 'Vorrei inviare una richiesta di appuntamento:',
+    serviceLabel: 'Servizio',
+    barberLabel: 'Barber',
+    preferredLabel: 'Giorni / orari preferiti',
+    phoneLabel: 'Telefono (opzionale)',
+    closing: 'Grazie e cordiali saluti',
+  },
+};
+
+export function buildInquiryMailto(opts: {
+  email: string;
+  barberName?: string | null;
+  serviceName?: string | null;
+  locale?: SiteLocale;
+}): string {
+  const loc = opts.locale ?? DEFAULT_LOCALE;
+  const copy = INQUIRY_MAILTO_COPY[loc] ?? INQUIRY_MAILTO_COPY.de;
+  const recipient = opts.email.trim() || 'marenacutz@gmail.com';
+  const subjectParts = [copy.subjectPrefix];
+  if (opts.serviceName) subjectParts.push(opts.serviceName);
+  if (opts.barberName) subjectParts.push(opts.barberName);
+  const subject = subjectParts.join(' — ');
+
+  const lines = [
+    copy.greeting,
+    '',
+    copy.intro,
+    `- ${copy.serviceLabel}: ${opts.serviceName || '-'}`,
+    `- ${copy.barberLabel}: ${opts.barberName || '-'}`,
+    `- ${copy.preferredLabel}: `,
+    `- ${copy.phoneLabel}: `,
+    '',
+    copy.closing,
+  ];
+
+  return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+    lines.join('\n')
+  )}`;
+}
+
 async function vcitaFetchJson<T>(path: string, params: Record<string, string>): Promise<T> {
   const query = new URLSearchParams(params);
   const url = `${VCITA_API_BASE}/${path}?${query.toString()}`;

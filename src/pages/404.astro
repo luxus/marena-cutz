@@ -4,14 +4,15 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import StickyMobileNav from '../components/StickyMobileNav.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSiteData } from '../lib/cms';
+import { collectInquiryServiceTargets, loadSiteData } from '../lib/cms';
 import { getUiStrings, localePath, normalizeLocale } from '../lib/i18n';
 
 const pathSeg = Astro.url.pathname.split('/').filter(Boolean)[0];
 const locale = ['en', 'fr', 'it'].includes(pathSeg ?? '') ? normalizeLocale(pathSeg) : 'de';
 
 const data = await loadSiteData(locale, Astro.locals.emdash?.getPublicMediaUrl);
-const { settings, booking } = data;
+const { settings, booking, barbers } = data;
+const inquiryTargets = collectInquiryServiceTargets(barbers);
 const ui = getUiStrings(locale);
 ---
 
@@ -52,6 +53,9 @@ const ui = getUiStrings(locale);
     client:idle
     locale={locale}
     bookingUrl={settings.bookingUrl}
+    contactEmail={settings.email}
+    inquiryServiceIds={inquiryTargets.ids}
+    inquiryServiceNames={inquiryTargets.names}
     drawerTitle={booking.title}
     paymentNote={booking.paymentNote}
     availabilityTitle={booking.availabilityTitle}

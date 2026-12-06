@@ -9,7 +9,8 @@
       "serviceId": "tkpywc2fapektoxz",
       "name": "Dauerwelle inkl. Haarschnitt",
       "duration": "3 Stunden 30 min",
-      "price": "135 CHF"
+      "price": "135 CHF",
+      "inquiryOnEmpty": true
     },
     {
       "serviceId": "p8elzfyucg67fzpy",

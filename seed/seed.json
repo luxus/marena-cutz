@@ -28,6 +28,12 @@
         { "slug": "headline", "label": "Hero Headline", "type": "string", "required": true },
         { "slug": "subheadline", "label": "Hero Subheadline", "type": "text" },
         {
+          "slug": "show_hero_subheadline",
+          "label": "Hero Subtext anzeigen",
+          "type": "boolean",
+          "translatable": false
+        },
+        {
           "slug": "hero_image",
           "label": "Hero Bild",
           "type": "image",
@@ -146,6 +152,11 @@
               { "slug": "duration", "label": "Dauer", "type": "string" },
               { "slug": "price", "label": "Preis", "type": "string", "required": true },
               { "slug": "featured", "label": "Hervorgehoben", "type": "boolean" },
+              {
+                "slug": "inquiry_on_empty",
+                "label": "Andere Termine auf Anfrage (wenn ausgebucht)",
+                "type": "boolean"
+              },
               { "slug": "image", "label": "Hintergrundbild", "type": "image" }
             ]
           }
@@ -220,6 +231,7 @@
           "eyebrow": "Bülach · Kasernenstrasse 4",
           "headline": "Clean Cuts. Sharp Fades.",
           "subheadline": "Präzise Fades, klare Konturen, Dauerwellen und Styles — direkt im Studio in Bülach.",
+          "show_hero_subheadline": false,
           "about_title": "Über uns",
           "about_text": "Details machen den Unterschied. Jeder Cut sitzt: saubere Übergänge, klare Konturen und ein Look, der zu dir passt. Kein Zufall. Nur Qualität.",
           "owner": "Angelo Marena",
@@ -270,6 +282,7 @@
           "eyebrow": "Bülach · Kasernenstrasse 4",
           "headline": "Clean Cuts. Sharp Fades.",
           "subheadline": "Precision fades, sharp lines, perms and styling — right in the studio in Bülach.",
+          "show_hero_subheadline": false,
           "about_title": "About",
           "about_text": "Details make the difference. Every cut sits right: seamless fades, clean lines and a look tailored to you. No guesswork. Pure craft.",
           "owner": "Angelo Marena",
@@ -320,6 +333,7 @@
           "eyebrow": "Bülach · Kasernenstrasse 4",
           "headline": "Clean Cuts. Sharp Fades.",
           "subheadline": "Dégradés précis, contours nets, permanentes et styling — au studio à Bülach.",
+          "show_hero_subheadline": false,
           "about_title": "À propos",
           "about_text": "Le souci du détail fait toute la différence. Chaque coupe est maîtrisée : dégradés propres, contours précis et un style qui vous correspond.",
           "owner": "Angelo Marena",
@@ -370,6 +384,7 @@
           "eyebrow": "Bülach · Kasernenstrasse 4",
           "headline": "Clean Cuts. Sharp Fades.",
           "subheadline": "Sfumature precise, contorni netti, permanenti e styling — direttamente in studio a Bülach.",
+          "show_hero_subheadline": false,
           "about_title": "Lo Studio",
           "about_text": "I dettagli fanno la differenza. Ogni taglio è curato al millimetro: sfumature pulite, contorni precisi e uno stile pensato per te.",
           "owner": "Angelo Marena",
@@ -464,21 +479,24 @@
               "name": "Blonde-Strähnen inkl. Haarschnitt",
               "duration": "5 Stunden",
               "price": "200 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "k54s7ohf4i631w6l",
               "name": "Dauerwelle inkl. Haarschnitt",
               "duration": "2 Stunden 30 min",
               "price": "190 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "jvlsvmcuhnsmama0",
               "name": "Full Blond",
               "duration": "5 Stunden",
               "price": "250 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             }
           ]
         }
@@ -538,21 +556,24 @@
               "name": "Blonde Highlights incl. Haircut",
               "duration": "5 hours",
               "price": "200 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "k54s7ohf4i631w6l",
               "name": "Perm incl. Haircut",
               "duration": "2 hours 30 min",
               "price": "190 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "jvlsvmcuhnsmama0",
               "name": "Full Blonde",
               "duration": "5 hours",
               "price": "250 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             }
           ]
         }
@@ -612,21 +633,24 @@
               "name": "Mèches blondes + coupe",
               "duration": "5 heures",
               "price": "200 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "k54s7ohf4i631w6l",
               "name": "Permanente + coupe",
               "duration": "2 heures 30",
               "price": "190 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "jvlsvmcuhnsmama0",
               "name": "Blond intégral",
               "duration": "5 heures",
               "price": "250 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             }
           ]
         }
@@ -686,21 +710,24 @@
               "name": "Colpi di sole biondi + taglio",
               "duration": "5 ore",
               "price": "200 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "k54s7ohf4i631w6l",
               "name": "Permanente + taglio",
               "duration": "2 ore e 30 min",
               "price": "190 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "jvlsvmcuhnsmama0",
               "name": "Biondo totale",
               "duration": "5 ore",
               "price": "250 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             }
           ]
         }
@@ -724,7 +751,8 @@
               "name": "Dauerwelle inkl. Haarschnitt",
               "duration": "3 Stunden 30 min",
               "price": "135 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "p8elzfyucg67fzpy",
@@ -770,7 +798,8 @@
               "name": "Perm incl. Haircut",
               "duration": "3 hours 30 min",
               "price": "135 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "p8elzfyucg67fzpy",
@@ -816,7 +845,8 @@
               "name": "Permanente + coupe",
               "duration": "3 heures 30",
               "price": "135 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "p8elzfyucg67fzpy",
@@ -862,7 +892,8 @@
               "name": "Permanente + taglio",
               "duration": "3 ore e 30 min",
               "price": "135 CHF",
-              "featured": false
+              "featured": false,
+              "inquiry_on_empty": true
             },
             {
               "service_id": "p8elzfyucg67fzpy",
