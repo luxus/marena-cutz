@@ -330,23 +330,23 @@ html[data-mode='dark'] .brand-logo__img--light {
 }
 
 .site-logo {
-  height: 2.15rem;
-  max-height: 2.15rem;
-  max-width: 9.75rem;
+  height: 2.1rem;
+  max-height: 2.1rem;
+  max-width: 12.25rem;
 }
 
 @media (min-width: 768px) {
   .site-logo {
-    height: 2.45rem;
-    max-height: 2.45rem;
-    max-width: 11.75rem;
+    height: 2.65rem;
+    max-height: 2.65rem;
+    max-width: 16rem;
   }
 }
 
 .site-logo-footer {
-  height: 2.3rem;
-  max-height: 2.3rem;
-  max-width: 10.5rem;
+  height: 2.75rem;
+  max-height: 2.75rem;
+  max-width: 16.5rem;
 }
 
 /* --------------------------------------------------------------------------

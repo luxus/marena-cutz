@@ -202,7 +202,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       viaSms: 'Termin per SMS vereinbaren',
       directAction: 'Jetzt buchen',
       externalLabel: 'Direktbuchung',
-      slotsCount: (n) => (n === 1 ? '1 freier Termin' : `${n} freie Termine`),
+      slotsCount: (n) =>
+        n > 10 ? 'Über 10 freie Termine' : n === 1 ? '1 freier Termin' : `${n} freie Termine`,
       nextSlotPrefix: 'Nächster Termin',
       nextSlotShort: 'Nächster',
       noSlots: 'Aktuell ausgebucht',
@@ -306,7 +307,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       viaSms: 'Book via SMS',
       directAction: 'Book now',
       externalLabel: 'Direct booking',
-      slotsCount: (n) => (n === 1 ? '1 open slot' : `${n} open slots`),
+      slotsCount: (n) =>
+        n > 10 ? 'Over 10 open slots' : n === 1 ? '1 open slot' : `${n} open slots`,
       nextSlotPrefix: 'Next slot',
       nextSlotShort: 'Next',
       noSlots: 'Fully booked',
@@ -409,7 +411,12 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       viaSms: 'Réserver par SMS',
       directAction: 'Réserver',
       externalLabel: 'Réservation directe',
-      slotsCount: (n) => (n === 1 ? '1 créneau libre' : `${n} créneaux libres`),
+      slotsCount: (n) =>
+        n > 10
+          ? 'Plus de 10 créneaux libres'
+          : n === 1
+            ? '1 créneau libre'
+            : `${n} créneaux libres`,
       nextSlotPrefix: 'Prochain créneau',
       nextSlotShort: 'Prochain',
       noSlots: 'Complet',
@@ -513,7 +520,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       viaSms: 'Prenota via SMS',
       directAction: 'Prenota ora',
       externalLabel: 'Prenotazione diretta',
-      slotsCount: (n) => (n === 1 ? '1 posto libero' : `${n} posti liberi`),
+      slotsCount: (n) =>
+        n > 10 ? 'Oltre 10 posti liberi' : n === 1 ? '1 posto libero' : `${n} posti liberi`,
       nextSlotPrefix: 'Prossimo slot',
       nextSlotShort: 'Prossimo',
       noSlots: 'Tutto esaurito',

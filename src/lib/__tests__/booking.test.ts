@@ -8,6 +8,7 @@ import {
   pickDefaultService,
   type BookingService,
 } from '../booking';
+import { getUiStrings } from '../i18n';
 
 describe('booking helpers', () => {
   it('formats YYYY-MM-DD as MMDDYYYY for vCita select_date param', () => {
@@ -142,5 +143,17 @@ describe('booking helpers', () => {
     const futureDe = formatNextSlotLabel('2026-12-16', '11:00', 'de', now);
     expect(futureDe).toContain('16');
     expect(futureDe).toContain('11:00');
+  });
+
+  it('caps slot counts above 10 with localized "Over 10" labels', () => {
+    expect(getUiStrings('de').booking.slotsCount(1)).toBe('1 freier Termin');
+    expect(getUiStrings('de').booking.slotsCount(10)).toBe('10 freie Termine');
+    expect(getUiStrings('de').booking.slotsCount(11)).toBe('Über 10 freie Termine');
+    expect(getUiStrings('de').booking.slotsCount(193)).toBe('Über 10 freie Termine');
+
+    expect(getUiStrings('en').booking.slotsCount(8)).toBe('8 open slots');
+    expect(getUiStrings('en').booking.slotsCount(12)).toBe('Over 10 open slots');
+    expect(getUiStrings('fr').booking.slotsCount(12)).toBe('Plus de 10 créneaux libres');
+    expect(getUiStrings('it').booking.slotsCount(12)).toBe('Oltre 10 posti liberi');
   });
 });

@@ -304,7 +304,7 @@
                 <span
                   class="font-mono-num shrink-0 text-[10px] uppercase tracking-[0.08em] text-on-surface-variant"
                 >
-                  {memberSummary.totalSlots}
+                  {memberSummary.totalSlots > 10 ? '10+' : memberSummary.totalSlots}
                 </span>
               {/if}
             </button>

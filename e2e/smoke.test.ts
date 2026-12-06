@@ -251,7 +251,7 @@ test.describe('Booking and parking drawers', () => {
 
     const heroBadge = page.getByTestId('availability-studio').first();
     await expect(heroBadge).toBeVisible();
-    await expect(heroBadge).toContainText('12 freie Termine');
+    await expect(heroBadge).toContainText('Über 10 freie Termine');
     await expect(heroBadge).toContainText('13:30');
 
     await page.locator('#barbers').scrollIntoViewIfNeeded();
