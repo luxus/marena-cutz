@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { BarberGalleryItem } from '../lib/cms';
   import { DEFAULT_LOCALE, getUiStrings, type SiteLocale } from '../lib/i18n';
-  import { galleryDrawer, openBookingDrawer } from '../lib/ui.svelte.js';
+  import { galleryDrawer } from '../lib/ui.svelte.js';
   import Drawer from './Drawer.svelte';
 
   export interface BarberGalleryEntry {
@@ -89,26 +89,21 @@
       stepPhoto(1);
     }
   }
-
-  function bookActiveBarber() {
-    const slug = activeBarber?.slug ?? null;
-    galleryDrawer.open = false;
-    openBookingDrawer({ barberSlug: slug });
-  }
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
 
 <Drawer
   bind:open={galleryDrawer.open}
-  title={activeBarber ? ui.barbers.galleryDrawerTitle(activeBarber.name) : ui.barbers.galleryLabel}
+  title={ui.barbers.galleryLabel}
   closeAria={closeAria ?? ui.barbers.galleryCloseAria}
   maxWidthClass="max-w-2xl"
+  fullScreenMobile={true}
 >
   {#if activeBarber && currentPhoto}
-    <div class="space-y-4" data-testid="barber-gallery-drawer">
+    <div class="flex flex-1 min-h-0 flex-col gap-3" data-testid="barber-gallery-drawer">
       {#if nonEmptyBarbers.length > 1}
-        <div class="grid grid-cols-2 gap-2">
+        <div class="shrink-0 grid grid-cols-2 gap-2">
           {#each nonEmptyBarbers as barber (barber.slug)}
             {@const isCurrent = activeBarber.slug === barber.slug}
             <button
@@ -116,7 +111,7 @@
               onclick={() => switchBarber(barber.slug)}
               aria-pressed={isCurrent}
               data-testid={`gallery-tab-${barber.slug}`}
-              class="flex items-center gap-2.5 rounded-none border px-3.5 py-2.5 text-left transition-colors cursor-pointer {isCurrent
+              class="flex items-center gap-2.5 rounded-none border px-3 py-2 text-left transition-colors cursor-pointer {isCurrent
                 ? 'border-on-surface bg-surface-subtle text-on-surface'
                 : 'border-outline-variant bg-surface text-on-surface-variant hover:border-on-surface hover:text-on-surface'}"
             >
@@ -130,39 +125,43 @@
       {/if}
 
       <!-- Main photo stage -->
-      <div class="relative border border-outline-variant bg-surface-ink overflow-hidden">
-        <div class="mx-auto aspect-[4/5] max-h-[52dvh] w-full flex items-center justify-center">
+      <div
+        class="relative flex flex-1 min-h-0 flex-col border border-outline-variant bg-surface-ink overflow-hidden"
+      >
+        <div
+          class="relative flex flex-1 min-h-[240px] sm:min-h-[340px] sm:max-h-[58dvh] w-full items-center justify-center overflow-hidden"
+        >
           <img
             src={currentPhoto.src}
             alt={currentPhoto.alt}
             class="h-full w-full object-contain"
             data-testid="gallery-active-photo"
           />
+
+          {#if photos.length > 1}
+            <button
+              type="button"
+              onclick={() => stepPhoto(-1)}
+              aria-label={ui.barbers.galleryPrev}
+              data-testid="gallery-prev-btn"
+              class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center border border-outline-variant bg-surface/90 font-mono-num text-sm text-on-surface backdrop-blur-sm transition-colors hover:border-on-surface hover:bg-surface cursor-pointer"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              onclick={() => stepPhoto(1)}
+              aria-label={ui.barbers.galleryNext}
+              data-testid="gallery-next-btn"
+              class="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center border border-outline-variant bg-surface/90 font-mono-num text-sm text-on-surface backdrop-blur-sm transition-colors hover:border-on-surface hover:bg-surface cursor-pointer"
+            >
+              →
+            </button>
+          {/if}
         </div>
 
-        {#if photos.length > 1}
-          <button
-            type="button"
-            onclick={() => stepPhoto(-1)}
-            aria-label={ui.barbers.galleryPrev}
-            data-testid="gallery-prev-btn"
-            class="absolute left-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center border border-outline-variant bg-surface/90 font-mono-num text-sm text-on-surface backdrop-blur-sm transition-colors hover:border-on-surface hover:bg-surface cursor-pointer"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            onclick={() => stepPhoto(1)}
-            aria-label={ui.barbers.galleryNext}
-            data-testid="gallery-next-btn"
-            class="absolute right-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center border border-outline-variant bg-surface/90 font-mono-num text-sm text-on-surface backdrop-blur-sm transition-colors hover:border-on-surface hover:bg-surface cursor-pointer"
-          >
-            →
-          </button>
-        {/if}
-
         <div
-          class="flex items-center justify-between gap-3 border-t border-outline-variant bg-surface px-4 py-2.5"
+          class="shrink-0 flex items-center justify-between gap-3 border-t border-outline-variant bg-surface px-3.5 py-2 sm:px-4 sm:py-2.5"
         >
           <p class="truncate text-xs text-on-surface-variant" data-testid="gallery-photo-caption">
             {currentPhoto.caption ?? currentPhoto.alt}
@@ -178,7 +177,7 @@
 
       <!-- Thumbnail strip -->
       {#if photos.length > 1}
-        <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+        <div class="shrink-0 flex items-center justify-center gap-1.5 overflow-x-auto py-0.5">
           {#each photos as photo, i (`${activeBarber.slug}-${i}-${photo.src}`)}
             {@const isSelected = i === safeIndex}
             <button
@@ -186,24 +185,15 @@
               onclick={() => (activeIndex = i)}
               aria-label={photo.caption || photo.alt}
               aria-current={isSelected ? 'true' : undefined}
-              class="aspect-[3/4] overflow-hidden border bg-surface-subtle transition-opacity cursor-pointer {isSelected
+              class="h-12 w-10 sm:h-14 sm:w-12 shrink-0 overflow-hidden border bg-surface-subtle transition-all cursor-pointer {isSelected
                 ? `${chairBorderClass(activeBarber.chairAccent)} border-2 opacity-100`
-                : 'border-outline-variant opacity-65 hover:opacity-100'}"
+                : 'border-outline-variant opacity-55 hover:opacity-100'}"
             >
               <img src={photo.src} alt={photo.alt} class="h-full w-full object-cover object-top" />
             </button>
           {/each}
         </div>
       {/if}
-
-      <button
-        type="button"
-        onclick={bookActiveBarber}
-        class="btn-arch-primary w-full justify-between"
-      >
-        <span>{ui.barbers.bookWith(activeBarber.name)}</span>
-        <span aria-hidden="true">↗</span>
-      </button>
     </div>
   {/if}
 </Drawer>

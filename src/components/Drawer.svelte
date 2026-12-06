@@ -6,12 +6,14 @@
     title = '',
     closeAria = 'Schliessen',
     maxWidthClass = 'max-w-lg',
+    fullScreenMobile = false,
     children,
   }: {
     open: boolean;
     title: string;
     closeAria?: string;
     maxWidthClass?: string;
+    fullScreenMobile?: boolean;
     children?: Snippet;
   } = $props();
 
@@ -103,7 +105,9 @@
 
   <div
     use:portal
-    class="fixed inset-0 z-[101] flex items-end sm:items-center justify-center sm:p-4 pointer-events-none"
+    class="fixed inset-0 z-[101] flex justify-center sm:items-center sm:p-4 pointer-events-none {fullScreenMobile
+      ? 'items-start'
+      : 'items-end'}"
   >
     <div
       bind:this={panel}
@@ -111,10 +115,14 @@
       aria-modal="true"
       aria-label={title}
       tabindex="-1"
-      class="drawer-sheet pointer-events-auto w-full {maxWidthClass} max-h-[88dvh] overflow-y-auto rounded-none border border-outline-variant bg-surface text-on-surface shadow-2xl outline-none"
+      class="drawer-sheet pointer-events-auto w-full {maxWidthClass} rounded-none bg-surface text-on-surface shadow-2xl outline-none {fullScreenMobile
+        ? 'flex flex-col h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[92dvh] overflow-hidden border-0 sm:border sm:border-outline-variant'
+        : 'max-h-[88dvh] overflow-y-auto border border-outline-variant'}"
     >
       <div
-        class="flex items-center justify-between gap-4 border-b border-outline-variant px-6 py-4"
+        class="flex items-center justify-between gap-4 border-b border-outline-variant {fullScreenMobile
+          ? 'shrink-0 px-4 py-3 sm:px-6 sm:py-4'
+          : 'px-6 py-4'}"
       >
         <h2 class="font-display text-lg font-bold uppercase tracking-tight text-on-surface">
           {title}
@@ -140,7 +148,11 @@
         </button>
       </div>
 
-      <div class="px-6 py-6">
+      <div
+        class={fullScreenMobile
+          ? 'flex flex-1 min-h-0 flex-col overflow-y-auto px-4 py-3 sm:px-6 sm:py-5'
+          : 'px-6 py-6'}
+      >
         {@render children?.()}
       </div>
     </div>

@@ -86,7 +86,7 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
               )}
             </div>
 
-            <div class="flex flex-1 flex-col justify-between p-6 md:p-8">
+            <div class="flex flex-1 flex-col p-6 md:p-8">
               <div>
                 <div class="flex items-center gap-3">
                   <span
@@ -118,26 +118,28 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
                     {barber.bio}
                   </p>
                 )}
-
-                {barber.gallery.length > 0 && (
-                  <BarberGalleryTrigger
-                    client:idle
-                    barberSlug={barber.slug}
-                    barberName={barber.name}
-                    chairAccent={barber.chairAccent}
-                    items={barber.gallery}
-                    openLabel={ui.barbers.galleryOpen(barber.gallery.length)}
-                  />
-                )}
               </div>
 
-              <div class="mt-6 border-t border-outline-variant pt-5">
-                <HeroBookingButton
-                  client:idle
-                  locale={locale}
-                  barberSlug={barber.slug}
-                  label={ui.barbers.bookWith(barber.name)}
-                />
+              <div class="mt-auto pt-6">
+                <div class="border-t border-outline-variant pt-5 flex flex-col gap-3.5">
+                  {barber.gallery.length > 0 && (
+                    <BarberGalleryTrigger
+                      client:idle
+                      barberSlug={barber.slug}
+                      barberName={barber.name}
+                      chairAccent={barber.chairAccent}
+                      items={barber.gallery}
+                      openLabel={ui.barbers.galleryOpen(barber.gallery.length)}
+                    />
+                  )}
+
+                  <HeroBookingButton
+                    client:idle
+                    locale={locale}
+                    barberSlug={barber.slug}
+                    label={ui.barbers.bookWith(barber.name)}
+                  />
+                </div>
               </div>
             </div>
           </article>

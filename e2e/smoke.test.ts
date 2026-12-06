@@ -138,7 +138,8 @@ test.describe('Homepage', () => {
 
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
-    await expect(drawer.locator('h2')).toContainText('Angelo — Galerie');
+    await expect(drawer.locator('h2')).toHaveText('Galerie');
+    await expect(drawer.getByRole('button', { name: /buchen/i })).toHaveCount(0);
     await expect(drawer.getByTestId('gallery-photo-counter')).toHaveText('1 / 4');
 
     await drawer.getByTestId('gallery-next-btn').click();
