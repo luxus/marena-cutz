@@ -19,9 +19,13 @@ function getEdgeCache(): Cache | null {
 
 function getWaitUntil(locals: unknown): ((p: Promise<unknown>) => void) | null {
   if (!locals || typeof locals !== 'object') return null;
-  const ctx = (locals as { runtime?: { ctx?: { waitUntil?: (p: Promise<unknown>) => void } } })
-    .runtime?.ctx;
-  return typeof ctx?.waitUntil === 'function' ? (p) => ctx.waitUntil!(p) : null;
+  try {
+    const cfContext = (locals as { cfContext?: { waitUntil?: (p: Promise<unknown>) => void } })
+      .cfContext;
+    return typeof cfContext?.waitUntil === 'function' ? (p) => cfContext.waitUntil!(p) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function jsonResponse(body: unknown, status: number, cacheControl = 'no-store'): Response {
@@ -49,25 +53,19 @@ export async function handleCachedJsonEndpoint<T>(opts: {
   const cacheKey = new Request(opts.cacheKeyUrl ?? opts.request.url, { method: 'GET' });
 
   if (edgeCache) {
-    const cached = await edgeCache.match(cacheKey);
-    if (cached) {
-      return cached;
+    try {
+      const cached = await edgeCache.match(cacheKey);
+      if (cached) {
+        return cached;
+      }
+    } catch {
+      // Edge cache lookup failure must not block upstream fetches.
     }
   }
 
+  let data: T;
   try {
-    const data = await opts.fetcher();
-    const response = jsonResponse(data, 200, cacheControl);
-    if (edgeCache) {
-      const writePromise = edgeCache.put(cacheKey, response.clone()).catch(() => {});
-      const waitUntil = getWaitUntil(opts.locals);
-      if (waitUntil) {
-        waitUntil(writePromise);
-      } else {
-        await writePromise;
-      }
-    }
-    return response;
+    data = await opts.fetcher();
   } catch (error) {
     console.error(
       JSON.stringify({
@@ -78,4 +76,20 @@ export async function handleCachedJsonEndpoint<T>(opts: {
     );
     return jsonResponse({ error: 'booking_upstream_unavailable' }, 502);
   }
+
+  const response = jsonResponse(data, 200, cacheControl);
+  if (edgeCache) {
+    try {
+      const writePromise = edgeCache.put(cacheKey, response.clone()).catch(() => {});
+      const waitUntil = getWaitUntil(opts.locals);
+      if (waitUntil) {
+        waitUntil(writePromise);
+      } else {
+        await writePromise;
+      }
+    } catch {
+      // Cache write / waitUntil scheduling must never turn a 200 payload into 502.
+    }
+  }
+  return response;
 }

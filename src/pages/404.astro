@@ -1,5 +1,12 @@
 ---
+import { normalizeLocale } from '../lib/i18n';
 import NotFoundPage from '../views/NotFoundPage.astro';
+
+const candidates = [new URL(Astro.request.url).pathname, Astro.originPathname, Astro.url.pathname];
+const pathSeg = candidates
+  .map((p) => p?.split('/').filter(Boolean)[0])
+  .find((seg) => seg === 'en' || seg === 'fr' || seg === 'it');
+const locale = pathSeg ? normalizeLocale(pathSeg) : 'de';
 ---
 
-<NotFoundPage locale="de" />
+<NotFoundPage {locale} />

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GET as availabilityGet } from '../../pages/api/booking/availability';
-import { jsonResponse } from '../api-cache';
+import { handleCachedJsonEndpoint, jsonResponse } from '../api-cache';
 import * as booking from '../booking';
 
 function callAvailability(query: string) {
@@ -67,5 +67,58 @@ describe('api-cache & availability validation', () => {
       locale: 'en',
     });
     spy.mockRestore();
+  });
+
+  it('uses cfContext.waitUntil for edge cache puts without touching throwing runtime getter', async () => {
+    const matchSpy = vi.fn().mockResolvedValueOnce(undefined);
+    const putSpy = vi.fn().mockResolvedValueOnce(undefined);
+    const waitUntilSpy = vi.fn();
+    const runtimeGetterSpy = vi.fn(() => {
+      throw new Error('Astro.locals.runtime.ctx has been removed in Astro v6');
+    });
+
+    const originalCaches = (globalThis as Record<string, unknown>).caches;
+    Object.defineProperty(globalThis, 'caches', {
+      configurable: true,
+      writable: true,
+      value: { default: { match: matchSpy, put: putSpy } },
+    });
+
+    try {
+      const locals: Record<string, unknown> = {
+        cfContext: { waitUntil: waitUntilSpy },
+      };
+      Object.defineProperty(locals, 'runtime', {
+        configurable: true,
+        get: runtimeGetterSpy,
+      });
+
+      const res = await handleCachedJsonEndpoint({
+        request: new Request('https://marenacutz.ch/api/booking/summary?locale=de'),
+        cacheKeyUrl: 'https://marenacutz.ch/api/booking/summary?locale=de',
+        locals,
+        routeName: 'summary',
+        ttlSeconds: 60,
+        staleSeconds: 300,
+        fetcher: async () => ({ totalSlots: 5 }),
+      });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ totalSlots: 5 });
+      expect(runtimeGetterSpy).not.toHaveBeenCalled();
+      expect(matchSpy).toHaveBeenCalledTimes(1);
+      expect(putSpy).toHaveBeenCalledTimes(1);
+      expect(waitUntilSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      if (originalCaches === undefined) {
+        delete (globalThis as Record<string, unknown>).caches;
+      } else {
+        Object.defineProperty(globalThis, 'caches', {
+          configurable: true,
+          writable: true,
+          value: originalCaches,
+        });
+      }
+    }
   });
 });
