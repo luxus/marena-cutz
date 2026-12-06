@@ -5,36 +5,49 @@ import Header from '../components/Header.astro';
 import StickyMobileNav from '../components/StickyMobileNav.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadSiteData } from '../lib/cms';
+import { getUiStrings, localePath, normalizeLocale } from '../lib/i18n';
 
-const data = await loadSiteData(Astro.locals.emdash?.getPublicMediaUrl);
+const pathSeg = Astro.url.pathname.split('/').filter(Boolean)[0];
+const locale = ['en', 'fr', 'it'].includes(pathSeg ?? '') ? normalizeLocale(pathSeg) : 'de';
+
+const data = await loadSiteData(locale, Astro.locals.emdash?.getPublicMediaUrl);
 const { settings, booking } = data;
+const ui = getUiStrings(locale);
 ---
 
-<BaseLayout title={`Seite nicht gefunden | ${settings.name}`} siteName={settings.name}>
+<BaseLayout
+  locale={locale}
+  title={`${ui.notFound.title} | ${settings.name}`}
+  siteName={settings.name}
+>
   <Header {data} />
-  <main id="main" class="min-h-[75dvh] pt-28 pb-20 md:pt-36 md:pb-28">
+  <main
+    id="main"
+    class="min-h-[75dvh] pt-28 pb-20 md:pt-36 md:pb-28 border-b border-outline-variant"
+  >
     <div class="mx-auto max-w-7xl px-4 md:px-6">
       <div class="max-w-2xl space-y-6">
-        <p class="text-studio-kicker text-accent">Fehler 404</p>
+        <p class="text-studio-kicker text-accent">{ui.notFound.code}</p>
         <h1 class="text-studio-display text-5xl uppercase md:text-8xl text-on-surface">
-          Seite nicht gefunden.
+          {ui.notFound.title}.
         </h1>
         <p class="text-lg text-on-surface-variant">
-          Die angeforderte Seite existiert nicht oder wurde verschoben. Kein Problem — hier geht es
-          direkt zurück ins Studio.
+          {ui.notFound.description}
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
-          <a href="/" class="btn-studio-primary">
-            <span>Zur Startseite</span>
+          <a href={localePath(locale, '/')} class="btn-arch-primary">
+            <span>{ui.notFound.backHome}</span>
             <span aria-hidden="true">↗</span>
           </a>
-          <a href="/#preise" class="btn-studio-secondary">Preise ansehen</a>
+          <a href={`${localePath(locale, '/')}#preise`} class="btn-arch-secondary">
+            {ui.hero.scrollToPrices}
+          </a>
         </div>
       </div>
     </div>
   </main>
   <Footer {data} />
-  <StickyMobileNav />
+  <StickyMobileNav locale={locale} />
   <BookingDrawer
     client:idle
     bookingUrl={settings.bookingUrl}
@@ -46,5 +59,6 @@ const { settings, booking } = data;
     cancellationText={booking.cancellationText}
     ctaLabel={booking.ctaLabel}
     cancelLabel={booking.cancelLabel}
+    closeAria={ui.booking.closeAria}
   />
 </BaseLayout>

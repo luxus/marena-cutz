@@ -1,17 +1,21 @@
 ---
 import BookingTrigger from './BookingTrigger.svelte';
-import InstagramIcon from './InstagramIcon.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
 import LiveStatus from './LiveStatus.svelte';
 import Logo from './Logo.astro';
-import TikTokIcon from './TikTokIcon.astro';
+import ThemeSwitcher from './ThemeSwitcher.svelte';
 import type { StudioSiteData } from '../lib/cms';
+import { getUiStrings, localePath } from '../lib/i18n';
 
 interface Props {
   data: StudioSiteData;
+  basePath?: string;
 }
 
-const { data } = Astro.props;
-const { settings, about } = data;
+const { data, basePath = '/' } = Astro.props;
+const { locale, settings, about } = data;
+const ui = getUiStrings(locale);
+const homeHref = localePath(locale, '/');
 ---
 
 <header
@@ -19,76 +23,42 @@ const { settings, about } = data;
   class="fixed left-0 top-0 z-50 w-full border-b transition-colors duration-200 header-top"
 >
   <div
-    class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:px-6 md:py-3.5"
+    class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6 md:py-3.5"
   >
-    <div class="flex items-center gap-3 min-w-0">
+    <div class="flex items-center gap-4 min-w-0">
       <a
-        href="/"
-        class="inline-flex shrink-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        href={homeHref}
+        aria-label={ui.nav.homeAria}
+        class="inline-flex shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
       >
         <Logo alt={`${settings.name} – ${settings.tagline}`} class="site-logo" priority />
       </a>
-      <div class="hidden sm:block">
-        <LiveStatus client:load openingHours={about.openingHours} />
+
+      <div class="hidden xl:block border-l border-outline-variant pl-4">
+        <LiveStatus client:load openingHours={about.openingHours} locale={locale} />
       </div>
     </div>
 
     <nav
-      aria-label="Hauptnavigation"
-      class="hidden items-center gap-6 text-sm font-medium text-on-surface-variant lg:flex"
+      aria-label={ui.nav.menuLabel}
+      class="hidden items-center gap-7 font-mono-num text-[11px] font-medium uppercase tracking-[0.12em] text-on-surface/85 lg:flex"
     >
-      <a href="/#preise" class="transition-colors hover:text-on-surface">Preise</a>
-      <a href="/#cuts" class="transition-colors hover:text-on-surface">Cuts</a>
-      <a href="/#barbers" class="transition-colors hover:text-on-surface">Barbers</a>
-      <a href="/#ueber" class="transition-colors hover:text-on-surface">Zeiten</a>
-      <a href="/#standort" class="transition-colors hover:text-on-surface">Standort</a>
-
-      <div class="flex items-center gap-2.5 pl-2 border-l border-outline-variant">
-        <a
-          href={settings.instagramUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Instagram"
-          class="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-subtle hover:text-on-surface"
-        >
-          <InstagramIcon class="h-4 w-4" />
-        </a>
-        <a
-          href={settings.tiktokUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="TikTok"
-          class="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-subtle hover:text-on-surface"
-        >
-          <TikTokIcon class="h-4 w-4" />
-        </a>
-      </div>
-
-      <BookingTrigger client:media="(min-width: 1024px)" label="Termin buchen" size="sm" />
+      <a href={`${homeHref}#preise`} class="transition-colors hover:text-accent">{ui.nav.prices}</a>
+      <a href={`${homeHref}#barbers`} class="transition-colors hover:text-accent"
+        >{ui.nav.barbers}</a
+      >
+      <a href={`${homeHref}#standort`} class="transition-colors hover:text-accent"
+        >{ui.nav.location}</a
+      >
+      <a href={`${homeHref}#ueber`} class="transition-colors hover:text-accent">{ui.nav.info}</a>
     </nav>
 
-    <div class="flex shrink-0 items-center gap-2 lg:hidden">
-      <div class="sm:hidden">
-        <LiveStatus client:load openingHours={about.openingHours} compact={true} />
+    <div class="flex shrink-0 items-center gap-2.5 md:gap-3">
+      <LanguageSwitcher locale={locale} basePath={basePath} />
+      <ThemeSwitcher client:idle toLightLabel={ui.theme.toLight} toDarkLabel={ui.theme.toDark} />
+      <div class="hidden lg:block">
+        <BookingTrigger client:media="(min-width: 1024px)" variant="header" label={ui.nav.book} />
       </div>
-      <a
-        href={settings.instagramUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Instagram"
-        class="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface text-on-surface-variant transition-colors hover:text-on-surface"
-      >
-        <InstagramIcon class="h-4 w-4" />
-      </a>
-      <a
-        href={settings.tiktokUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="TikTok"
-        class="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface text-on-surface-variant transition-colors hover:text-on-surface"
-      >
-        <TikTokIcon class="h-4 w-4" />
-      </a>
     </div>
   </div>
 </header>
@@ -98,14 +68,14 @@ const { settings, about } = data;
   if (header) {
     const update = () => {
       if (window.scrollY > 24) {
-        header.classList.remove('header-top');
         header.classList.add('header-scrolled');
+        header.classList.remove('header-top');
       } else {
         header.classList.add('header-top');
         header.classList.remove('header-scrolled');
       }
     };
-    window.addEventListener('scroll', update, { passive: true });
     update();
+    window.addEventListener('scroll', update, { passive: true });
   }
 </script>

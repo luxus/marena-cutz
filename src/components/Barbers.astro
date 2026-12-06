@@ -2,120 +2,135 @@
 import { Image } from 'emdash/ui';
 import BookingTrigger from './BookingTrigger.svelte';
 import type { StudioSiteData } from '../lib/cms';
+import { getUiStrings } from '../lib/i18n';
 
 interface Props {
   data: StudioSiteData;
 }
 
 const { data } = Astro.props;
-const { barbers } = data;
+const { locale, barbers } = data;
+const ui = getUiStrings(locale);
 
-function chairBadgeColor(accent: 'tangerine' | 'teal' | 'pink'): string {
+function chairSquareClass(accent: 'tangerine' | 'teal' | 'pink'): string {
   if (accent === 'teal') return 'bg-chair-teal';
   if (accent === 'pink') return 'bg-chair-pink';
   return 'bg-chair-orange';
 }
+
+const sectionCopy: Record<string, { heading: string; sub: string }> = {
+  de: {
+    heading: 'Die Barbers',
+    sub: 'Präzise Übergänge, saubere Konturen und persönliche Beratung — direkt im Studio.',
+  },
+  en: {
+    heading: 'The Barbers',
+    sub: 'Precision fades, sharp lines and personal consultation — right at the studio.',
+  },
+  fr: {
+    heading: 'Les Barbers',
+    sub: 'Dégradés précis, contours nets et conseil personnalisé — directement au studio.',
+  },
+  it: {
+    heading: 'I Barbers',
+    sub: 'Sfumature precise, contorni netti e consulenza su misura — direttamente in studio.',
+  },
+};
+
+const copy = sectionCopy[locale] ?? sectionCopy.de;
 ---
 
-<section id="barbers" class="border-t border-outline-variant py-16 md:py-24">
+<section id="barbers" class="border-b border-outline-variant py-16 md:py-24">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <div class="scroll-reveal mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div
+      class="scroll-reveal mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
+    >
       <div>
-        <p class="text-studio-kicker text-accent">Das Team</p>
+        <p class="text-studio-kicker text-accent">{ui.barbers.teamLabel}</p>
         <h2 class="text-studio-heading mt-2 text-4xl uppercase md:text-6xl text-on-surface">
-          Die Barbers
+          {copy.heading}
         </h2>
       </div>
-      <p class="max-w-md text-base text-on-surface-variant">
-        Präzise Übergänge, saubere Konturen und persönliche Beratung — wähle deinen Barber.
+      <p class="max-w-md text-sm leading-relaxed text-on-surface-variant md:text-base">
+        {copy.sub}
       </p>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-2 lg:gap-8">
+    <div
+      class:list={[
+        'grid gap-px border border-outline-variant bg-outline-variant',
+        barbers.length > 1 ? 'md:grid-cols-2' : 'grid-cols-1',
+      ]}
+    >
       {
-        barbers.map((barber) => {
-          const startingPrice = barber.services[0]?.price;
-          return (
-            <article class="scroll-reveal group flex flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface">
-              <div
-                class="aspect-[4/5] w-full overflow-hidden bg-surface-subtle"
-                {...barber.edit?.portrait}
-              >
-                {barber.image.cmsImage ? (
-                  <Image
-                    image={barber.image.cmsImage}
-                    alt={barber.image.alt}
-                    class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.025]"
+        barbers.map((barber) => (
+          <article class="scroll-reveal group flex flex-col bg-surface">
+            <div
+              class="aspect-[4/5] w-full overflow-hidden border-b border-outline-variant bg-surface-subtle"
+              {...barber.edit?.portrait}
+            >
+              {barber.image.cmsImage ? (
+                <Image
+                  image={barber.image.cmsImage}
+                  alt={barber.image.alt}
+                  class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              ) : (
+                <img
+                  src={barber.image.src}
+                  alt={barber.image.alt}
+                  loading="lazy"
+                  class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              )}
+            </div>
+
+            <div class="flex flex-1 flex-col justify-between p-6 md:p-8">
+              <div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class:list={['h-2.5 w-2.5 shrink-0', chairSquareClass(barber.chairAccent)]}
+                    aria-hidden="true"
                   />
-                ) : (
-                  <img
-                    src={barber.image.src}
-                    alt={barber.image.alt}
-                    loading="lazy"
-                    class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.025]"
-                  />
+                  <h3
+                    class="font-display text-3xl font-extrabold uppercase tracking-tight text-on-surface"
+                    {...barber.edit?.name}
+                  >
+                    {barber.name}
+                  </h3>
+                </div>
+
+                {barber.position && (
+                  <p
+                    class="text-studio-kicker mt-1.5 text-on-surface-variant"
+                    {...barber.edit?.position}
+                  >
+                    {barber.position}
+                  </p>
+                )}
+
+                {barber.bio && (
+                  <p
+                    class="mt-4 text-sm leading-relaxed text-on-surface-variant md:text-base"
+                    {...barber.edit?.bio}
+                  >
+                    {barber.bio}
+                  </p>
                 )}
               </div>
 
-              <div class="flex flex-1 flex-col justify-between p-6 md:p-8">
-                <div>
-                  <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5">
-                      <span
-                        class:list={[
-                          'h-2.5 w-2.5 rounded-full',
-                          chairBadgeColor(barber.chairAccent),
-                        ]}
-                        aria-hidden="true"
-                      />
-                      <h3
-                        class="font-display text-3xl font-extrabold tracking-tight text-on-surface"
-                        {...barber.edit?.name}
-                      >
-                        {barber.name}
-                      </h3>
-                    </div>
-
-                    {startingPrice && (
-                      <span class="font-mono-num rounded-full border border-outline-variant bg-surface-subtle px-3 py-1 text-xs font-semibold text-on-surface">
-                        Ab {startingPrice}
-                      </span>
-                    )}
-                  </div>
-
-                  {barber.position && (
-                    <p
-                      class="text-studio-kicker mt-1 text-on-surface-variant"
-                      {...barber.edit?.position}
-                    >
-                      {barber.position}
-                    </p>
-                  )}
-
-                  {barber.bio && (
-                    <p
-                      class="mt-4 text-base leading-relaxed text-on-surface-variant"
-                      {...barber.edit?.bio}
-                    >
-                      {barber.bio}
-                    </p>
-                  )}
-                </div>
-
-                <div class="mt-6 flex flex-wrap gap-3 pt-5 border-t border-outline-variant">
-                  <BookingTrigger
-                    client:visible
-                    label={`Bei ${barber.name} buchen`}
-                    extraClass="flex-1 justify-between"
-                  />
-                  <a href="#preise" class="btn-studio-secondary">
-                    Preise
-                  </a>
-                </div>
+              <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-5">
+                <BookingTrigger client:visible size="sm" label={ui.barbers.bookWith(barber.name)} />
+                <a
+                  href="#preise"
+                  class="font-mono-num text-[11px] uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-on-surface"
+                >
+                  {ui.barbers.viewPrices} →
+                </a>
               </div>
-            </article>
-          );
-        })
+            </div>
+          </article>
+        ))
       }
     </div>
   </div>

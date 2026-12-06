@@ -3,8 +3,16 @@ import '../styles/global.css';
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from 'emdash/ui';
 import { createPublicPageContext } from 'emdash/page';
 import type { StudioSiteData } from '../lib/cms';
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  LOCALE_HTML_LANG,
+  localePath,
+  type SiteLocale,
+} from '../lib/i18n';
 
 interface Props {
+  locale?: SiteLocale;
   title?: string;
   description?: string;
   ogDescription?: string;
@@ -17,6 +25,7 @@ interface Props {
 }
 
 const {
+  locale = DEFAULT_LOCALE,
   title = 'Marena Cutz',
   description = 'Marena Cutz – Modern Barber in Bülach. Präzise Fades, Haarschnitte, Dauerwellen & Bartpflege.',
   ogDescription = description,
@@ -28,6 +37,17 @@ const {
 
 const siteUrl = 'https://marenacutz.ch';
 const ogImage = `${siteUrl}/images/salon-hero-new.png`;
+const htmlLang = LOCALE_HTML_LANG[locale] ?? 'de-CH';
+
+const rawPath = Astro.url.pathname;
+const cleanBasePath = rawPath.replace(/^\/(en|fr|it)(?=\/|$)/, '') || '/';
+
+const ogLocaleMap: Record<SiteLocale, string> = {
+  de: 'de_CH',
+  en: 'en_US',
+  fr: 'fr_CH',
+  it: 'it_CH',
+};
 
 const pageCtx = createPublicPageContext({
   Astro,
@@ -48,13 +68,28 @@ const pageCtx = createPublicPageContext({
 ---
 
 <!doctype html>
-<html lang="de-CH" data-theme="studio" data-mode="light">
+<html lang={htmlLang} data-theme="studio" data-mode="dark" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f6f5f1" />
+    <meta name="theme-color" content="#0b0b0c" />
+
+    {
+      LOCALES.map((loc) => (
+        <link
+          rel="alternate"
+          hreflang={LOCALE_HTML_LANG[loc]}
+          href={`${Astro.url.origin}${localePath(loc, cleanBasePath)}`}
+        />
+      ))
+    }
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={`${Astro.url.origin}${localePath(DEFAULT_LOCALE, cleanBasePath)}`}
+    />
 
     <!-- Fonts: Archivo (Display) + DM Sans (Body) + IBM Plex Mono (Tabular Prices/Hours) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -68,8 +103,8 @@ const pageCtx = createPublicPageContext({
     <meta property="og:title" content={title} />
     <meta property="og:description" content={ogDescription} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={siteUrl} />
-    <meta property="og:locale" content="de_CH" />
+    <meta property="og:url" content={`${Astro.url.origin}${Astro.url.pathname}`} />
+    <meta property="og:locale" content={ogLocaleMap[locale] ?? 'de_CH'} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content={ogImageAlt} />
 
@@ -85,7 +120,7 @@ const pageCtx = createPublicPageContext({
 
     <EmDashHead page={pageCtx} />
 
-    <!-- Theme initialization (prevents flash; sync validThemes with src/lib/themes.ts) -->
+    <!-- Theme initialization (dark default; syncs .dark/.light + data-mode + cookie) -->
     <script is:inline>
       (function () {
         try {
@@ -100,26 +135,31 @@ const pageCtx = createPublicPageContext({
             theme = localStorage.getItem('theme');
           }
           if (!mode || !validModes.includes(mode)) {
-            mode = localStorage.getItem('mode');
+            const cookieMatch = document.cookie.match(/(?:^|;\s*)theme=(dark|light)/);
+            mode = (cookieMatch && cookieMatch[1]) || localStorage.getItem('mode');
           }
 
           if (!theme || !validThemes.includes(theme)) theme = 'studio';
-          if (!mode || !validModes.includes(mode)) mode = 'light';
+          if (!mode || !validModes.includes(mode)) mode = 'dark';
 
           if (mode === 'system') {
-            mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            mode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           }
 
           localStorage.setItem('theme', theme);
           localStorage.setItem('mode', mode);
+          document.cookie = 'theme=' + mode + '; path=/; max-age=31536000; SameSite=Lax';
 
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.dataset.mode = mode;
-          document.documentElement.classList.add('js');
+          const root = document.documentElement;
+          root.dataset.theme = theme;
+          root.dataset.mode = mode;
+          root.classList.remove('light', 'dark');
+          root.classList.add(mode);
+          root.classList.add('js');
 
           const metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) {
-            metaTheme.setAttribute('content', mode === 'dark' ? '#0e0e10' : '#f6f5f1');
+            metaTheme.setAttribute('content', mode === 'dark' ? '#0b0b0c' : '#f5f4f0');
           }
         } catch (e) {}
       })();
@@ -127,7 +167,7 @@ const pageCtx = createPublicPageContext({
   </head>
   <body class="bg-background text-on-surface selection:bg-accent selection:text-on-accent">
     <EmDashBodyStart page={pageCtx} />
-    <a href="#main" class="skip-link">Zum Inhalt springen</a>
+    <a href="#main" class="skip-link">Skip to content</a>
     <slot />
     <EmDashBodyEnd page={pageCtx} />
 

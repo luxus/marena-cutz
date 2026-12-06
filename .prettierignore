@@ -3,3 +3,4 @@ dist
 node_modules
 scripts
 src/styles/global.css
+emdash-env.d.ts

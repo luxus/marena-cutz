@@ -66,4 +66,48 @@ describe('getSwissOpeningStatus', () => {
     expect(status.todayIndex).toBe(6);
     expect(status.sublabel).toBe('Di ab 09:00');
   });
+
+  it('supports EN, FR, and IT localized schedules and labels', () => {
+    const enHours = [
+      { day: 'Monday', hours: 'Closed' },
+      { day: 'Tuesday', hours: '09:00–19:00' },
+      { day: 'Wednesday', hours: '09:00–19:00' },
+      { day: 'Thursday', hours: '09:00–19:00' },
+      { day: 'Friday', hours: '09:00–19:00' },
+      { day: 'Saturday', hours: '09:00–16:00' },
+      { day: 'Sunday', hours: 'Closed' },
+    ];
+    const enMon = getSwissOpeningStatus(enHours, new Date('2026-12-07T13:00:00Z'), 'en');
+    expect(enMon.isOpen).toBe(false);
+    expect(enMon.label).toBe('Closed');
+    expect(enMon.sublabel).toBe('Tue from 09:00');
+
+    const frHours = [
+      { day: 'Lundi', hours: 'Fermé' },
+      { day: 'Mardi', hours: '09:00–19:00' },
+      { day: 'Mercredi', hours: '09:00–19:00' },
+      { day: 'Jeudi', hours: '09:00–19:00' },
+      { day: 'Vendredi', hours: '09:00–19:00' },
+      { day: 'Samedi', hours: '09:00–16:00' },
+      { day: 'Dimanche', hours: 'Fermé' },
+    ];
+    const frTue = getSwissOpeningStatus(frHours, new Date('2026-12-08T12:30:00Z'), 'fr');
+    expect(frTue.isOpen).toBe(true);
+    expect(frTue.label).toBe('Ouvert');
+    expect(frTue.sublabel).toBe("Aujourd'hui jusqu'à 19:00");
+
+    const itHours = [
+      { day: 'Lunedì', hours: 'Chiuso' },
+      { day: 'Martedì', hours: '09:00–19:00' },
+      { day: 'Mercoledì', hours: '09:00–19:00' },
+      { day: 'Giovedì', hours: '09:00–19:00' },
+      { day: 'Venerdì', hours: '09:00–19:00' },
+      { day: 'Sabato', hours: '09:00–16:00' },
+      { day: 'Domenica', hours: 'Chiuso' },
+    ];
+    const itMon = getSwissOpeningStatus(itHours, new Date('2026-12-07T13:00:00Z'), 'it');
+    expect(itMon.isOpen).toBe(false);
+    expect(itMon.label).toBe('Chiuso');
+    expect(itMon.sublabel).toBe('Mar dalle 09:00');
+  });
 });

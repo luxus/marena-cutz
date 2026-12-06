@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Marena Cutz — Zürich Studio 27 Design System
-   Tailwind 4 + Light-First Studio Paper / Obsidian Dark Mode
+   Marena Cutz — Architectural Studio Design System
+   Tailwind 4 + Dark-First Obsidian (#0B0B0C) & Studio Paper (#F5F4F0)
+   Sharp geometry (0px radius), hairline structural grid, tabular monospace
    ========================================================================== */
 
 @import "tailwindcss";
@@ -28,56 +29,86 @@
 }
 
 /* --------------------------------------------------------------------------
-   Theme Tokens: Zürich Studio (Light Default + Dark Studio Mode)
+   Theme Tokens: Architectural Dark (Default) + Studio Paper Light
    -------------------------------------------------------------------------- */
 :root,
 html,
-[data-theme="studio"][data-mode="light"] {
-  --color-background: #f6f5f1;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #eceae3;
-  --color-surface-ink: #111111;
-  --color-on-surface: #111111;
-  --color-on-surface-variant: #57554f;
-  --color-primary: #111111;
-  --color-on-primary: #f6f5f1;
-  --color-accent: #e85a1b;
-  --color-on-accent: #ffffff;
-  --color-accent-soft: #fdeee7;
-  --color-chair-teal: #168f82;
-  --color-chair-pink: #c95b8a;
-  --color-chair-orange: #e85a1b;
-  --color-status-open: #15803d;
-  --color-outline: #c9c5bc;
-  --color-outline-variant: #dfdcd4;
-  --color-error: #c83222;
-  --color-on-error: #ffffff;
+[data-theme="studio"][data-mode="dark"] {
+  color-scheme: dark;
+  --color-background: #0b0b0c;
+  --color-surface: #121215;
+  --color-surface-subtle: #19191e;
+  --color-surface-ink: #070708;
+  --color-on-surface: #f4f3ef;
+  --color-on-surface-variant: #9e9b93;
+  --color-primary: #f4f3ef;
+  --color-on-primary: #0b0b0c;
+  --color-accent: #ff6b2c;
+  --color-on-accent: #0b0b0c;
+  --color-accent-soft: #261711;
+  --color-chair-teal: #20b2a3;
+  --color-chair-pink: #dc7aa4;
+  --color-chair-orange: #ff6b2c;
+  --color-status-open: #34d399;
+  --color-outline: #32323b;
+  --color-outline-variant: #222229;
+  --color-error: #ff7b6b;
+  --color-on-error: #1a0604;
+
+  --hero-scrim-top: linear-gradient(
+    to bottom,
+    rgba(11, 11, 12, 0.72) 0%,
+    rgba(11, 11, 12, 0.22) 65%,
+    transparent 100%
+  );
+  --hero-scrim-bottom: linear-gradient(
+    to top,
+    rgba(11, 11, 12, 0.96) 0%,
+    rgba(11, 11, 12, 0.72) 45%,
+    rgba(11, 11, 12, 0.16) 80%,
+    transparent 100%
+  );
 
   --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
-[data-theme="studio"][data-mode="dark"] {
-  --color-background: #0e0e10;
-  --color-surface: #161619;
-  --color-surface-subtle: #1f1f24;
-  --color-surface-ink: #1c1c21;
-  --color-on-surface: #f3f1ec;
-  --color-on-surface-variant: #a09d96;
-  --color-primary: #f3f1ec;
-  --color-on-primary: #0e0e10;
-  --color-accent: #ff6b2c;
-  --color-on-accent: #111111;
-  --color-accent-soft: #2b1b14;
-  --color-chair-teal: #2bc4b3;
-  --color-chair-pink: #e685af;
-  --color-chair-orange: #ff6b2c;
-  --color-status-open: #34d399;
-  --color-outline: #3a3a42;
-  --color-outline-variant: #27272d;
-  --color-error: #ff7b6b;
-  --color-on-error: #1a0604;
+[data-theme="studio"][data-mode="light"] {
+  color-scheme: light;
+  --color-background: #f5f4f0;
+  --color-surface: #fcfcfa;
+  --color-surface-subtle: #eae8e1;
+  --color-surface-ink: #111112;
+  --color-on-surface: #111112;
+  --color-on-surface-variant: #57544d;
+  --color-primary: #111112;
+  --color-on-primary: #f5f4f0;
+  --color-accent: #e55417;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #fbeee8;
+  --color-chair-teal: #128579;
+  --color-chair-pink: #c25180;
+  --color-chair-orange: #e55417;
+  --color-status-open: #15803d;
+  --color-outline: #c4c0b7;
+  --color-outline-variant: #dcd9cf;
+  --color-error: #c83222;
+  --color-on-error: #ffffff;
+
+  --hero-scrim-top: linear-gradient(
+    to bottom,
+    rgba(245, 244, 240, 0.88) 0%,
+    rgba(245, 244, 240, 0.35) 65%,
+    transparent 100%
+  );
+  --hero-scrim-bottom: linear-gradient(
+    to top,
+    rgba(245, 244, 240, 0.98) 0%,
+    rgba(245, 244, 240, 0.84) 48%,
+    rgba(245, 244, 240, 0.22) 82%,
+    transparent 100%
+  );
 }
 
 @layer base {
@@ -87,12 +118,12 @@ html,
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 4.5rem;
   }
 
   @media (min-width: 768px) {
     html {
-      scroll-padding-top: 6.25rem;
+      scroll-padding-top: 5rem;
     }
   }
 
@@ -122,7 +153,7 @@ html,
 }
 
 /* --------------------------------------------------------------------------
-   Typography Utilities
+   Typography & Architectural Controls
    -------------------------------------------------------------------------- */
 @layer components {
   .font-display {
@@ -138,89 +169,139 @@ html,
     font-family: var(--font-display);
     font-weight: 800;
     letter-spacing: -0.045em;
-    line-height: 0.92;
+    line-height: 0.9;
   }
 
   .text-studio-heading {
     font-family: var(--font-display);
     font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: 0.98;
+    line-height: 0.96;
   }
 
   .text-studio-kicker {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 500;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     line-height: 1.3;
     text-transform: uppercase;
   }
 
-  /* Primary pill CTA: ink fill -> signal tangerine hover */
-  .btn-studio-primary {
+  /* Primary architectural CTA: sharp 0px corners, crisp color flip on hover */
+  .btn-arch-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.55rem;
+    gap: 0.6rem;
     white-space: nowrap;
-    border-radius: 9999px;
-    padding: 0.875rem 1.35rem;
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    border-radius: 0;
+    padding: 0.9rem 1.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: -0.01em;
-    background-color: var(--color-primary);
-    color: var(--color-on-primary);
-    cursor: pointer;
-    transition:
-      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-      color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .btn-studio-primary:hover {
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     background-color: var(--color-accent);
     color: var(--color-on-accent);
-    transform: translateY(-1px);
+    border: 1px solid var(--color-accent);
+    cursor: pointer;
+    transition:
+      background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .btn-studio-primary:active {
-    transform: scale(0.985);
+  .btn-arch-primary:hover {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    border-color: var(--color-primary);
   }
 
-  /* Secondary outlined pill CTA */
-  .btn-studio-secondary {
+  .btn-arch-primary:active {
+    opacity: 0.92;
+  }
+
+  /* Secondary architectural outlined CTA */
+  .btn-arch-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.55rem;
+    gap: 0.6rem;
     white-space: nowrap;
-    border-radius: 9999px;
-    padding: 0.875rem 1.35rem;
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    border-radius: 0;
+    padding: 0.9rem 1.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     border: 1px solid var(--color-outline);
-    background-color: var(--color-surface);
+    background-color: color-mix(in srgb, var(--color-background) 78%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: var(--color-on-surface);
     cursor: pointer;
     transition:
-      border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .btn-studio-secondary:hover {
+  .btn-arch-secondary:hover {
     border-color: var(--color-on-surface);
-    background-color: var(--color-surface-subtle);
-    transform: translateY(-1px);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
   }
 
-  .btn-studio-secondary:active {
-    transform: scale(0.985);
+  .btn-arch-secondary:active {
+    opacity: 0.92;
   }
+}
+
+/* --------------------------------------------------------------------------
+   EmDash darkVariant & Theme Logo / Hero Image Rules
+   -------------------------------------------------------------------------- */
+:root[data-mode="dark"] .emdash-image--light,
+:root.dark .emdash-image--light,
+:root[data-mode="dark"] .hero-img--light,
+:root.dark .hero-img--light {
+  display: none;
+}
+
+:root[data-mode="light"] .emdash-image--dark,
+:root.light .emdash-image--dark,
+:root[data-mode="light"] .hero-img--dark,
+:root.light .hero-img--dark {
+  display: none;
+}
+
+:root[data-mode="dark"] .emdash-image--dark,
+:root.dark .emdash-image--dark,
+:root[data-mode="dark"] .hero-img--dark,
+:root.dark .hero-img--dark,
+:root[data-mode="light"] .emdash-image--light,
+:root.light .emdash-image--light,
+:root[data-mode="light"] .hero-img--light,
+:root.light .hero-img--light {
+  display: block;
+}
+
+.hero-frame img,
+.hero-frame img.emdash-image-media {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.hero-scrim-top {
+  background: var(--hero-scrim-top);
+}
+
+.hero-scrim-bottom {
+  background: var(--hero-scrim-bottom);
 }
 
 /* --------------------------------------------------------------------------
@@ -249,39 +330,39 @@ html[data-mode='dark'] .brand-logo__img--light {
 }
 
 .site-logo {
-  height: 2.35rem;
-  max-height: 2.35rem;
-  max-width: 10.75rem;
+  height: 2.15rem;
+  max-height: 2.15rem;
+  max-width: 9.75rem;
 }
 
 @media (min-width: 768px) {
   .site-logo {
-    height: 2.7rem;
-    max-height: 2.7rem;
-    max-width: 12.75rem;
+    height: 2.45rem;
+    max-height: 2.45rem;
+    max-width: 11.75rem;
   }
 }
 
 .site-logo-footer {
-  height: 2.4rem;
-  max-height: 2.4rem;
-  max-width: 11rem;
+  height: 2.3rem;
+  max-height: 2.3rem;
+  max-width: 10.5rem;
 }
 
 /* --------------------------------------------------------------------------
    Header states
    -------------------------------------------------------------------------- */
 .header-top {
-  background-color: color-mix(in srgb, var(--color-background) 78%, transparent);
+  background-color: color-mix(in srgb, var(--color-background) 62%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--color-outline-variant) 45%, transparent);
 }
 
 .header-scrolled {
   background-color: color-mix(in srgb, var(--color-background) 92%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-color: var(--color-outline-variant);
 }
 
@@ -289,7 +370,7 @@ html[data-mode='dark'] .brand-logo__img--light {
    Restrained Motion (Scroll Reveals, Hero Settle, Drawers)
    -------------------------------------------------------------------------- */
 .hero-settle {
-  animation: heroSettle 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: heroSettle 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes heroSettle {
@@ -305,14 +386,14 @@ html[data-mode='dark'] .brand-logo__img--light {
 
 .scroll-reveal {
   transition:
-    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .scroll-reveal.reveal-prep:not(.in-view) {
   transition: none;
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(12px);
 }
 
 .scroll-reveal.in-view {
@@ -341,11 +422,11 @@ html[data-mode='dark'] .brand-logo__img--light {
 }
 
 .drawer-sheet {
-  animation: drawerSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: drawerSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .drawer-backdrop {
-  animation: drawerFadeIn 180ms ease both;
+  animation: drawerFadeIn 160ms ease both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -384,12 +465,15 @@ html[data-mode='dark'] .brand-logo__img--light {
   width: auto;
   height: auto;
   padding: 10px 18px;
-  border-radius: 9999px;
+  border-radius: 0;
   background: var(--color-primary);
   color: var(--color-on-primary);
   z-index: 120;
-  font-size: 0.8125rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .legal-content h2 {

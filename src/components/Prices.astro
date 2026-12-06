@@ -1,63 +1,125 @@
 ---
-import BarberMenu from './BarberMenu.svelte';
+import BookingTrigger from './BookingTrigger.svelte';
 import type { StudioSiteData } from '../lib/cms';
+import { getUiStrings } from '../lib/i18n';
 
 interface Props {
   data: StudioSiteData;
 }
 
 const { data } = Astro.props;
-const { barbers, about, booking } = data;
+const { locale, barbers, about, booking } = data;
+const ui = getUiStrings(locale);
 
 const enabledPayments = about.paymentMethods.filter((m) => m.enabled !== false);
-const barberMenuItems = barbers.map((b) => ({
-  slug: b.slug,
-  name: b.name,
-  position: b.position,
-  chairAccent: b.chairAccent,
-  imageSrc: b.image.src,
-  imageAlt: b.image.alt,
-  services: b.services,
-}));
+
+function chairSquareClass(accent: 'tangerine' | 'teal' | 'pink'): string {
+  if (accent === 'teal') return 'bg-chair-teal';
+  if (accent === 'pink') return 'bg-chair-pink';
+  return 'bg-chair-orange';
+}
 ---
 
-<section id="preise" class="border-t border-outline-variant py-16 md:py-24">
+<section id="preise" class="border-b border-outline-variant py-16 md:py-24">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <div class="scroll-reveal mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div
+      class="scroll-reveal mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+    >
       <div>
-        <p class="text-studio-kicker text-accent">Transparent &amp; Direkt</p>
+        <p class="text-studio-kicker text-accent">{ui.prices.servicesTitle}</p>
         <h2 class="text-studio-heading mt-2 text-4xl uppercase md:text-6xl text-on-surface">
-          Preise
+          {ui.prices.servicesHeading}
         </h2>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-3">
         <span
-          class="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent-soft px-4 py-2 text-xs font-semibold text-on-surface"
+          class="inline-flex items-center gap-2 border border-accent/40 bg-accent-soft px-3.5 py-2 font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface"
         >
-          <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+          <span class="h-2 w-2 bg-accent" aria-hidden="true"></span>
           <span>{booking.paymentNote || 'Nur Barzahlung möglich'}</span>
         </span>
         <span
-          class="font-mono-num inline-flex items-center rounded-full border border-outline-variant bg-surface px-3.5 py-2 text-xs text-on-surface-variant"
+          class="font-mono-num inline-flex items-center border border-outline-variant bg-surface px-3.5 py-2 text-[11px] uppercase tracking-[0.08em] text-on-surface-variant"
         >
-          Preise in CHF
+          CHF
         </span>
       </div>
     </div>
 
-    <div class="scroll-reveal">
-      <BarberMenu client:visible barbers={barberMenuItems} />
+    <div
+      class:list={[
+        'scroll-reveal grid gap-px border border-outline-variant bg-outline-variant',
+        barbers.length > 1 ? 'lg:grid-cols-2' : 'grid-cols-1',
+      ]}
+    >
+      {
+        barbers.map((barber) => (
+          <div class="flex flex-col justify-between bg-surface p-6 md:p-8">
+            <div>
+              <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-outline-variant pb-5">
+                <div class="flex items-center gap-3">
+                  <span
+                    class:list={['h-2.5 w-2.5 shrink-0', chairSquareClass(barber.chairAccent)]}
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h3
+                      class="font-display text-2xl font-extrabold uppercase tracking-tight text-on-surface md:text-3xl"
+                      {...barber.edit?.name}
+                    >
+                      {barber.name}
+                    </h3>
+                    {barber.position && (
+                      <p
+                        class="text-studio-kicker mt-0.5 text-on-surface-variant"
+                        {...barber.edit?.position}
+                      >
+                        {barber.position}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <BookingTrigger client:visible variant="inline" label={ui.prices.bookAction} />
+              </div>
+
+              <div class="divide-y divide-outline-variant/80" {...barber.edit?.services}>
+                {barber.services.map((svc) => (
+                  <div class="flex items-baseline justify-between gap-4 py-3.5">
+                    <div class="min-w-0">
+                      <span class="block text-base font-medium text-on-surface">{svc.name}</span>
+                      {svc.duration && (
+                        <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface-variant">
+                          {svc.duration}
+                        </span>
+                      )}
+                    </div>
+                    <span
+                      class:list={[
+                        'font-mono-num shrink-0 text-sm font-semibold tabular-nums',
+                        svc.featured ? 'text-accent' : 'text-on-surface',
+                      ]}
+                    >
+                      {svc.price}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))
+      }
     </div>
 
     {
       enabledPayments.length > 0 && (
-        <div class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-outline-variant bg-surface px-5 py-4">
-          <span class="text-studio-kicker text-on-surface-variant">Akzeptierte Zahlungsmittel</span>
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border border-outline-variant bg-surface px-5 py-3.5">
+          <span class="text-studio-kicker text-on-surface-variant">{ui.prices.paymentsLabel}</span>
           <div class="flex flex-wrap items-center gap-2">
             {enabledPayments.map((method) => (
-              <span class="font-mono-num inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-subtle px-3.5 py-1.5 text-xs font-semibold uppercase text-on-surface">
-                <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+              <span class="font-mono-num inline-flex items-center gap-2 border border-outline-variant bg-surface-subtle px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface">
+                <span class="h-1.5 w-1.5 bg-accent" aria-hidden="true" />
                 {method.name}
               </span>
             ))}

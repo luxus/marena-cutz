@@ -1,6 +1,6 @@
 # Marena Cutz Website
 
-Astro 7 + EmDash CMS + Svelte 5 islands + Tailwind 4 web application for **Marena Cutz** in Bülach (`marenacutz.ch`), targeting Cloudflare Workers (D1 + R2).
+Astro 7 + EmDash CMS + Svelte 5 islands + Tailwind 4 web application for **Marena Cutz** in Bülach (`marenacutz.ch`), targeting Cloudflare Workers (D1 + R2) with Dark/Light modes and multilingual support (`de`, `en`, `fr`, `it`).
 
 ## Install & Local Dev
 
@@ -9,18 +9,21 @@ npm install
 npm run dev
 ```
 
-On first run, EmDash serves the admin setup wizard at:
+EmDash admin setup and editing UI:
 
 ```txt
 http://localhost:4321/_emdash/admin
 ```
 
-The schema and initial studio content are defined in `seed/seed.json`. Even before completing CMS setup, the site renders cleanly with automatic fallback to `src/content/*`.
+The schema and multilingual initial content (`de`, `en`, `fr`, `it`) are defined in `seed/seed.json`. Even without a local D1 database, the site renders cleanly with localized fallback content.
 
-## EmDash CMS Commands
+## EmDash CMS & Multilang (i18n)
+
+- **Locales:** Deutsch (`de` default at `/`), English (`/en`), Français (`/fr`), Italiano (`/it`) configured in `astro.config.mjs` (default `prefix-other-locales` routing so `/_emdash/admin` works directly).
+- **Dark Mode Hero Image (`darkVariant`):** `site_config.hero_image` enables `options: { darkVariant: true }` (`salon-hero-new.png` in dark mode, `about-salon-hero.png` in light mode).
 
 ```bash
-npx emdash seed seed/seed.json --validate   # Validate seed schema & structure
+npx emdash seed seed/seed.json --validate   # Validate seed schema & translations
 npx emdash types                            # Regenerate types from running instance
 ```
 
@@ -44,4 +47,4 @@ npm run format      # Prettier write
 
 ## Design System
 
-**Zürich Studio 27** (`DESIGN.md`): Light-first Swiss studio paper (`#F6F5F1`) with Signal Tangerine (`#E85A1B`) and toggleable dark studio mode (`#0E0E10`), `Archivo` + `DM Sans` + `IBM Plex Mono`.
+**Marena Architectural** (`DESIGN.md`): Dark-first obsidian (`#0B0B0C`) + toggleable studio paper light (`#F5F4F0`), `0px` architectural hairline grid, dual hero photography, and `Archivo` + `DM Sans` + `IBM Plex Mono`.

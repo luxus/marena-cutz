@@ -4,8 +4,9 @@
   let {
     open = $bindable(false),
     title = '',
+    closeAria = 'Schliessen',
     children,
-  }: { open: boolean; title: string; children?: Snippet } = $props();
+  }: { open: boolean; title: string; closeAria?: string; children?: Snippet } = $props();
 
   let panel: HTMLDivElement | undefined = $state();
   let previouslyFocused: HTMLElement | null = null;
@@ -103,21 +104,19 @@
       aria-modal="true"
       aria-label={title}
       tabindex="-1"
-      class="drawer-sheet pointer-events-auto w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-outline-variant bg-surface text-on-surface shadow-2xl outline-none"
+      class="drawer-sheet pointer-events-auto w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-none border border-outline-variant bg-surface text-on-surface shadow-2xl outline-none"
     >
-      <div class="flex justify-center pt-3 pb-1 sm:hidden">
-        <div class="h-1 w-10 rounded-full bg-outline-variant"></div>
-      </div>
-
       <div
         class="flex items-center justify-between gap-4 border-b border-outline-variant px-6 py-4"
       >
-        <h2 class="font-display text-lg font-bold tracking-tight text-on-surface">{title}</h2>
+        <h2 class="font-display text-lg font-bold uppercase tracking-tight text-on-surface">
+          {title}
+        </h2>
         <button
           type="button"
           onclick={close}
-          aria-label="Schließen"
-          class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-outline-variant bg-surface-subtle text-on-surface-variant hover:border-outline hover:text-on-surface transition-colors cursor-pointer"
+          aria-label={closeAria}
+          class="grid h-8 w-8 shrink-0 place-items-center rounded-none border border-outline-variant bg-surface-subtle text-on-surface-variant hover:border-on-surface hover:text-on-surface transition-colors cursor-pointer"
         >
           <svg
             width="16"

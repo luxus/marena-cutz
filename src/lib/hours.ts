@@ -1,3 +1,5 @@
+import type { SiteLocale } from './i18n';
+
 export interface OpeningHourItem {
   day: string;
   hours: string;
@@ -21,21 +23,101 @@ const WEEKDAYS_DE = [
   'Sonntag',
 ] as const;
 
-const WEEKDAYS_SHORT: Record<string, string> = {
-  montag: 'Mo',
-  dienstag: 'Di',
-  mittwoch: 'Mi',
-  donnerstag: 'Do',
-  freitag: 'Fr',
-  samstag: 'Sa',
-  sonntag: 'So',
+const DAY_INDEX_BY_NAME: Record<string, number> = {
+  montag: 0,
+  monday: 0,
+  lundi: 0,
+  lunedì: 0,
+  lunedi: 0,
+  dienstag: 1,
+  tuesday: 1,
+  mardi: 1,
+  martedì: 1,
+  martedi: 1,
+  mittwoch: 2,
+  wednesday: 2,
+  mercredi: 2,
+  mercoledì: 2,
+  mercoledi: 2,
+  donnerstag: 3,
+  thursday: 3,
+  jeudi: 3,
+  giovedì: 3,
+  giovedi: 3,
+  freitag: 4,
+  friday: 4,
+  vendredi: 4,
+  venerdì: 4,
+  venerdi: 4,
+  samstag: 5,
+  saturday: 5,
+  samedi: 5,
+  sabato: 5,
+  sonntag: 6,
+  sunday: 6,
+  dimanche: 6,
+  domenica: 6,
+};
+
+const WEEKDAYS_SHORT_BY_LOCALE: Record<SiteLocale, readonly string[]> = {
+  de: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+  en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  fr: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+  it: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'],
+};
+
+const CLOSED_KEYWORDS = ['geschlossen', 'closed', 'fermé', 'ferme', 'chiuso'];
+
+interface StatusCopy {
+  openLabel: string;
+  closedLabel: string;
+  todayUntil: (time: string) => string;
+  todayFrom: (time: string) => string;
+  nextOpen: (shortDay: string, time: string) => string;
+  byRequest: string;
+}
+
+const STATUS_COPY: Record<SiteLocale, StatusCopy> = {
+  de: {
+    openLabel: 'Jetzt geöffnet',
+    closedLabel: 'Geschlossen',
+    todayUntil: (t) => `Heute bis ${t}`,
+    todayFrom: (t) => `Heute ab ${t}`,
+    nextOpen: (d, t) => `${d} ab ${t}`,
+    byRequest: 'Zeiten auf Anfrage',
+  },
+  en: {
+    openLabel: 'Open now',
+    closedLabel: 'Closed',
+    todayUntil: (t) => `Today until ${t}`,
+    todayFrom: (t) => `Today from ${t}`,
+    nextOpen: (d, t) => `${d} from ${t}`,
+    byRequest: 'Hours on request',
+  },
+  fr: {
+    openLabel: 'Ouvert',
+    closedLabel: 'Fermé',
+    todayUntil: (t) => `Aujourd'hui jusqu'à ${t}`,
+    todayFrom: (t) => `Aujourd'hui dès ${t}`,
+    nextOpen: (d, t) => `${d} dès ${t}`,
+    byRequest: 'Horaires sur demande',
+  },
+  it: {
+    openLabel: 'Aperto ora',
+    closedLabel: 'Chiuso',
+    todayUntil: (t) => `Oggi fino alle ${t}`,
+    todayFrom: (t) => `Oggi dalle ${t}`,
+    nextOpen: (d, t) => `${d} dalle ${t}`,
+    byRequest: 'Orari su richiesta',
+  },
 };
 
 function parseTimeRange(
   hoursStr: string
 ): { openMin: number; closeMin: number; openText: string; closeText: string } | null {
   const normalized = hoursStr.trim();
-  if (!normalized || normalized.toLowerCase().includes('geschlossen')) {
+  const lower = normalized.toLowerCase();
+  if (!normalized || CLOSED_KEYWORDS.some((kw) => lower.includes(kw))) {
     return null;
   }
 
@@ -55,7 +137,11 @@ function parseTimeRange(
   };
 }
 
-function getZurichTimeParts(now: Date): { weekdayDe: string; minutesOfDay: number } {
+function getZurichTimeParts(now: Date): {
+  weekdayDe: string;
+  weekdayIndex: number;
+  minutesOfDay: number;
+} {
   const formatter = new Intl.DateTimeFormat('de-CH', {
     timeZone: 'Europe/Zurich',
     weekday: 'long',
@@ -69,32 +155,35 @@ function getZurichTimeParts(now: Date): { weekdayDe: string; minutesOfDay: numbe
   const hourPart = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
   const minutePart = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
 
-  // Some ICU builds emit "24" for midnight in 24h mode
   const normalizedHour = hourPart === 24 ? 0 : hourPart;
+  const idx = WEEKDAYS_DE.findIndex((d) => d.toLowerCase() === weekdayPart.toLowerCase());
 
   return {
     weekdayDe: weekdayPart,
+    weekdayIndex: idx === -1 ? 0 : idx,
     minutesOfDay: normalizedHour * 60 + minutePart,
   };
 }
 
 export function getSwissOpeningStatus(
   openingHours: OpeningHourItem[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  locale: SiteLocale = 'de'
 ): SwissOpeningStatus {
-  const { weekdayDe, minutesOfDay } = getZurichTimeParts(now);
-  const normalizedWeekday = weekdayDe.toLowerCase();
+  const copy = STATUS_COPY[locale] ?? STATUS_COPY.de;
+  const shortDays = WEEKDAYS_SHORT_BY_LOCALE[locale] ?? WEEKDAYS_SHORT_BY_LOCALE.de;
+  const { weekdayDe, weekdayIndex, minutesOfDay } = getZurichTimeParts(now);
 
-  let todayIndex = openingHours.findIndex(
-    (row) => row.day.trim().toLowerCase() === normalizedWeekday
-  );
+  let todayIndex = openingHours.findIndex((row) => {
+    const idx = DAY_INDEX_BY_NAME[row.day.trim().toLowerCase()];
+    return idx === weekdayIndex;
+  });
   if (todayIndex === -1) {
-    todayIndex = WEEKDAYS_DE.findIndex((d) => d.toLowerCase() === normalizedWeekday);
+    todayIndex = weekdayIndex < openingHours.length ? weekdayIndex : 0;
   }
-  if (todayIndex === -1) todayIndex = 0;
 
   const todayRow = openingHours[todayIndex];
-  const todayDay = todayRow?.day ?? WEEKDAYS_DE[todayIndex] ?? weekdayDe;
+  const todayDay = todayRow?.day ?? WEEKDAYS_DE[weekdayIndex] ?? weekdayDe;
   const todayRange = todayRow ? parseTimeRange(todayRow.hours) : null;
 
   if (todayRange && minutesOfDay >= todayRange.openMin && minutesOfDay < todayRange.closeMin) {
@@ -102,23 +191,21 @@ export function getSwissOpeningStatus(
       isOpen: true,
       todayIndex,
       todayDay,
-      label: 'Jetzt geöffnet',
-      sublabel: `Heute bis ${todayRange.closeText}`,
+      label: copy.openLabel,
+      sublabel: copy.todayUntil(todayRange.closeText),
     };
   }
 
-  // Opening later today
   if (todayRange && minutesOfDay < todayRange.openMin) {
     return {
       isOpen: false,
       todayIndex,
       todayDay,
-      label: 'Geschlossen',
-      sublabel: `Heute ab ${todayRange.openText}`,
+      label: copy.closedLabel,
+      sublabel: copy.todayFrom(todayRange.openText),
     };
   }
 
-  // Find next open day
   const len = openingHours.length;
   for (let offset = 1; offset <= len; offset++) {
     const nextIdx = (todayIndex + offset) % len;
@@ -126,13 +213,14 @@ export function getSwissOpeningStatus(
     if (!candidate) continue;
     const range = parseTimeRange(candidate.hours);
     if (range) {
-      const shortDay = WEEKDAYS_SHORT[candidate.day.trim().toLowerCase()] ?? candidate.day;
+      const candidateDayIdx = DAY_INDEX_BY_NAME[candidate.day.trim().toLowerCase()] ?? nextIdx;
+      const shortDay = shortDays[candidateDayIdx] ?? candidate.day;
       return {
         isOpen: false,
         todayIndex,
         todayDay,
-        label: 'Geschlossen',
-        sublabel: `${shortDay} ab ${range.openText}`,
+        label: copy.closedLabel,
+        sublabel: copy.nextOpen(shortDay, range.openText),
       };
     }
   }
@@ -141,7 +229,7 @@ export function getSwissOpeningStatus(
     isOpen: false,
     todayIndex,
     todayDay,
-    label: 'Geschlossen',
-    sublabel: 'Zeiten auf Anfrage',
+    label: copy.closedLabel,
+    sublabel: copy.byRequest,
   };
 }

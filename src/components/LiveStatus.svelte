@@ -1,11 +1,14 @@
 <script lang="ts">
   import { getSwissOpeningStatus, type OpeningHourItem } from '../lib/hours';
+  import type { SiteLocale } from '../lib/i18n';
 
   let {
     openingHours,
+    locale = 'de',
     compact = false,
   }: {
     openingHours: OpeningHourItem[];
+    locale?: SiteLocale;
     compact?: boolean;
   } = $props();
 
@@ -18,28 +21,26 @@
     return () => clearInterval(id);
   });
 
-  const status = $derived(getSwissOpeningStatus(openingHours, now));
+  const status = $derived(getSwissOpeningStatus(openingHours, now, locale));
 </script>
 
 <a
-  href="#ueber"
-  class="inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface px-2.5 py-1 text-xs font-medium text-on-surface transition-colors hover:border-outline"
-  title={`Studio-Status (Schweizer Zeit): ${status.label} · ${status.sublabel}`}
+  href="#standort"
+  class="inline-flex items-center gap-2 font-mono-num text-[11px] uppercase tracking-[0.11em] text-on-surface-variant transition-colors hover:text-on-surface"
+  title={`Studio Status (Europe/Zurich): ${status.label} · ${status.sublabel}`}
 >
   <span
-    class="h-2 w-2 rounded-full shrink-0"
+    class="h-2 w-2 shrink-0"
     class:bg-status-open={status.isOpen}
     class:bg-outline={!status.isOpen}
     aria-hidden="true"
   ></span>
   {#if compact}
-    <span class="font-mono-num text-[11px] uppercase tracking-wide">
-      {status.isOpen ? 'Offen' : 'Zu'}
-    </span>
+    <span class="text-on-surface">{status.label}</span>
   {:else}
     <span class="whitespace-nowrap">
-      {status.isOpen ? 'Offen' : 'Geschlossen'}
-      <span class="text-on-surface-variant font-normal">· {status.sublabel}</span>
+      <span class="font-semibold text-on-surface">{status.label}</span>
+      <span> · {status.sublabel}</span>
     </span>
   {/if}
 </a>

@@ -12,6 +12,7 @@
     cancellationText = '',
     ctaLabel = 'Ich habe verstanden — Termin buchen',
     cancelLabel = 'Abbrechen',
+    closeAria = 'Schließen',
   }: {
     bookingUrl: string;
     drawerTitle?: string;
@@ -22,30 +23,31 @@
     cancellationText?: string;
     ctaLabel?: string;
     cancelLabel?: string;
+    closeAria?: string;
   } = $props();
 </script>
 
-<Drawer bind:open={bookingDrawer.open} title={drawerTitle}>
+<Drawer bind:open={bookingDrawer.open} title={drawerTitle} {closeAria}>
   <div class="space-y-4">
     {#if paymentNote}
-      <div
-        class="flex items-center gap-3 rounded-2xl border border-accent/30 bg-accent-soft px-4 py-3.5"
-      >
-        <span class="h-2.5 w-2.5 rounded-full bg-accent shrink-0" aria-hidden="true"></span>
-        <p class="text-sm font-semibold text-on-surface">{paymentNote}</p>
+      <div class="flex items-center gap-3 border border-accent/40 bg-accent-soft px-4 py-3.5">
+        <span class="h-2 w-2 bg-accent shrink-0" aria-hidden="true"></span>
+        <p class="font-mono-num text-xs font-semibold uppercase tracking-[0.06em] text-on-surface">
+          {paymentNote}
+        </p>
       </div>
     {/if}
 
     {#if availabilityText}
-      <div class="rounded-2xl border border-outline-variant bg-surface-subtle/60 p-4 space-y-1">
-        <p class="text-sm font-semibold text-on-surface">{availabilityTitle}</p>
+      <div class="border border-outline-variant bg-surface-subtle/60 p-4 space-y-1.5">
+        <p class="text-studio-kicker text-on-surface">{availabilityTitle}</p>
         <p class="text-sm text-on-surface-variant leading-relaxed">{availabilityText}</p>
       </div>
     {/if}
 
     {#if cancellationText}
-      <div class="rounded-2xl border border-outline-variant bg-surface-subtle/60 p-4 space-y-1">
-        <p class="text-sm font-semibold text-on-surface">{cancellationTitle}</p>
+      <div class="border border-outline-variant bg-surface-subtle/60 p-4 space-y-1.5">
+        <p class="text-studio-kicker text-on-surface">{cancellationTitle}</p>
         <p class="text-sm text-on-surface-variant leading-relaxed">{cancellationText}</p>
       </div>
     {/if}
@@ -56,7 +58,7 @@
         target="_blank"
         rel="noopener noreferrer"
         onclick={() => (bookingDrawer.open = false)}
-        class="btn-studio-primary w-full justify-between"
+        class="btn-arch-primary w-full justify-between"
       >
         <span>{ctaLabel}</span>
         <span aria-hidden="true">↗</span>
@@ -64,7 +66,7 @@
       <button
         type="button"
         onclick={() => (bookingDrawer.open = false)}
-        class="btn-studio-secondary w-full justify-center"
+        class="btn-arch-secondary w-full justify-center"
       >
         {cancelLabel}
       </button>

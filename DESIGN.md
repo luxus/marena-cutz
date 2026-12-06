@@ -1,37 +1,41 @@
 ---
-name: Zürich Studio 27
+name: Marena Architectural
 colors:
-  background: '#F6F5F1'
-  surface: '#FFFFFF'
-  surface-subtle: '#ECEAE3'
-  surface-ink: '#111111'
-  on-surface: '#111111'
-  on-surface-variant: '#57554F'
-  primary: '#111111'
-  on-primary: '#F6F5F1'
-  accent: '#E85A1B'
-  on-accent: '#FFFFFF'
-  accent-soft: '#FDEEE7'
-  chair-teal: '#168F82'
-  chair-pink: '#C95B8A'
-  chair-orange: '#E85A1B'
-  status-open: '#15803D'
-  outline: '#C9C5BC'
-  outline-variant: '#DFDCD4'
-  error: '#C83222'
+  dark:
+    background: '#0B0B0C'
+    surface: '#121215'
+    surface-subtle: '#19191E'
+    on-surface: '#F4F3EF'
+    on-surface-variant: '#9E9B93'
+    accent: '#FF6B2C'
+    on-accent: '#0B0B0C'
+    outline: '#32323B'
+    outline-variant: '#222229'
+  light:
+    background: '#F5F4F0'
+    surface: '#FCFCFA'
+    surface-subtle: '#EAE8E1'
+    on-surface: '#111112'
+    on-surface-variant: '#57544D'
+    accent: '#E55417'
+    on-accent: '#FFFFFF'
+    outline: '#C4C0B7'
+    outline-variant: '#DCD9CF'
+  chair-accents:
+    teal: '#20B2A3 / #128579'
+    pink: '#DC7AA4 / #C25180'
+    orange: '#FF6B2C / #E55417'
 typography:
-  display: Archivo (800, tight -0.045em tracking, 0.92 line-height)
+  display: Archivo (800, -0.045em tracking, 0.90 line-height)
   sans: DM Sans (400/500/600/700)
-  mono: IBM Plex Mono (tabular numbers for CHF prices, durations, and opening hours)
+  mono: IBM Plex Mono (tabular numbers for CHF pricing, schedules, and UI controls)
 ---
 
-# Marena Cutz — Zürich Studio 27
+# Marena Cutz — Marena Architectural
 
-## Brand & Style
+## Principles
 
-Zürich Studio 27 is a Swiss-editorial, streetwear-grounded design system built to match the actual bright studio photography and real social cuts of Marena Cutz in Bülach.
-
-- **Light-First Studio Paper (`#F6F5F1` / `#FFFFFF`):** Replaces generic dark-mode neon templates so candid daylight barber portraits and vertical TikTok/Instagram cut videos look natural and unified. Toggleable dark studio mode (`#0E0E10`) remains available via the footer theme switch.
-- **Studio Chair Accents:** Subtle chair color dots (`#168F82` teal, `#C95B8A` dusty pink, `#E85A1B` signal tangerine) reference the real physical studio chairs featured in the hero photograph without cluttering the interface.
-- **Swiss Typographic Hierarchy:** `Archivo` provides tight, high-impact display headlines; `DM Sans` handles readable UI and editorial copy; `IBM Plex Mono` is reserved strictly for tabular figures (`CHF` prices, service durations, opening hours, coordinates).
-- **Scannable Craft First:** All barber services and prices are shown upfront (with quick barber filter pills), followed by a 3:4 portrait social lookbook, editorial barber profiles, live Swiss time (`Europe/Zurich`) open/closed status, and direct map/parking access.
+- **Dark-First Obsidian (`#0B0B0C`) & Studio Paper Light (`#F5F4F0`):** Defaults to dark obsidian with an instant theme toggle synced across `html.dark`/`.light`, `data-mode`, `localStorage`, and EmDash's `theme` cookie.
+- **Dual Hero Photography (`darkVariant`):** Full-bleed viewport hero renders `/images/salon-hero-new.png` in dark mode and `/images/about-salon-hero.png` in light mode via EmDash `darkVariant` (`options: { darkVariant: true }`), with mode-calibrated top and bottom edge scrims.
+- **Zero-Radius Hairline Grid:** `0px` corner radius (`rounded-none`), `1px` `outline-variant` hairlines, zero card wrappers or filter pill clutter.
+- **Native EmDash Multilang (i18n):** Deutsch (`de`, unprefixed `/`) default with English (`/en`), Français (`/fr`), and Italiano (`/it`) routes and D1 `translation_group` entries.

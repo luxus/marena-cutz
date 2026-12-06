@@ -1,0 +1,144 @@
+---
+import Barbers from '../components/Barbers.astro';
+import BookingDrawer from '../components/BookingDrawer.svelte';
+import BookingTrigger from '../components/BookingTrigger.svelte';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import ParkingDrawer from '../components/ParkingDrawer.svelte';
+import Prices from '../components/Prices.astro';
+import SocialMedia from '../components/SocialMedia.astro';
+import StickyMobileNav from '../components/StickyMobileNav.astro';
+import StudioLocation from '../components/StudioLocation.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadSiteData } from '../lib/cms';
+import { DEFAULT_LOCALE, getUiStrings, type SiteLocale } from '../lib/i18n';
+
+interface Props {
+  locale?: SiteLocale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const data = await loadSiteData(locale, Astro.locals.emdash?.getPublicMediaUrl);
+const ui = getUiStrings(locale);
+
+if (Astro.cache?.enabled) {
+  for (const hint of data.cacheHints) {
+    Astro.cache.set(hint);
+  }
+}
+
+const { settings, booking, parking, siteConfigId } = data;
+
+const closingCopy: Record<SiteLocale, { title: string; headline: string; sub: string }> = {
+  de: {
+    title: `${settings.name} | ${settings.tagline} in Bülach – Haarschnitte & Fades`,
+    headline: 'Bereit für deinen Cut?',
+    sub: `Online buchbar — 3 Wochen im Voraus. ${booking.paymentNote}.`,
+  },
+  en: {
+    title: `${settings.name} | ${settings.tagline} in Bülach – Haircuts & Fades`,
+    headline: 'Ready for your cut?',
+    sub: `Book online up to 3 weeks ahead. ${booking.paymentNote}.`,
+  },
+  fr: {
+    title: `${settings.name} | ${settings.tagline} à Bülach – Coupes & Dégradés`,
+    headline: 'Prêt pour ta coupe ?',
+    sub: `Réservation en ligne jusqu'à 3 semaines à l'avance. ${booking.paymentNote}.`,
+  },
+  it: {
+    title: `${settings.name} | ${settings.tagline} a Bülach – Tagli & Sfumature`,
+    headline: 'Pronto per il tuo taglio?',
+    sub: `Prenotabile online fino a 3 settimane prima. ${booking.paymentNote}.`,
+  },
+};
+
+const copy = closingCopy[locale] ?? closingCopy.de;
+---
+
+<BaseLayout
+  locale={locale}
+  title={copy.title}
+  description={settings.metaDescription}
+  ogDescription={settings.ogDescription}
+  ogImageAlt={settings.ogImageAlt}
+  twitterDescription={settings.twitterDescription}
+  siteName={settings.name}
+  siteTagline={settings.tagline}
+  content={siteConfigId ? { collection: 'site_config', id: siteConfigId, slug: 'main' } : undefined}
+  siteData={data}
+>
+  <Header {data} basePath="/" />
+
+  <main id="main">
+    <Hero {data} />
+    <Prices {data} />
+    <Barbers {data} />
+    <SocialMedia {data} />
+    <StudioLocation {data} />
+
+    <!-- Closing Architectural CTA Band -->
+    <section class="border-b border-outline-variant py-16 md:py-24">
+      <div class="mx-auto max-w-7xl px-4 md:px-6">
+        <div
+          class="scroll-reveal border border-outline-variant bg-surface px-6 py-12 md:px-12 md:py-16"
+        >
+          <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+            <div class="lg:col-span-8">
+              <p class="text-studio-kicker text-accent">
+                {settings.address} · {settings.zipCity}
+              </p>
+              <h2 class="text-studio-heading mt-3 text-4xl uppercase md:text-6xl text-on-surface">
+                {copy.headline}
+              </h2>
+              <p class="mt-4 max-w-xl text-base text-on-surface-variant md:text-lg">
+                {copy.sub}
+              </p>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-col gap-3 lg:items-end">
+              <BookingTrigger
+                client:visible
+                label={ui.nav.book}
+                extraClass="w-full lg:w-auto justify-between gap-6"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer {data} basePath="/" />
+  <StickyMobileNav locale={locale} />
+
+  <BookingDrawer
+    client:idle
+    bookingUrl={settings.bookingUrl}
+    drawerTitle={booking.title}
+    paymentNote={booking.paymentNote}
+    availabilityTitle={booking.availabilityTitle}
+    availabilityText={booking.availabilityText}
+    cancellationTitle={booking.cancellationTitle}
+    cancellationText={booking.cancellationText}
+    ctaLabel={booking.ctaLabel}
+    cancelLabel={booking.cancelLabel}
+    closeAria={ui.booking.closeAria}
+  />
+
+  <ParkingDrawer
+    client:idle
+    title={parking.title}
+    image={parking.image.src}
+    imageAlt={ui.parking.imageAlt}
+    entrance={parking.entrance}
+    entranceLabel={ui.parking.entranceLabel}
+    parking={parking.parking}
+    parkingLabel={ui.parking.parkingLabel}
+    transit={parking.transit}
+    transitLabel={ui.parking.transitLabel}
+    mapsUrl={settings.mapsUrl}
+    mapsLabel={ui.parking.routeButton}
+    closeAria={ui.parking.closeAria}
+  />
+</BaseLayout>

@@ -1,0 +1,127 @@
+---
+import { render } from 'astro:content';
+import { PortableText } from 'emdash/ui';
+import BookingDrawer from '../components/BookingDrawer.svelte';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import StickyMobileNav from '../components/StickyMobileNav.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadLegalPage, loadSiteData } from '../lib/cms';
+import { DEFAULT_LOCALE, getUiStrings, localePath, type SiteLocale } from '../lib/i18n';
+
+interface Props {
+  slug: 'impressum' | 'datenschutz';
+  locale?: SiteLocale;
+}
+
+const { slug, locale = DEFAULT_LOCALE } = Astro.props;
+const ui = getUiStrings(locale);
+
+const [data, legal] = await Promise.all([
+  loadSiteData(locale, Astro.locals.emdash?.getPublicMediaUrl),
+  loadLegalPage(slug, locale),
+]);
+
+if (Astro.cache?.enabled) {
+  for (const hint of data.cacheHints) Astro.cache.set(hint);
+  if (legal.cacheHint) Astro.cache.set(legal.cacheHint);
+}
+
+const { settings, booking } = data;
+const renderedLocal = legal.localEntry ? await render(legal.localEntry) : null;
+const LocalContent = renderedLocal?.Content;
+const basePath = `/${slug}/`;
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${legal.title} | ${settings.name}`}
+  description={`${legal.title} — ${settings.name}, ${settings.zipCity}.`}
+  siteName={settings.name}
+  content={legal.pageEntry ? { collection: 'pages', id: legal.pageEntry.id, slug } : undefined}
+>
+  <Header {data} basePath={basePath} />
+  <main
+    id="main"
+    class="min-h-[75vh] pt-28 pb-24 md:pt-36 md:pb-28 border-b border-outline-variant"
+  >
+    <article class="legal-content mx-auto max-w-3xl px-4 md:px-6">
+      <a
+        href={localePath(locale, '/')}
+        class="inline-flex items-center gap-2 font-mono-num text-[11px] uppercase tracking-[0.12em] text-on-surface-variant hover:text-on-surface mb-6 !no-underline"
+      >
+        ← {ui.legal.backHome}
+      </a>
+
+      <p class="text-studio-kicker text-accent">{ui.legal.eyebrow}</p>
+      <h1
+        class="text-studio-heading mt-2 text-4xl uppercase md:text-6xl text-on-surface"
+        {...legal.pageEntry?.edit?.title}
+      >
+        {legal.title}
+      </h1>
+
+      <div class="mt-8 border border-outline-variant bg-surface p-6 md:p-10">
+        {
+          legal.source === 'emdash' && legal.portableText ? (
+            <div {...legal.pageEntry?.edit?.content}>
+              <PortableText value={legal.portableText} />
+            </div>
+          ) : slug === 'impressum' ? (
+            <>
+              <h2 class="!mt-0">{settings.name}</h2>
+              <p>
+                {settings.owner}
+                <br />
+                {settings.address}
+                <br />
+                {settings.zipCity}
+                <br />
+                Schweiz
+              </p>
+              <p>
+                {ui.location.phoneLabel}: <a href={`tel:${settings.phone}`}>{settings.phone}</a>
+                <br />
+                {ui.location.emailLabel}: <a href={`mailto:${settings.email}`}>{settings.email}</a>
+              </p>
+              {LocalContent && <LocalContent />}
+              <p>{settings.owner}</p>
+            </>
+          ) : (
+            <>
+              <h2 class="!mt-0">{ui.location.contactLabel}</h2>
+              <p>
+                {settings.name}
+                <br />
+                {settings.address}
+                <br />
+                {settings.zipCity}
+                <br />
+                Schweiz
+              </p>
+              <p>
+                {ui.location.emailLabel}: <a href={`mailto:${settings.email}`}>{settings.email}</a>
+              </p>
+              {LocalContent && <LocalContent />}
+            </>
+          )
+        }
+      </div>
+    </article>
+  </main>
+  <Footer {data} basePath={basePath} />
+  <StickyMobileNav locale={locale} />
+  <BookingDrawer
+    client:idle
+    bookingUrl={settings.bookingUrl}
+    drawerTitle={booking.title}
+    paymentNote={booking.paymentNote}
+    availabilityTitle={booking.availabilityTitle}
+    availabilityText={booking.availabilityText}
+    cancellationTitle={booking.cancellationTitle}
+    cancellationText={booking.cancellationText}
+    ctaLabel={booking.ctaLabel}
+    cancelLabel={booking.cancelLabel}
+    closeAria={ui.booking.closeAria}
+  />
+</BaseLayout>

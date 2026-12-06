@@ -1,69 +1,78 @@
 ---
 import BookingTrigger from './BookingTrigger.svelte';
 import MapPinIcon from './MapPinIcon.astro';
+import { DEFAULT_LOCALE, getUiStrings, localePath, type SiteLocale } from '../lib/i18n';
+
+interface Props {
+  locale?: SiteLocale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const ui = getUiStrings(locale);
+const homeHref = localePath(locale, '/');
 ---
 
 <nav
-  class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex w-[calc(100%-1.5rem)] max-w-md items-center justify-between gap-1 rounded-full border border-outline-variant bg-surface/90 p-1.5 shadow-xl backdrop-blur-xl md:hidden"
-  aria-label="Mobile Schnellnavigation"
+  class="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-outline-variant bg-surface/95 backdrop-blur-md md:hidden"
+  aria-label={ui.nav.menuLabel}
 >
   <a
-    href="/#preise"
-    class="flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-medium text-on-surface-variant transition-colors hover:text-on-surface"
+    href={`${homeHref}#preise`}
+    class="flex flex-col items-center justify-center gap-1 border-r border-outline-variant py-2.5 font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant transition-colors hover:text-on-surface"
   >
     <svg
-      width="16"
-      height="16"
+      width="15"
+      height="15"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
       aria-hidden="true"
     >
       <circle cx="6" cy="6" r="3"></circle>
       <circle cx="6" cy="18" r="3"></circle>
       <path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"></path>
     </svg>
-    <span>Preise</span>
+    <span>{ui.nav.prices}</span>
   </a>
 
   <a
-    href="/#cuts"
-    class="flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-medium text-on-surface-variant transition-colors hover:text-on-surface"
+    href={`${homeHref}#barbers`}
+    class="flex flex-col items-center justify-center gap-1 border-r border-outline-variant py-2.5 font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant transition-colors hover:text-on-surface"
   >
     <svg
-      width="16"
-      height="16"
+      width="15"
+      height="15"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
       aria-hidden="true"
     >
-      <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+      <rect x="3" y="3" width="18" height="18"></rect>
       <circle cx="9" cy="9" r="1.5"></circle>
       <path d="m21 15-5-5L5 21"></path>
     </svg>
-    <span>Cuts</span>
+    <span>{ui.nav.barbers}</span>
+  </a>
+
+  <a
+    href={`${homeHref}#standort`}
+    class="flex flex-col items-center justify-center gap-1 border-r border-outline-variant py-2.5 font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant transition-colors hover:text-on-surface"
+  >
+    <MapPinIcon class="h-3.5 w-3.5" />
+    <span>{ui.nav.location}</span>
   </a>
 
   <BookingTrigger
     client:media="(max-width: 767px)"
-    label="Termin"
-    size="xs"
+    variant="header"
+    label={ui.nav.book}
     showArrow={false}
-    extraClass="shrink-0"
+    extraClass="h-full w-full !border-0 justify-center text-[11px]"
   />
-
-  <a
-    href="/#standort"
-    class="flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-medium text-on-surface-variant transition-colors hover:text-on-surface"
-  >
-    <MapPinIcon class="h-4 w-4" />
-    <span>Standort</span>
-  </a>
 </nav>
