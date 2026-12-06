@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from 'emdash/ui';
 import { createPublicPageContext } from 'emdash/page';
+import LocalePrompt from '../components/LocalePrompt.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import {
   DEFAULT_LOCALE,
@@ -169,6 +170,7 @@ const pageCtx = createPublicPageContext({
     <EmDashBodyStart page={pageCtx} />
     <a href="#main" class="skip-link">Skip to content</a>
     <slot />
+    <LocalePrompt client:idle currentLocale={locale} basePath={cleanBasePath} />
     <EmDashBodyEnd page={pageCtx} />
 
     <script>

@@ -40,6 +40,24 @@ export function localePath(locale: SiteLocale, path = '/'): string {
   return normalized === '/' ? `/${locale}` : `/${locale}${normalized}`;
 }
 
+export function detectSuggestedLocale(
+  languages: readonly string[] | undefined | null,
+  currentLocale: SiteLocale = DEFAULT_LOCALE
+): Exclude<SiteLocale, 'de'> | null {
+  if (currentLocale !== DEFAULT_LOCALE || !languages || languages.length === 0) {
+    return null;
+  }
+  for (const raw of languages) {
+    if (!raw) continue;
+    const lower = raw.trim().toLowerCase();
+    if (lower.startsWith('de')) return null;
+    if (lower.startsWith('en')) return 'en';
+    if (lower.startsWith('fr')) return 'fr';
+    if (lower.startsWith('it')) return 'it';
+  }
+  return null;
+}
+
 export interface UiStrings {
   nav: {
     prices: string;

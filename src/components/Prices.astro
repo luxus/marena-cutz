@@ -1,6 +1,5 @@
 ---
-import BookingTrigger from './BookingTrigger.svelte';
-import ServiceBookingRow from './ServiceBookingRow.svelte';
+import BarberPricePanel from './BarberPricePanel.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
 
@@ -13,12 +12,6 @@ const { locale, barbers, about, booking } = data;
 const ui = getUiStrings(locale);
 
 const enabledPayments = about.paymentMethods.filter((m) => m.enabled !== false);
-
-function chairSquareClass(accent: 'tangerine' | 'teal' | 'pink'): string {
-  if (accent === 'teal') return 'bg-chair-teal';
-  if (accent === 'pink') return 'bg-chair-pink';
-  return 'bg-chair-orange';
-}
 ---
 
 <section id="preise" class="border-b border-outline-variant py-16 md:py-24">
@@ -56,57 +49,18 @@ function chairSquareClass(accent: 'tangerine' | 'teal' | 'pink'): string {
     >
       {
         barbers.map((barber) => (
-          <div class="flex flex-col justify-between bg-surface p-6 md:p-8">
-            <div>
-              <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-outline-variant pb-5">
-                <div class="flex items-center gap-3">
-                  <span
-                    class:list={['h-2.5 w-2.5 shrink-0', chairSquareClass(barber.chairAccent)]}
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <h3
-                      class="font-display text-2xl font-extrabold uppercase tracking-tight text-on-surface md:text-3xl"
-                      {...barber.edit?.name}
-                    >
-                      {barber.name}
-                    </h3>
-                    {barber.position && (
-                      <p
-                        class="text-studio-kicker mt-0.5 text-on-surface-variant"
-                        {...barber.edit?.position}
-                      >
-                        {barber.position}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <BookingTrigger
-                  client:visible
-                  variant="inline"
-                  barberSlug={barber.slug}
-                  label={ui.prices.bookAction}
-                />
-              </div>
-
-              <div class="divide-y divide-outline-variant/80" {...barber.edit?.services}>
-                {barber.services.map((svc) => (
-                  <ServiceBookingRow
-                    client:idle
-                    barberSlug={barber.slug}
-                    serviceId={svc.serviceId}
-                    serviceName={svc.name}
-                    canonicalName={svc.canonicalName}
-                    duration={svc.duration}
-                    price={svc.price}
-                    featured={svc.featured}
-                    ariaLabel={`${svc.name} (${barber.name}) — ${ui.prices.bookAction}`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+          <BarberPricePanel
+            client:idle
+            barberSlug={barber.slug}
+            barberName={barber.name}
+            barberPosition={barber.position}
+            chairAccent={barber.chairAccent}
+            bookActionLabel={ui.prices.bookAction}
+            services={barber.services}
+            nameEdit={barber.edit?.name as Record<string, unknown> | undefined}
+            positionEdit={barber.edit?.position as Record<string, unknown> | undefined}
+            servicesEdit={barber.edit?.services as Record<string, unknown> | undefined}
+          />
         ))
       }
     </div>

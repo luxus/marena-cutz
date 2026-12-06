@@ -8,7 +8,7 @@ import {
   pickDefaultService,
   type BookingService,
 } from '../booking';
-import { getUiStrings } from '../i18n';
+import { detectSuggestedLocale, getUiStrings } from '../i18n';
 
 describe('booking helpers', () => {
   it('formats YYYY-MM-DD as MMDDYYYY for vCita select_date param', () => {
@@ -155,5 +155,15 @@ describe('booking helpers', () => {
     expect(getUiStrings('en').booking.slotsCount(12)).toBe('Over 10 open slots');
     expect(getUiStrings('fr').booking.slotsCount(12)).toBe('Plus de 10 créneaux libres');
     expect(getUiStrings('it').booking.slotsCount(12)).toBe('Oltre 10 posti liberi');
+  });
+
+  it('detects suggested locale only on de when browser prefers fr, en, or it', () => {
+    expect(detectSuggestedLocale(['fr-CH', 'en'], 'de')).toBe('fr');
+    expect(detectSuggestedLocale(['en-US', 'de'], 'de')).toBe('en');
+    expect(detectSuggestedLocale(['it-CH'], 'de')).toBe('it');
+    expect(detectSuggestedLocale(['de-CH', 'en'], 'de')).toBeNull();
+    expect(detectSuggestedLocale(['es-ES', 'en-GB'], 'de')).toBe('en');
+    expect(detectSuggestedLocale(['es-ES'], 'de')).toBeNull();
+    expect(detectSuggestedLocale(['en-US'], 'en')).toBeNull();
   });
 });

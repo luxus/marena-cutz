@@ -112,7 +112,13 @@
           "slug": "chair_accent",
           "label": "Stuhl-Akzentfarbe",
           "type": "select",
-          "options": ["tangerine", "teal", "pink"],
+          "validation": { "options": ["teal", "orange", "pink"] },
+          "translatable": false
+        },
+        {
+          "slug": "staff_id",
+          "label": "vCita Staff-ID",
+          "type": "string",
           "translatable": false
         },
         {
@@ -135,10 +141,12 @@
           "type": "repeater",
           "validation": {
             "subFields": [
+              { "slug": "service_id", "label": "vCita Service-ID", "type": "string" },
               { "slug": "name", "label": "Service", "type": "string", "required": true },
               { "slug": "duration", "label": "Dauer", "type": "string" },
               { "slug": "price", "label": "Preis", "type": "string", "required": true },
-              { "slug": "featured", "label": "Hervorgehoben", "type": "boolean" }
+              { "slug": "featured", "label": "Hervorgehoben", "type": "boolean" },
+              { "slug": "image", "label": "Hintergrundbild", "type": "image" }
             ]
           }
         }
@@ -156,7 +164,7 @@
           "label": "Plattform",
           "type": "select",
           "required": true,
-          "options": ["Instagram", "TikTok"],
+          "validation": { "options": ["Instagram", "TikTok"] },
           "translatable": false
         },
         {
@@ -410,43 +418,68 @@
         "data": {
           "name": "Angelo",
           "position": "Master Barber",
-          "chair_accent": "tangerine",
+          "chair_accent": "teal",
+          "staff_id": "tiewr2m7o653xe55",
           "sort_order": 1,
           "bio": "Mit jahrelanger Erfahrung und dem Auge fürs Detail sorgt Angelo für präzise Schnitte und perfekte Fades. Ein Master Barber, der sein Handwerk versteht.",
           "fallback_image": "/images/angelo.jpg",
           "services": [
-            { "name": "Haarschnitt", "duration": "30 min", "price": "45 CHF", "featured": true },
             {
+              "service_id": "u7jk5evrqos611wh",
+              "name": "Haarschnitt",
+              "duration": "30 min",
+              "price": "45 CHF",
+              "featured": true
+            },
+            {
+              "service_id": "rwlo735sk1grqb5m",
               "name": "Haarschnitt inkl. Kinnbart",
               "duration": "30 min",
               "price": "50 CHF",
               "featured": false
             },
             {
+              "service_id": "pvgoejpc9ucae1w0",
               "name": "Haarschnitt inkl. Vollbart",
               "duration": "1 Stunde",
               "price": "60 CHF",
               "featured": false
             },
             {
+              "service_id": "9d9crcj2gp3ri8wm",
+              "name": "Vollbart mit Übergang",
+              "duration": "15 min",
+              "price": "20 CHF",
+              "featured": false
+            },
+            {
+              "service_id": "jxs6sab4rdw1jwjk",
               "name": "Haarschnitt bis 15J.",
               "duration": "30 min",
               "price": "35 CHF",
               "featured": false
             },
             {
+              "service_id": "mlh130n88bgdk1kz",
               "name": "Blonde-Strähnen inkl. Haarschnitt",
               "duration": "5 Stunden",
               "price": "200 CHF",
               "featured": false
             },
             {
+              "service_id": "k54s7ohf4i631w6l",
               "name": "Dauerwelle inkl. Haarschnitt",
               "duration": "2 Stunden 30 min",
-              "price": "170 CHF",
+              "price": "190 CHF",
               "featured": false
             },
-            { "name": "Full Blond", "duration": "5 Stunden", "price": "250 CHF", "featured": false }
+            {
+              "service_id": "jvlsvmcuhnsmama0",
+              "name": "Full Blond",
+              "duration": "5 Stunden",
+              "price": "250 CHF",
+              "featured": false
+            }
           ]
         }
       },
@@ -459,43 +492,68 @@
         "data": {
           "name": "Angelo",
           "position": "Master Barber",
-          "chair_accent": "tangerine",
+          "chair_accent": "teal",
+          "staff_id": "tiewr2m7o653xe55",
           "sort_order": 1,
           "bio": "With years of experience and an eye for detail, Angelo delivers sharp cuts and seamless fades. A Master Barber dedicated to his craft.",
           "fallback_image": "/images/angelo.jpg",
           "services": [
-            { "name": "Haircut", "duration": "30 min", "price": "45 CHF", "featured": true },
             {
+              "service_id": "u7jk5evrqos611wh",
+              "name": "Haircut",
+              "duration": "30 min",
+              "price": "45 CHF",
+              "featured": true
+            },
+            {
+              "service_id": "rwlo735sk1grqb5m",
               "name": "Haircut incl. Chin Beard",
               "duration": "30 min",
               "price": "50 CHF",
               "featured": false
             },
             {
+              "service_id": "pvgoejpc9ucae1w0",
               "name": "Haircut incl. Full Beard",
               "duration": "1 hour",
               "price": "60 CHF",
               "featured": false
             },
             {
+              "service_id": "9d9crcj2gp3ri8wm",
+              "name": "Full Beard with Fade",
+              "duration": "15 min",
+              "price": "20 CHF",
+              "featured": false
+            },
+            {
+              "service_id": "jxs6sab4rdw1jwjk",
               "name": "Haircut (up to 15 yrs)",
               "duration": "30 min",
               "price": "35 CHF",
               "featured": false
             },
             {
+              "service_id": "mlh130n88bgdk1kz",
               "name": "Blonde Highlights incl. Haircut",
               "duration": "5 hours",
               "price": "200 CHF",
               "featured": false
             },
             {
+              "service_id": "k54s7ohf4i631w6l",
               "name": "Perm incl. Haircut",
               "duration": "2 hours 30 min",
-              "price": "170 CHF",
+              "price": "190 CHF",
               "featured": false
             },
-            { "name": "Full Blonde", "duration": "5 hours", "price": "250 CHF", "featured": false }
+            {
+              "service_id": "jvlsvmcuhnsmama0",
+              "name": "Full Blonde",
+              "duration": "5 hours",
+              "price": "250 CHF",
+              "featured": false
+            }
           ]
         }
       },
@@ -508,48 +566,63 @@
         "data": {
           "name": "Angelo",
           "position": "Master Barber",
-          "chair_accent": "tangerine",
+          "chair_accent": "teal",
+          "staff_id": "tiewr2m7o653xe55",
           "sort_order": 1,
           "bio": "Fort d’une longue expérience et d’un grand sens du détail, Angelo réalise des coupes nettes et des dégradés impeccables.",
           "fallback_image": "/images/angelo.jpg",
           "services": [
             {
+              "service_id": "u7jk5evrqos611wh",
               "name": "Coupe de cheveux",
               "duration": "30 min",
               "price": "45 CHF",
               "featured": true
             },
             {
+              "service_id": "rwlo735sk1grqb5m",
               "name": "Coupe + bouc",
               "duration": "30 min",
               "price": "50 CHF",
               "featured": false
             },
             {
+              "service_id": "pvgoejpc9ucae1w0",
               "name": "Coupe + barbe complète",
               "duration": "1 heure",
               "price": "60 CHF",
               "featured": false
             },
             {
+              "service_id": "9d9crcj2gp3ri8wm",
+              "name": "Barbe complète dégradée",
+              "duration": "15 min",
+              "price": "20 CHF",
+              "featured": false
+            },
+            {
+              "service_id": "jxs6sab4rdw1jwjk",
               "name": "Coupe jusqu'à 15 ans",
               "duration": "30 min",
               "price": "35 CHF",
               "featured": false
             },
             {
+              "service_id": "mlh130n88bgdk1kz",
               "name": "Mèches blondes + coupe",
               "duration": "5 heures",
               "price": "200 CHF",
               "featured": false
             },
             {
+              "service_id": "k54s7ohf4i631w6l",
               "name": "Permanente + coupe",
               "duration": "2 heures 30",
-              "price": "170 CHF",
+              "price": "190 CHF",
               "featured": false
             },
             {
+              "service_id": "jvlsvmcuhnsmama0",
               "name": "Blond intégral",
               "duration": "5 heures",
               "price": "250 CHF",
@@ -567,43 +640,68 @@
         "data": {
           "name": "Angelo",
           "position": "Master Barber",
-          "chair_accent": "tangerine",
+          "chair_accent": "teal",
+          "staff_id": "tiewr2m7o653xe55",
           "sort_order": 1,
           "bio": "Con anni di esperienza e massima attenzione ai dettagli, Angelo garantisce tagli precisi e sfumature perfette.",
           "fallback_image": "/images/angelo.jpg",
           "services": [
-            { "name": "Taglio capelli", "duration": "30 min", "price": "45 CHF", "featured": true },
             {
+              "service_id": "u7jk5evrqos611wh",
+              "name": "Taglio capelli",
+              "duration": "30 min",
+              "price": "45 CHF",
+              "featured": true
+            },
+            {
+              "service_id": "rwlo735sk1grqb5m",
               "name": "Taglio incl. pizzetto",
               "duration": "30 min",
               "price": "50 CHF",
               "featured": false
             },
             {
+              "service_id": "pvgoejpc9ucae1w0",
               "name": "Taglio incl. barba completa",
               "duration": "1 ora",
               "price": "60 CHF",
               "featured": false
             },
             {
+              "service_id": "9d9crcj2gp3ri8wm",
+              "name": "Barba completa sfumata",
+              "duration": "15 min",
+              "price": "20 CHF",
+              "featured": false
+            },
+            {
+              "service_id": "jxs6sab4rdw1jwjk",
               "name": "Taglio fino a 15 anni",
               "duration": "30 min",
               "price": "35 CHF",
               "featured": false
             },
             {
+              "service_id": "mlh130n88bgdk1kz",
               "name": "Colpi di sole biondi + taglio",
               "duration": "5 ore",
               "price": "200 CHF",
               "featured": false
             },
             {
+              "service_id": "k54s7ohf4i631w6l",
               "name": "Permanente + taglio",
               "duration": "2 ore e 30 min",
-              "price": "170 CHF",
+              "price": "190 CHF",
               "featured": false
             },
-            { "name": "Biondo totale", "duration": "5 ore", "price": "250 CHF", "featured": false }
+            {
+              "service_id": "jvlsvmcuhnsmama0",
+              "name": "Biondo totale",
+              "duration": "5 ore",
+              "price": "250 CHF",
+              "featured": false
+            }
           ]
         }
       },
@@ -615,21 +713,37 @@
         "data": {
           "name": "Eros",
           "position": "Barber",
-          "chair_accent": "teal",
+          "chair_accent": "orange",
+          "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros bringt frische Energie und moderne Technik in jeden Cut. Spezialisiert auf präzise Haarschnitte und stylische Looks.",
           "fallback_image": "/images/eros.jpg",
           "services": [
-            { "name": "Haarschnitt", "duration": "45 min", "price": "35 CHF", "featured": true },
             {
+              "service_id": "tkpywc2fapektoxz",
+              "name": "Dauerwelle inkl. Haarschnitt",
+              "duration": "3 Stunden 30 min",
+              "price": "135 CHF",
+              "featured": false
+            },
+            {
+              "service_id": "p8elzfyucg67fzpy",
+              "name": "Haarschnitt",
+              "duration": "30 min",
+              "price": "35 CHF",
+              "featured": true
+            },
+            {
+              "service_id": "4ntixj1jhjb49boy",
               "name": "Haarschnitt bis 15J.",
-              "duration": "45 min",
+              "duration": "30 min",
               "price": "30 CHF",
               "featured": false
             },
             {
+              "service_id": "qsg0ww9op4rldssx",
               "name": "Haarschnitt inkl. Bart",
-              "duration": "45 min",
+              "duration": "1 Stunde",
               "price": "45 CHF",
               "featured": false
             }
@@ -645,21 +759,37 @@
         "data": {
           "name": "Eros",
           "position": "Barber",
-          "chair_accent": "teal",
+          "chair_accent": "orange",
+          "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros brings fresh energy and modern technique to every session. Specialized in clean haircuts and sharp contemporary styles.",
           "fallback_image": "/images/eros.jpg",
           "services": [
-            { "name": "Haircut", "duration": "45 min", "price": "35 CHF", "featured": true },
             {
+              "service_id": "tkpywc2fapektoxz",
+              "name": "Perm incl. Haircut",
+              "duration": "3 hours 30 min",
+              "price": "135 CHF",
+              "featured": false
+            },
+            {
+              "service_id": "p8elzfyucg67fzpy",
+              "name": "Haircut",
+              "duration": "30 min",
+              "price": "35 CHF",
+              "featured": true
+            },
+            {
+              "service_id": "4ntixj1jhjb49boy",
               "name": "Haircut (up to 15 yrs)",
-              "duration": "45 min",
+              "duration": "30 min",
               "price": "30 CHF",
               "featured": false
             },
             {
+              "service_id": "qsg0ww9op4rldssx",
               "name": "Haircut incl. Beard",
-              "duration": "45 min",
+              "duration": "1 hour",
               "price": "45 CHF",
               "featured": false
             }
@@ -675,26 +805,37 @@
         "data": {
           "name": "Eros",
           "position": "Barber",
-          "chair_accent": "teal",
+          "chair_accent": "orange",
+          "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros apporte une énergie fraîche et des techniques modernes à chaque coupe. Spécialiste des looks actuels.",
           "fallback_image": "/images/eros.jpg",
           "services": [
             {
+              "service_id": "tkpywc2fapektoxz",
+              "name": "Permanente + coupe",
+              "duration": "3 heures 30",
+              "price": "135 CHF",
+              "featured": false
+            },
+            {
+              "service_id": "p8elzfyucg67fzpy",
               "name": "Coupe de cheveux",
-              "duration": "45 min",
+              "duration": "30 min",
               "price": "35 CHF",
               "featured": true
             },
             {
+              "service_id": "4ntixj1jhjb49boy",
               "name": "Coupe jusqu'à 15 ans",
-              "duration": "45 min",
+              "duration": "30 min",
               "price": "30 CHF",
               "featured": false
             },
             {
+              "service_id": "qsg0ww9op4rldssx",
               "name": "Coupe + barbe",
-              "duration": "45 min",
+              "duration": "1 heure",
               "price": "45 CHF",
               "featured": false
             }
@@ -710,21 +851,37 @@
         "data": {
           "name": "Eros",
           "position": "Barber",
-          "chair_accent": "teal",
+          "chair_accent": "orange",
+          "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros porta energia fresca e tecniche moderne in ogni sessione, specializzato in look contemporanei e tagli curati.",
           "fallback_image": "/images/eros.jpg",
           "services": [
-            { "name": "Taglio capelli", "duration": "45 min", "price": "35 CHF", "featured": true },
             {
+              "service_id": "tkpywc2fapektoxz",
+              "name": "Permanente + taglio",
+              "duration": "3 ore e 30 min",
+              "price": "135 CHF",
+              "featured": false
+            },
+            {
+              "service_id": "p8elzfyucg67fzpy",
+              "name": "Taglio capelli",
+              "duration": "30 min",
+              "price": "35 CHF",
+              "featured": true
+            },
+            {
+              "service_id": "4ntixj1jhjb49boy",
               "name": "Taglio fino a 15 anni",
-              "duration": "45 min",
+              "duration": "30 min",
               "price": "30 CHF",
               "featured": false
             },
             {
+              "service_id": "qsg0ww9op4rldssx",
               "name": "Taglio incl. barba",
-              "duration": "45 min",
+              "duration": "1 ora",
               "price": "45 CHF",
               "featured": false
             }

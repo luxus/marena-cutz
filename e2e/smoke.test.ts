@@ -300,6 +300,10 @@ test.describe('Booking and parking drawers', () => {
     await page.locator('#preise').scrollIntoViewIfNeeded();
     const serviceRow = page.getByTestId('service-link-angelo-pvgoejpc9ucae1w0');
     await serviceRow.scrollIntoViewIfNeeded();
+    await serviceRow.hover();
+    await expect(
+      page.locator('#preise [data-testid="service-bg-preview"][data-active="true"]')
+    ).toHaveCount(1);
     await serviceRow.click();
 
     await expect(drawer).toBeVisible();
@@ -332,7 +336,12 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(lightImg).toBeHidden();
     await expect(darkImg).toHaveAttribute('src', /salon-hero-new\.png/);
 
-    const toggleBtn = page.getByRole('button', { name: /hellmodus|light mode/i }).first();
+    const toggleBtn = page.locator('footer').getByRole('button', { name: /hellmodus|light mode/i });
+    await expect(
+      page.locator('header').getByRole('button', { name: /hellmodus|light mode/i })
+    ).toHaveCount(0);
+    await expect(page.locator('header a[data-locale-choice]')).toHaveCount(0);
+    await toggleBtn.scrollIntoViewIfNeeded();
     await expect(toggleBtn).toBeVisible();
     await toggleBtn.click();
 
@@ -345,7 +354,10 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     const cookies = await page.context().cookies();
     expect(cookies.find((c) => c.name === 'theme')?.value).toBe('light');
 
-    const toDarkBtn = page.getByRole('button', { name: /dunkelmodus|dark mode/i }).first();
+    const toDarkBtn = page
+      .locator('footer')
+      .getByRole('button', { name: /dunkelmodus|dark mode/i });
+    await toDarkBtn.scrollIntoViewIfNeeded();
     await toDarkBtn.click();
     await expect(html).toHaveAttribute('data-mode', 'dark');
     await expect(html).toHaveClass(/dark/);
@@ -385,5 +397,44 @@ test.describe('Multilingual routes', () => {
     const adminRes = await page.goto('/_emdash/admin');
     expect(adminRes?.status()).toBeLessThan(400);
     expect(page.url()).toContain('/_emdash/admin');
+  });
+
+  test('prompts non-German first-time visitors to switch or stay in German', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'languages', { get: () => ['fr-CH', 'en'] });
+      Object.defineProperty(navigator, 'language', { get: () => 'fr-CH' });
+    });
+
+    await page.goto('/');
+    const prompt = page.getByTestId('locale-prompt');
+    await expect(prompt).toBeVisible();
+    await expect(prompt).toContainText('Afficher cette page en français');
+
+    await page.getByTestId('locale-prompt-stay').click();
+    await expect(prompt).not.toBeVisible();
+
+    await page.reload();
+    await expect(prompt).not.toBeVisible();
+  });
+
+  test('switches to English when user accepts first-visit locale prompt', async ({ browser }) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'languages', { get: () => ['en-US'] });
+      Object.defineProperty(navigator, 'language', { get: () => 'en-US' });
+    });
+
+    await page.goto('/');
+    const prompt = page.getByTestId('locale-prompt');
+    await expect(prompt).toBeVisible();
+    await expect(prompt).toContainText('View this page in English?');
+
+    await page.getByTestId('locale-prompt-switch').click();
+    await page.waitForURL(/\/en\/?$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    const savedChoice = await page.evaluate(() => localStorage.getItem('mc-locale-choice'));
+    expect(savedChoice).toBe('en');
+    await context.close();
   });
 });

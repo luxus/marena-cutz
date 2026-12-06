@@ -1,9 +1,7 @@
 ---
 import BookingTrigger from './BookingTrigger.svelte';
-import LanguageSwitcher from './LanguageSwitcher.astro';
 import LiveStatus from './LiveStatus.svelte';
 import Logo from './Logo.astro';
-import ThemeSwitcher from './ThemeSwitcher.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings, localePath } from '../lib/i18n';
 
@@ -12,7 +10,7 @@ interface Props {
   basePath?: string;
 }
 
-const { data, basePath = '/' } = Astro.props;
+const { data } = Astro.props;
 const { locale, settings, about } = data;
 const ui = getUiStrings(locale);
 const homeHref = localePath(locale, '/');
@@ -54,8 +52,6 @@ const homeHref = localePath(locale, '/');
     </nav>
 
     <div class="flex shrink-0 items-center gap-2.5 md:gap-3">
-      <LanguageSwitcher locale={locale} basePath={basePath} />
-      <ThemeSwitcher client:idle toLightLabel={ui.theme.toLight} toDarkLabel={ui.theme.toDark} />
       <div class="hidden lg:block">
         <BookingTrigger client:media="(min-width: 1024px)" variant="header" label={ui.nav.book} />
       </div>

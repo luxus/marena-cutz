@@ -10,6 +10,7 @@ const serviceSchema = z.object({
   duration: z.string().optional().default(''),
   price: z.string(),
   featured: z.boolean().optional().default(false),
+  image: z.string().optional(),
 });
 
 const socialItemSchema = z.object({

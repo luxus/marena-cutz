@@ -46,6 +46,7 @@ export interface BarberServiceRow {
   duration?: string;
   price: string;
   featured?: boolean;
+  imageUrl?: string;
 }
 
 export interface ResolvedImageRef {
@@ -59,7 +60,7 @@ export interface StudioBarber {
   staffId?: string;
   name: string;
   position: string;
-  chairAccent: 'tangerine' | 'teal' | 'pink';
+  chairAccent: 'orange' | 'tangerine' | 'teal' | 'pink';
   order: number;
   bio: string;
   image: ResolvedImageRef;
@@ -416,21 +417,44 @@ export function resolveImage(
   };
 }
 
-function inferChairAccent(name: string, order: number): 'tangerine' | 'teal' | 'pink' {
+function inferChairAccent(name: string, order: number): 'orange' | 'tangerine' | 'teal' | 'pink' {
   const lower = name.toLowerCase();
-  if (lower.includes('angelo')) return 'tangerine';
-  if (lower.includes('eros')) return 'teal';
-  const accents: Array<'tangerine' | 'teal' | 'pink'> = ['tangerine', 'teal', 'pink'];
-  return accents[Math.abs(order - 1) % accents.length] ?? 'tangerine';
+  if (lower.includes('angelo')) return 'teal';
+  if (lower.includes('eros')) return 'orange';
+  const accents: Array<'orange' | 'teal' | 'pink'> = ['teal', 'orange', 'pink'];
+  return accents[Math.abs(order - 1) % accents.length] ?? 'teal';
 }
 
 function normalizeChairAccent(
   raw: string | null | undefined,
   name: string,
   order: number
-): 'tangerine' | 'teal' | 'pink' {
-  if (raw === 'tangerine' || raw === 'teal' || raw === 'pink') return raw;
+): 'orange' | 'tangerine' | 'teal' | 'pink' {
+  if (raw === 'orange' || raw === 'tangerine' || raw === 'teal' || raw === 'pink') return raw;
   return inferChairAccent(name, order);
+}
+
+function inferServiceFallbackImage(canonicalName: string): string {
+  const lower = canonicalName.toLowerCase();
+  if (lower.includes('dauerwelle') || lower.includes('perm')) {
+    return '/images/instagram-dxbxnz7jefd-browser.jpg';
+  }
+  if (lower.includes('blond') || lower.includes('strähnen')) {
+    return '/images/tiktok-7573325880508927254.jpg';
+  }
+  if (lower.includes('bart') || lower.includes('beard')) {
+    return '/images/instagram-dxjdicbjld0-browser.jpg';
+  }
+  if (
+    lower.includes('15') ||
+    lower.includes('15j') ||
+    lower.includes('15 yrs') ||
+    lower.includes('15 ans') ||
+    lower.includes('15 anni')
+  ) {
+    return '/images/tiktok-7592735864283827478.jpg';
+  }
+  return '/images/tiktok-7559314663998278934.jpg';
 }
 
 const DARK_HERO_FALLBACK = '/images/salon-hero-new.png';
@@ -510,6 +534,7 @@ export async function loadSiteData(
           duration: svc.duration ? (tr?.serviceDurations[svc.duration] ?? svc.duration) : '',
           price: svc.price,
           featured: svc.featured ?? false,
+          imageUrl: svc.image || inferServiceFallbackImage(svc.name),
         })),
       };
     });
@@ -608,9 +633,10 @@ export async function loadSiteData(
                 d.fallback_image ||
                 sharedMedia?.fallback ||
                 (slugKey.includes('eros') ? '/images/eros.jpg' : '/images/angelo.jpg');
+              const cmsStaffId = (d as { staff_id?: string | null }).staff_id;
               return {
                 slug: entry.id,
-                staffId: localBarberBySlug.get(entry.id)?.staffId,
+                staffId: cmsStaffId || localBarberBySlug.get(entry.id)?.staffId,
                 name: d.name,
                 position: d.position || 'Barber',
                 chairAccent: normalizeChairAccent(d.chair_accent, d.name, order),
@@ -624,14 +650,33 @@ export async function loadSiteData(
                   getPublicMediaUrl
                 ),
                 services: (d.services || []).map((svc) => {
-                  const synced = resolveSyncedServiceMeta(entry.id, svc.name);
+                  const rawSvc = svc as {
+                    name: string;
+                    duration?: string | null;
+                    price: string;
+                    featured?: boolean | null;
+                    service_id?: string | null;
+                    image?: EmDashImageValue | string | null;
+                  };
+                  const synced = resolveSyncedServiceMeta(entry.id, rawSvc.name);
+                  const fallbackServiceImg = inferServiceFallbackImage(synced.canonicalName);
+                  const resolvedSvcImage =
+                    typeof rawSvc.image === 'string'
+                      ? rawSvc.image || fallbackServiceImg
+                      : resolveImage(
+                          rawSvc.image,
+                          fallbackServiceImg,
+                          rawSvc.name,
+                          getPublicMediaUrl
+                        ).src;
                   return {
-                    serviceId: synced.serviceId,
-                    name: svc.name,
+                    serviceId: rawSvc.service_id || synced.serviceId,
+                    name: rawSvc.name,
                     canonicalName: synced.canonicalName,
-                    duration: svc.duration || '',
-                    price: svc.price,
-                    featured: Boolean(svc.featured),
+                    duration: rawSvc.duration || '',
+                    price: rawSvc.price,
+                    featured: Boolean(rawSvc.featured),
+                    imageUrl: resolvedSvcImage,
                   };
                 }),
                 edit: entry.edit,

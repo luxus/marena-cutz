@@ -34,6 +34,7 @@ const ui = getUiStrings(locale);
           )}
           <a
             href={localePath(loc, basePath)}
+            data-locale-choice={loc}
             aria-label={LOCALE_NAMES[loc]}
             aria-current={active ? 'page' : undefined}
             class:list={[
@@ -50,3 +51,19 @@ const ui = getUiStrings(locale);
     })
   }
 </nav>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest<HTMLAnchorElement>('a[data-locale-choice]');
+    const choice = link?.dataset.localeChoice;
+    if (choice) {
+      try {
+        localStorage.setItem('mc-locale-choice', choice);
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+  });
+</script>

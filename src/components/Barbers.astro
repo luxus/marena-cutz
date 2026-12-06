@@ -13,7 +13,7 @@ const { data } = Astro.props;
 const { locale, barbers } = data;
 const ui = getUiStrings(locale);
 
-function chairSquareClass(accent: 'tangerine' | 'teal' | 'pink'): string {
+function chairSquareClass(accent: 'orange' | 'tangerine' | 'teal' | 'pink'): string {
   if (accent === 'teal') return 'bg-chair-teal';
   if (accent === 'pink') return 'bg-chair-pink';
   return 'bg-chair-orange';
