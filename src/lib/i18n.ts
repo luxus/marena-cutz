@@ -272,7 +272,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       noTimesForDate: 'Keine freien Zeiten an diesem Tag.',
       deepLinkHint:
         'Barber, Service und Datum sind bei localsearch bereits vorgewählt — dort nur noch Zeit bestätigen & Angaben ausfüllen.',
-      continueAtPortal: 'Weiter zu localsearch',
+      continueAtPortal: 'Buchung auf localsearch abschliessen',
       policyToggleLabel: 'Hinweise & Stornierung',
       windowNote: 'Nächste 3 Wochen',
       liveAria: 'Live-Verfügbarkeit öffnen',
@@ -399,7 +399,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       noTimesForDate: 'No open times on this day.',
       deepLinkHint:
         'Barber, service and date are pre-selected on localsearch — just confirm the time & enter your details.',
-      continueAtPortal: 'Continue on localsearch',
+      continueAtPortal: 'Complete booking on localsearch',
       policyToggleLabel: 'Booking notes & policy',
       windowNote: 'Next 3 weeks',
       liveAria: 'Open live availability calendar',
@@ -532,7 +532,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       noTimesForDate: 'Aucun créneau libre ce jour.',
       deepLinkHint:
         'Barber, prestation et date sont présélectionnés sur localsearch — confirmez l’heure et vos coordonnées.',
-      continueAtPortal: 'Continuer sur localsearch',
+      continueAtPortal: 'Finaliser la réservation sur localsearch',
       policyToggleLabel: 'Infos & annulation',
       windowNote: '3 prochaines semaines',
       liveAria: 'Ouvrir le calendrier des disponibilités',
@@ -661,7 +661,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       noTimesForDate: 'Nessun orario disponibile in questa data.',
       deepLinkHint:
         'Barber, servizio e data sono già preselezionati su localsearch — conferma solo l’orario e i tuoi dati.',
-      continueAtPortal: 'Continua su localsearch',
+      continueAtPortal: 'Completa prenotazione su localsearch',
       policyToggleLabel: 'Note & cancellazione',
       windowNote: 'Prossime 3 settimane',
       liveAria: 'Apri il calendario delle disponibilità',
