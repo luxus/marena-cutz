@@ -6,40 +6,54 @@
   "about": "Mit jahrelanger Erfahrung und dem Auge fürs Detail sorgt Angelo für präzise Schnitte und perfekte Fades. Ein Master Barber, der sein Handwerk versteht.",
   "services": [
     {
+      "serviceId": "u7jk5evrqos611wh",
       "name": "Haarschnitt",
       "duration": "30 min",
       "price": "45 CHF",
       "featured": true
     },
     {
+      "serviceId": "rwlo735sk1grqb5m",
       "name": "Haarschnitt inkl. Kinnbart",
       "duration": "30 min",
       "price": "50 CHF"
     },
     {
+      "serviceId": "pvgoejpc9ucae1w0",
       "name": "Haarschnitt inkl. Vollbart",
       "duration": "1 Stunde",
       "price": "60 CHF"
     },
     {
+      "serviceId": "9d9crcj2gp3ri8wm",
+      "name": "Vollbart mit Übergang",
+      "duration": "15 min",
+      "price": "20 CHF"
+    },
+    {
+      "serviceId": "jxs6sab4rdw1jwjk",
       "name": "Haarschnitt bis 15J.",
       "duration": "30 min",
       "price": "35 CHF"
     },
     {
+      "serviceId": "mlh130n88bgdk1kz",
       "name": "Blonde-Strähnen inkl. Haarschnitt",
       "duration": "5 Stunden",
       "price": "200 CHF"
     },
     {
+      "serviceId": "k54s7ohf4i631w6l",
       "name": "Dauerwelle inkl. Haarschnitt",
       "duration": "2 Stunden 30 min",
-      "price": "170 CHF"
+      "price": "190 CHF"
     },
     {
+      "serviceId": "jvlsvmcuhnsmama0",
       "name": "Full Blond",
       "duration": "5 Stunden",
       "price": "250 CHF"
     }
-  ]
+  ],
+  "staffId": "tiewr2m7o653xe55"
 }

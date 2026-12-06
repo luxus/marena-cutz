@@ -40,7 +40,9 @@ export interface PaymentMethodRow {
 }
 
 export interface BarberServiceRow {
+  serviceId?: string;
   name: string;
+  canonicalName?: string;
   duration?: string;
   price: string;
   featured?: boolean;
@@ -54,6 +56,7 @@ export interface ResolvedImageRef {
 
 export interface StudioBarber {
   slug: string;
+  staffId?: string;
   name: string;
   position: string;
   chairAccent: 'tangerine' | 'teal' | 'pink';
@@ -234,11 +237,13 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
       'Dauerwelle inkl. Haarschnitt': 'Perm incl. Haircut',
       'Full Blond': 'Full Blonde',
       'Haarschnitt inkl. Bart': 'Haircut incl. Beard',
+      'Vollbart mit Übergang': 'Full Beard with Fade',
     },
     serviceDurations: {
       '1 Stunde': '1 hour',
       '5 Stunden': '5 hours',
       '2 Stunden 30 min': '2 hours 30 min',
+      '3 Stunden 30 min': '3 hours 30 min',
     },
     legalTitles: { impressum: 'Imprint', datenschutz: 'Privacy Policy' },
   },
@@ -299,11 +304,13 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
       'Dauerwelle inkl. Haarschnitt': 'Permanente + coupe',
       'Full Blond': 'Blond intégral',
       'Haarschnitt inkl. Bart': 'Coupe + barbe',
+      'Vollbart mit Übergang': 'Barbe complète dégradée',
     },
     serviceDurations: {
       '1 Stunde': '1 heure',
       '5 Stunden': '5 heures',
       '2 Stunden 30 min': '2 heures 30',
+      '3 Stunden 30 min': '3 heures 30',
     },
     legalTitles: { impressum: 'Mentions légales', datenschutz: 'Confidentialité' },
   },
@@ -365,11 +372,13 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
       'Dauerwelle inkl. Haarschnitt': 'Permanente + taglio',
       'Full Blond': 'Biondo totale',
       'Haarschnitt inkl. Bart': 'Taglio incl. barba',
+      'Vollbart mit Übergang': 'Barba completa sfumata',
     },
     serviceDurations: {
       '1 Stunde': '1 ora',
       '5 Stunden': '5 ore',
       '2 Stunden 30 min': '2 ore e 30 min',
+      '3 Stunden 30 min': '3 ore e 30 min',
     },
     legalTitles: { impressum: 'Note legali', datenschutz: 'Privacy' },
   },
@@ -449,6 +458,36 @@ export async function loadSiteData(
   const localBooking = bookingEntry!.data;
   const localParking = parkingEntry!.data;
 
+  const localBarberBySlug = new Map(
+    localBarbersEntries
+      .map((entry) => entry.data)
+      .filter((b) => b.enabled !== false)
+      .map((b) => [b.name.toLowerCase().replace(/\s+/g, '-'), b] as const)
+  );
+
+  const reverseServiceNames = new Map<string, string>();
+  for (const loc of Object.values(LOCAL_FALLBACK_TRANSLATIONS)) {
+    for (const [deName, translated] of Object.entries(loc.serviceNames)) {
+      reverseServiceNames.set(translated.trim().toLowerCase(), deName);
+    }
+  }
+
+  function resolveSyncedServiceMeta(
+    barberSlug: string,
+    rawServiceName: string
+  ): { serviceId?: string; canonicalName: string } {
+    const trimmed = rawServiceName.trim();
+    const canonical = reverseServiceNames.get(trimmed.toLowerCase()) ?? trimmed;
+    const localBarber = localBarberBySlug.get(barberSlug);
+    const matched = localBarber?.services.find(
+      (s) => s.name.trim().toLowerCase() === canonical.toLowerCase()
+    );
+    return {
+      serviceId: matched?.serviceId,
+      canonicalName: matched?.name ?? canonical,
+    };
+  }
+
   const fallbackBarbers: StudioBarber[] = localBarbersEntries
     .map((entry) => entry.data)
     .filter((b) => b.enabled !== false)
@@ -457,6 +496,7 @@ export async function loadSiteData(
       const slug = b.name.toLowerCase().replace(/\s+/g, '-');
       return {
         slug,
+        staffId: b.staffId,
         name: b.name,
         position: (tr?.barberPositions[b.position || 'Barber'] ?? b.position) || 'Barber',
         chairAccent: inferChairAccent(b.name, b.order || idx + 1),
@@ -464,7 +504,9 @@ export async function loadSiteData(
         bio: tr?.barberBios[slug] ?? b.about ?? '',
         image: resolveImage(null, b.image || '/images/angelo.jpg', b.name, getPublicMediaUrl),
         services: (b.services || []).map((svc) => ({
+          serviceId: svc.serviceId,
           name: tr?.serviceNames[svc.name] ?? svc.name,
+          canonicalName: svc.name,
           duration: svc.duration ? (tr?.serviceDurations[svc.duration] ?? svc.duration) : '',
           price: svc.price,
           featured: svc.featured ?? false,
@@ -568,6 +610,7 @@ export async function loadSiteData(
                 (slugKey.includes('eros') ? '/images/eros.jpg' : '/images/angelo.jpg');
               return {
                 slug: entry.id,
+                staffId: localBarberBySlug.get(entry.id)?.staffId,
                 name: d.name,
                 position: d.position || 'Barber',
                 chairAccent: normalizeChairAccent(d.chair_accent, d.name, order),
@@ -580,12 +623,17 @@ export async function loadSiteData(
                   d.name,
                   getPublicMediaUrl
                 ),
-                services: (d.services || []).map((svc) => ({
-                  name: svc.name,
-                  duration: svc.duration || '',
-                  price: svc.price,
-                  featured: Boolean(svc.featured),
-                })),
+                services: (d.services || []).map((svc) => {
+                  const synced = resolveSyncedServiceMeta(entry.id, svc.name);
+                  return {
+                    serviceId: synced.serviceId,
+                    name: svc.name,
+                    canonicalName: synced.canonicalName,
+                    duration: svc.duration || '',
+                    price: svc.price,
+                    featured: Boolean(svc.featured),
+                  };
+                }),
                 edit: entry.edit,
               };
             })

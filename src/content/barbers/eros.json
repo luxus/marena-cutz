@@ -6,20 +6,30 @@
   "about": "Eros bringt frische Energie und moderne Technik in jeden Cut. Spezialisiert auf präzise Haarschnitte und stylische Looks.",
   "services": [
     {
+      "serviceId": "tkpywc2fapektoxz",
+      "name": "Dauerwelle inkl. Haarschnitt",
+      "duration": "3 Stunden 30 min",
+      "price": "135 CHF"
+    },
+    {
+      "serviceId": "p8elzfyucg67fzpy",
       "name": "Haarschnitt",
-      "duration": "45 min",
+      "duration": "30 min",
       "price": "35 CHF",
       "featured": true
     },
     {
+      "serviceId": "4ntixj1jhjb49boy",
       "name": "Haarschnitt bis 15J.",
-      "duration": "45 min",
+      "duration": "30 min",
       "price": "30 CHF"
     },
     {
+      "serviceId": "qsg0ww9op4rldssx",
       "name": "Haarschnitt inkl. Bart",
-      "duration": "45 min",
+      "duration": "1 Stunde",
       "price": "45 CHF"
     }
-  ]
+  ],
+  "staffId": "kg807exysq8ze1p9"
 }

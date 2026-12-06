@@ -2,7 +2,7 @@
 /**
  * Sync barber services from the online booking system (vCita / localsearch).
  *
- *   npm run fetch:barber-prices          # preview (dry-run)
+ *   npm run fetch:barber-prices            # preview (dry-run)
  *   npm run fetch:barber-prices -- --write # update src/content/barbers/*.json
  */
 import fs from 'node:fs';
@@ -49,6 +49,7 @@ async function vcitaGet(pathname, params) {
 
 async function fetchStaffServices(staffId) {
   const { categories = [] } = await vcitaGet('categories', { staff_id: staffId });
+  const seenIds = new Set();
   const services = [];
 
   for (const category of categories) {
@@ -58,33 +59,44 @@ async function fetchStaffServices(staffId) {
     for (const svc of list) {
       if (!svc.display || !svc.business_enabled) continue;
       if (!svc.providers_staff?.includes(staffId)) continue;
+      if (seenIds.has(svc.id)) continue;
+      seenIds.add(svc.id);
       services.push({
+        serviceId: svc.id,
         name: svc.name.trim(),
         duration: formatDuration(svc.duration),
         price: formatPrice(svc.price, svc.currency),
         _position: category.position ?? 0,
-        _category: category.name.trim(),
       });
     }
   }
 
   services.sort((a, b) => a._position - b._position || a.name.localeCompare(b.name, 'de'));
-  return services.map(({ name, duration, price }) => ({ name, duration, price }));
+  return services.map(({ serviceId, name, duration, price }) => ({
+    serviceId,
+    name,
+    duration,
+    price,
+  }));
 }
 
 function mergeServices(existing, fetched) {
-  const featuredName = existing.find((s) => s.featured)?.name?.trim();
+  const featuredItem = existing.find((s) => s.featured);
+  const featuredId = featuredItem?.serviceId?.trim();
+  const featuredName = featuredItem?.name?.trim();
+
   return fetched.map((svc, index) => {
-    const prev = existing.find((e) => e.name.trim() === svc.name);
-    const featured = featuredName
-      ? svc.name === featuredName
-      : index === 0;
+    const isFeatured = featuredId
+      ? svc.serviceId === featuredId
+      : featuredName
+        ? svc.name === featuredName
+        : index === 0;
     return {
+      serviceId: svc.serviceId,
       name: svc.name,
       duration: svc.duration,
       price: svc.price,
-      ...(featured ? { featured: true } : {}),
-      ...(prev?.featured && !featuredName ? {} : {}),
+      ...(isFeatured ? { featured: true } : {}),
     };
   });
 }
@@ -101,17 +113,22 @@ async function main() {
     }
 
     const current = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+    if (current.enabled === false) {
+      console.log(`Skip ${file}.json (disabled)\n`);
+      continue;
+    }
+
     const fetched = await fetchStaffServices(staffId);
     const services = mergeServices(current.services || [], fetched);
-    const next = { ...current, services };
+    const next = { ...current, staffId, services };
 
     console.log(`## ${current.name} (${file}.json) — ${services.length} services`);
     for (const s of services) {
       const star = s.featured ? ' ★' : '';
-      console.log(`   ${s.name} — ${s.duration} — ${s.price}${star}`);
+      console.log(`   ${s.name} [${s.serviceId}] — ${s.duration} — ${s.price}${star}`);
     }
 
-    const changed = JSON.stringify(current.services) !== JSON.stringify(services);
+    const changed = JSON.stringify(current) !== JSON.stringify(next);
     if (!changed) {
       console.log('   (unchanged)\n');
       continue;

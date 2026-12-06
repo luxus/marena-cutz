@@ -1,5 +1,6 @@
 ---
 import BookingTrigger from './BookingTrigger.svelte';
+import ServiceBookingRow from './ServiceBookingRow.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
 
@@ -91,24 +92,17 @@ function chairSquareClass(accent: 'tangerine' | 'teal' | 'pink'): string {
 
               <div class="divide-y divide-outline-variant/80" {...barber.edit?.services}>
                 {barber.services.map((svc) => (
-                  <div class="flex items-baseline justify-between gap-4 py-3.5">
-                    <div class="min-w-0">
-                      <span class="block text-base font-medium text-on-surface">{svc.name}</span>
-                      {svc.duration && (
-                        <span class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface-variant">
-                          {svc.duration}
-                        </span>
-                      )}
-                    </div>
-                    <span
-                      class:list={[
-                        'font-mono-num shrink-0 text-sm font-semibold tabular-nums',
-                        svc.featured ? 'text-accent' : 'text-on-surface',
-                      ]}
-                    >
-                      {svc.price}
-                    </span>
-                  </div>
+                  <ServiceBookingRow
+                    client:idle
+                    barberSlug={barber.slug}
+                    serviceId={svc.serviceId}
+                    serviceName={svc.name}
+                    canonicalName={svc.canonicalName}
+                    duration={svc.duration}
+                    price={svc.price}
+                    featured={svc.featured}
+                    ariaLabel={`${svc.name} (${barber.name}) — ${ui.prices.bookAction}`}
+                  />
                 ))}
               </div>
             </div>

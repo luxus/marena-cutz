@@ -115,6 +115,9 @@ export interface UiStrings {
     policyToggleLabel: string;
     windowNote: string;
     liveAria: string;
+    selectedContextPrefix: string;
+    calendarReadyHint: string;
+    backToPoliciesLabel: string;
   };
   parking: {
     closeAria: string;
@@ -222,6 +225,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       policyToggleLabel: 'Hinweise & Stornierung',
       windowNote: 'Nächste 3 Wochen',
       liveAria: 'Live-Verfügbarkeit öffnen',
+      selectedContextPrefix: 'Ausgewählt',
+      calendarReadyHint: 'Kalender bereit',
+      backToPoliciesLabel: 'Richtlinien',
     },
     parking: {
       closeAria: 'Parkplatz-Informationen schliessen',
@@ -326,6 +332,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       policyToggleLabel: 'Booking notes & policy',
       windowNote: 'Next 3 weeks',
       liveAria: 'Open live availability calendar',
+      selectedContextPrefix: 'Selected',
+      calendarReadyHint: 'Calendar ready',
+      backToPoliciesLabel: 'Policies',
     },
     parking: {
       closeAria: 'Close parking info',
@@ -435,6 +444,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       policyToggleLabel: 'Infos & annulation',
       windowNote: '3 prochaines semaines',
       liveAria: 'Ouvrir le calendrier des disponibilités',
+      selectedContextPrefix: 'Sélectionné',
+      calendarReadyHint: 'Calendrier prêt',
+      backToPoliciesLabel: 'Conditions',
     },
     parking: {
       closeAria: 'Fermer les infos parking',
@@ -540,6 +552,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       policyToggleLabel: 'Note & cancellazione',
       windowNote: 'Prossime 3 settimane',
       liveAria: 'Apri il calendario delle disponibilità',
+      selectedContextPrefix: 'Selezionato',
+      calendarReadyHint: 'Calendario pronto',
+      backToPoliciesLabel: 'Regole',
     },
     parking: {
       closeAria: 'Chiudi info parcheggio',

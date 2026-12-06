@@ -4,12 +4,20 @@ export const userTheme = $state({
   mode: 'dark',
 });
 
-/** @type {{ open: boolean; barberSlug: string | null; date: string | null }} */
-export const bookingDrawer = $state({ open: false, barberSlug: null, date: null });
+/** @type {{ open: boolean; barberSlug: string | null; serviceId: string | null; serviceName: string | null; date: string | null }} */
+export const bookingDrawer = $state({
+  open: false,
+  barberSlug: null,
+  serviceId: null,
+  serviceName: null,
+  date: null,
+});
 
-/** @param {{ barberSlug?: string | null; date?: string | null }} [opts] */
+/** @param {{ barberSlug?: string | null; serviceId?: string | null; serviceName?: string | null; date?: string | null }} [opts] */
 export function openBookingDrawer(opts = {}) {
   bookingDrawer.barberSlug = opts.barberSlug ?? null;
+  bookingDrawer.serviceId = opts.serviceId ?? null;
+  bookingDrawer.serviceName = opts.serviceName ?? null;
   bookingDrawer.date = opts.date ?? null;
   bookingDrawer.open = true;
 }

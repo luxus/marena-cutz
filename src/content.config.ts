@@ -5,6 +5,7 @@ import { z } from 'zod/v4';
 // ─── Shared sub-schemas ────────────────────────────────────────────────────
 
 const serviceSchema = z.object({
+  serviceId: z.string().optional(),
   name: z.string(),
   duration: z.string().optional().default(''),
   price: z.string(),
@@ -36,6 +37,7 @@ const barbers = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/barbers' }),
   schema: z.object({
     name: z.string(),
+    staffId: z.string().optional(),
     position: z.string().optional().default(''),
     image: z.string().optional().default(''),
     about: z.string().optional().default(''),

@@ -160,6 +160,17 @@ test.describe('Booking and parking drawers', () => {
                   currency: 'CHF',
                   hasDescription: false,
                 },
+                {
+                  id: 'pvgoejpc9ucae1w0',
+                  categoryId: '8b4063kss2zt0ucp',
+                  categoryName: 'Herren',
+                  categoryPosition: 1,
+                  name: 'Haarschnitt inkl. Vollbart',
+                  duration: 60,
+                  price: 60,
+                  currency: 'CHF',
+                  hasDescription: true,
+                },
               ],
             },
             {
@@ -265,6 +276,12 @@ test.describe('Booking and parking drawers', () => {
 
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
+    await expect(drawer).toContainText('Nur Barzahlung möglich');
+    await expect(drawer).toContainText('09:00');
+    const acceptBtn = drawer.getByTestId('booking-accept-policies');
+    await expect(acceptBtn).toBeVisible();
+    await acceptBtn.click();
+
     await expect(drawer.getByRole('button', { name: /10:30/ })).toBeVisible();
 
     await drawer.getByRole('button', { name: /10:30/ }).click();
@@ -274,6 +291,24 @@ test.describe('Booking and parking drawers', () => {
       new RegExp(
         `staff_id=kg807exysq8ze1p9&service_id=p8elzfyucg67fzpy&select_date=${expectedSelectDate}`
       )
+    );
+
+    // Direct service linking from #preise preselects barber & service after policy confirmation
+    await page.getByRole('button', { name: /schlie(ss|ß)en|close/i }).click();
+    await expect(drawer).not.toBeVisible();
+
+    await page.locator('#preise').scrollIntoViewIfNeeded();
+    const serviceRow = page.getByTestId('service-link-angelo-pvgoejpc9ucae1w0');
+    await serviceRow.scrollIntoViewIfNeeded();
+    await serviceRow.click();
+
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toContainText('Haarschnitt inkl. Vollbart');
+    await drawer.getByTestId('booking-accept-policies').click();
+    await expect(drawer.locator('#booking-service-select')).toHaveValue('pvgoejpc9ucae1w0');
+    await expect(drawer.getByTestId('booking-portal-cta')).toHaveAttribute(
+      'href',
+      /staff_id=tiewr2m7o653xe55&service_id=pvgoejpc9ucae1w0/
     );
   });
 });
