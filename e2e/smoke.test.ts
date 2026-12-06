@@ -54,6 +54,8 @@ test.describe('Homepage', () => {
     await expect(
       page.locator('#preise > div > div').first().locator('span', { hasText: /^CHF$/ })
     ).toHaveCount(0);
+    // Redundant Zahlungsmittel bar stays hidden while only Bar is enabled
+    await expect(page.locator('#preise')).not.toContainText('Zahlungsmittel');
 
     await expect(page.locator('#cuts')).toBeVisible();
     await page.locator('#cuts').scrollIntoViewIfNeeded();

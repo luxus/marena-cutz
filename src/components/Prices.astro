@@ -61,7 +61,7 @@ const enabledPayments = about.paymentMethods.filter((m) => m.enabled !== false);
     </div>
 
     {
-      enabledPayments.length > 0 && (
+      enabledPayments.length > 1 && (
         <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border border-outline-variant bg-surface px-5 py-3.5">
           <span class="text-studio-kicker text-on-surface-variant">{ui.prices.paymentsLabel}</span>
           <div class="flex flex-wrap items-center gap-2">
