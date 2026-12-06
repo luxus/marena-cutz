@@ -41,6 +41,11 @@ test.describe('Homepage', () => {
     expect(heroTerminBox).not.toBeNull();
     expect(heroPreiseBox).not.toBeNull();
     expect(heroTerminBox!.y + heroTerminBox!.height).toBeLessThanOrEqual(heroPreiseBox!.y + 1);
+
+    const reviewsBadge = hero.getByTestId('hero-google-reviews');
+    await expect(reviewsBadge).toBeVisible();
+    await expect(reviewsBadge).toContainText('5.0');
+    await expect(reviewsBadge).toContainText('46');
   });
 
   test('core sections, header social links, gallery images, and origin story render cleanly', async ({
@@ -924,6 +929,9 @@ test.describe('Multilingual routes', () => {
       await expect(page.locator('#preise')).toContainText(check.heading);
       if (check.path === '/en') {
         await expect(page.getByTestId('availability-barber-eros')).toBeVisible();
+        await expect(page.getByTestId('hero-google-reviews')).toContainText(
+          '5.0 average across 46 Google reviews'
+        );
       }
     }
   });
@@ -1008,8 +1016,17 @@ test.describe('SEO, responsive viewports and full-height drawers', () => {
     const jsonLdScripts = await page
       .locator('head script[type="application/ld+json"]')
       .allTextContents();
-    const parsedSchemas = jsonLdScripts.map((raw) => JSON.parse(raw) as { '@type'?: string });
-    expect(parsedSchemas.some((s) => s['@type'] === 'BarberShop')).toBe(true);
+    const parsedSchemas = jsonLdScripts.map(
+      (raw) =>
+        JSON.parse(raw) as {
+          '@type'?: string;
+          aggregateRating?: { ratingValue?: number; reviewCount?: number };
+        }
+    );
+    const barberShop = parsedSchemas.find((s) => s['@type'] === 'BarberShop');
+    expect(barberShop).toBeDefined();
+    expect(barberShop?.aggregateRating?.ratingValue).toBe(5);
+    expect(barberShop?.aggregateRating?.reviewCount).toBe(46);
 
     const res404 = await page.goto('/en/does-not-exist-404');
     expect(res404?.status()).toBe(404);

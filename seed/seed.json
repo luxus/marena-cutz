@@ -98,6 +98,24 @@
           "label": "Standort Karte Bild",
           "type": "image",
           "translatable": false
+        },
+        {
+          "slug": "google_rating",
+          "label": "Google Bewertung",
+          "type": "number",
+          "translatable": false
+        },
+        {
+          "slug": "google_review_count",
+          "label": "Anzahl Google-Bewertungen",
+          "type": "integer",
+          "translatable": false
+        },
+        {
+          "slug": "google_reviews_url",
+          "label": "Google-Bewertungen URL",
+          "type": "url",
+          "translatable": false
         }
       ]
     },
@@ -285,7 +303,10 @@
           "parking_title": "Hinweise zur Anfahrt & Parken",
           "parking_entrance": "Der Eingang befindet sich direkt an der Kasernenstrasse 4. Das Klingelschild trägt den Namen Marena Cutz.",
           "parking_info": "Direkt vor dem Gebäude stehen 3 kostenlose Kurzparkplätze zur Verfügung. Weitere kostenpflichtige Parkplätze sind in der direkten Umgebung verfügbar.",
-          "parking_transit": "Bahnhof Bülach — ca. 10 Minuten zu Fuss."
+          "parking_transit": "Bahnhof Bülach — ca. 10 Minuten zu Fuss.",
+          "google_rating": 5.0,
+          "google_review_count": 46,
+          "google_reviews_url": "https://www.google.com/maps/search/?api=1&query=Marena+Cutz+Kasernenstrasse+4+8180+Bülach"
         }
       },
       {
@@ -336,7 +357,10 @@
           "parking_title": "Directions & Parking",
           "parking_entrance": "The studio entrance is right on Kasernenstrasse 4. The doorbell bears the name Marena Cutz.",
           "parking_info": "3 free short-term parking spaces are available right in front of the building, with additional paid parking nearby.",
-          "parking_transit": "Bülach Train Station — approx. 10 minutes on foot."
+          "parking_transit": "Bülach Train Station — approx. 10 minutes on foot.",
+          "google_rating": 5.0,
+          "google_review_count": 46,
+          "google_reviews_url": "https://www.google.com/maps/search/?api=1&query=Marena+Cutz+Kasernenstrasse+4+8180+Bülach"
         }
       },
       {
@@ -387,7 +411,10 @@
           "parking_title": "Accès & Parking",
           "parking_entrance": "L’entrée du studio se trouve directement à Kasernenstrasse 4 (sonnette Marena Cutz).",
           "parking_info": "3 places de parc gratuites courte durée devant le bâtiment, ainsi que d’autres places payantes à proximité.",
-          "parking_transit": "Gare de Bülach — env. 10 minutes à pied."
+          "parking_transit": "Gare de Bülach — env. 10 minutes à pied.",
+          "google_rating": 5.0,
+          "google_review_count": 46,
+          "google_reviews_url": "https://www.google.com/maps/search/?api=1&query=Marena+Cutz+Kasernenstrasse+4+8180+Bülach"
         }
       },
       {
@@ -438,7 +465,10 @@
           "parking_title": "Indicazioni & Parcheggio",
           "parking_entrance": "L’ingresso dello studio si trova direttamente in Kasernenstrasse 4 (campanello Marena Cutz).",
           "parking_info": "3 parcheggi gratuiti di breve durata davanti all’edificio e ulteriori posteggi a pagamento nelle vicinanze.",
-          "parking_transit": "Stazione di Bülach — circa 10 minuti a piedi."
+          "parking_transit": "Stazione di Bülach — circa 10 minuti a piedi.",
+          "google_rating": 5.0,
+          "google_review_count": 46,
+          "google_reviews_url": "https://www.google.com/maps/search/?api=1&query=Marena+Cutz+Kasernenstrasse+4+8180+Bülach"
         }
       }
     ],

@@ -140,6 +140,16 @@ const localBusinessJsonLd =
           siteData.settings.tiktokUrl,
           siteData.settings.mapsUrl,
         ].filter(Boolean),
+        aggregateRating:
+          siteData.reviews.rating > 0 && siteData.reviews.count > 0
+            ? {
+                '@type': 'AggregateRating',
+                ratingValue: Number(siteData.reviews.rating.toFixed(1)),
+                reviewCount: siteData.reviews.count,
+                bestRating: 5,
+                worstRating: 1,
+              }
+            : undefined,
       }
     : null;
 ---

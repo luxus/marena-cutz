@@ -125,6 +125,11 @@ export interface StudioSiteData {
     image: ResolvedImageRef;
     mapImage: ResolvedImageRef;
   };
+  reviews: {
+    rating: number;
+    count: number;
+    url: string;
+  };
   barbers: StudioBarber[];
   socialPosts: StudioSocialPost[];
 }
@@ -156,6 +161,8 @@ const DEFAULT_SITE_DEFAULTS = {
   tiktokUrl: 'https://www.tiktok.com/@marenacutz',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=Marena+Cutz+Kasernenstrasse+4+8180+Bülach',
+  googleRating: 5.0,
+  googleReviewCount: 46,
   metaDescription:
     'Marena Cutz – Barber in Bülach. Haarschnitte, Fades & Bartpflege. Jetzt Termin online buchen.',
   ogDescription:
@@ -871,6 +878,17 @@ export async function loadSiteData(
           getPublicMediaUrl
         ),
       },
+      reviews: {
+        rating:
+          typeof cfg?.google_rating === 'number' && Number.isFinite(cfg.google_rating)
+            ? cfg.google_rating
+            : DEFAULT_SITE_DEFAULTS.googleRating,
+        count:
+          typeof cfg?.google_review_count === 'number' && Number.isFinite(cfg.google_review_count)
+            ? Math.round(cfg.google_review_count)
+            : DEFAULT_SITE_DEFAULTS.googleReviewCount,
+        url: cfg?.google_reviews_url || cfg?.maps_url || DEFAULT_SITE_DEFAULTS.mapsUrl,
+      },
       barbers,
       socialPosts,
     };
@@ -950,6 +968,11 @@ export async function loadSiteData(
           `Standortkarte von ${DEFAULT_SITE_DEFAULTS.name} in Bülach`,
           getPublicMediaUrl
         ),
+      },
+      reviews: {
+        rating: DEFAULT_SITE_DEFAULTS.googleRating,
+        count: DEFAULT_SITE_DEFAULTS.googleReviewCount,
+        url: DEFAULT_SITE_DEFAULTS.mapsUrl,
       },
       barbers: buildFallbackBarbers(),
       socialPosts: buildDefaultSocialPosts(getPublicMediaUrl),

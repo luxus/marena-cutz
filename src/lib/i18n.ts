@@ -78,6 +78,8 @@ export interface UiStrings {
   };
   hero: {
     scrollToPrices: string;
+    googleReviews: (rating: string, count: string) => string;
+    googleReviewsAria: string;
   };
   prices: {
     servicesTitle: string;
@@ -240,6 +242,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     },
     hero: {
       scrollToPrices: 'Preise ansehen',
+      googleReviews: (rating, count) => `${rating} Durchschnitt aus ${count} Google-Bewertungen`,
+      googleReviewsAria: 'Google-Bewertungen für Marena Cutz ansehen',
     },
     prices: {
       servicesTitle: 'Services',
@@ -412,6 +416,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     },
     hero: {
       scrollToPrices: 'View prices',
+      googleReviews: (rating, count) => `${rating} average across ${count} Google reviews`,
+      googleReviewsAria: 'View Google reviews for Marena Cutz',
     },
     prices: {
       servicesTitle: 'Services',
@@ -580,6 +586,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     },
     hero: {
       scrollToPrices: 'Voir les tarifs',
+      googleReviews: (rating, count) => `${rating} en moyenne sur ${count} avis Google`,
+      googleReviewsAria: 'Voir les avis Google de Marena Cutz',
     },
     prices: {
       servicesTitle: 'Prestations',
@@ -755,6 +763,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     },
     hero: {
       scrollToPrices: 'Vedi i prezzi',
+      googleReviews: (rating, count) => `${rating} di media su ${count} recensioni Google`,
+      googleReviewsAria: 'Vedi le recensioni Google di Marena Cutz',
     },
     prices: {
       servicesTitle: 'Servizi',

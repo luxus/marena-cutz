@@ -1,0 +1,109 @@
+name: Sync Google reviews
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    name: Sync from Google Places API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: check-secrets
+        name: Check required secrets
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          GOOGLE_PLACE_ID: ${{ secrets.GOOGLE_PLACE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$GOOGLE_PLACES_API_KEY" ] || [ -z "$GOOGLE_PLACE_ID" ]; then
+            echo "Skipping Google reviews sync: configure GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID repository secrets to enable."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "d1=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "d1=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.check-secrets.outputs.ready == 'true'
+        with:
+          node-version: 26
+          cache: npm
+
+      - if: steps.check-secrets.outputs.ready == 'true'
+        run: npm ci
+
+      - name: Fetch latest Google rating and update seed/seed.json & D1
+        if: steps.check-secrets.outputs.ready == 'true'
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          GOOGLE_PLACE_ID: ${{ secrets.GOOGLE_PLACE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "${{ steps.check-secrets.outputs.d1 }}" = "true" ]; then
+            node scripts/sync-google-reviews.mjs --write --update-d1
+          else
+            node scripts/sync-google-reviews.mjs --write
+          fi
+          npx prettier --write seed/seed.json
+
+      - name: Open or update pull request if seed/seed.json changed
+        if: steps.check-secrets.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if git diff --quiet seed/seed.json; then
+            echo "No changes in seed/seed.json."
+            exit 0
+          fi
+
+          DIFF_PATCH=$(git diff seed/seed.json)
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B chore/sync-google-reviews
+          git add seed/seed.json
+          git commit -m "chore: update Google reviews count and rating"
+          git fetch origin chore/sync-google-reviews || true
+          git push --force-with-lease origin chore/sync-google-reviews
+
+          cat <<'EOF' > /tmp/pr-body.md
+          Automatischer wöchentlicher Abgleich mit der Google Places API (`scripts/sync-google-reviews.mjs`).
+
+          <details>
+          <summary>Diff in seed/seed.json anzeigen</summary>
+
+          ```diff
+          EOF
+          printf '%s\n' "$DIFF_PATCH" >> /tmp/pr-body.md
+          cat <<'EOF' >> /tmp/pr-body.md
+          ```
+
+          </details>
+          EOF
+
+          EXISTING_PR=$(gh pr list --head chore/sync-google-reviews --base "$BASE_BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --body-file /tmp/pr-body.md
+          else
+            gh pr create \
+              --base "$BASE_BRANCH" \
+              --head chore/sync-google-reviews \
+              --title "chore: update Google reviews count and rating" \
+              --body-file /tmp/pr-body.md
+          fi

@@ -2,15 +2,21 @@
 import { Image } from 'emdash/ui';
 import HeroBookingButton from './HeroBookingButton.svelte';
 import type { StudioSiteData } from '../lib/cms';
-import { getUiStrings } from '../lib/i18n';
+import { getUiStrings, LOCALE_HTML_LANG } from '../lib/i18n';
 
 interface Props {
   data: StudioSiteData;
 }
 
 const { data } = Astro.props;
-const { locale, hero, barbers, siteConfigEdit } = data;
+const { locale, hero, barbers, reviews, siteConfigEdit } = data;
 const ui = getUiStrings(locale);
+
+const hasReviews = reviews.rating > 0 && reviews.count > 0;
+const formattedRating = reviews.rating.toFixed(1);
+const formattedReviewCount = new Intl.NumberFormat(LOCALE_HTML_LANG[locale] ?? 'de-CH').format(
+  reviews.count
+);
 
 const headlineParts = hero.headline
   .split(/(?<=\.)\s+/)
@@ -83,7 +89,7 @@ const pricesCtaText: Record<string, string> = {
   <!-- Anchored Editorial Lockup -->
   <div class="relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 pb-24 md:px-6 md:pb-14">
     <div class="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
-      <div class="lg:col-span-8">
+      <div class="min-w-0 lg:col-span-8">
         <h1
           class="text-studio-display text-[clamp(2.75rem,8vw,6.25rem)] uppercase text-on-surface"
           {...siteConfigEdit?.headline}
@@ -114,19 +120,48 @@ const pricesCtaText: Record<string, string> = {
             class="hero-rule-draw pointer-events-none absolute inset-x-0 top-0 h-px bg-outline-variant/70"
             aria-hidden="true"
           ></span>
-          <div class="hero-eyebrow-reveal flex flex-wrap items-center gap-3">
-            <a
-              href="#standort"
-              class="text-studio-kicker text-accent transition-opacity hover:opacity-80 underline-offset-4 hover:underline"
-              {...siteConfigEdit?.eyebrow}
-            >
-              {hero.eyebrow}
-            </a>
-            <span class="flex items-center gap-1" aria-hidden="true">
-              <span class="h-1.5 w-4 bg-chair-teal"></span>
-              <span class="h-1.5 w-4 bg-chair-pink"></span>
-              <span class="h-1.5 w-4 bg-chair-orange"></span>
-            </span>
+          <div class="hero-eyebrow-reveal flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div class="flex items-center gap-3">
+              <a
+                href="#standort"
+                class="text-studio-kicker text-accent transition-opacity hover:opacity-80 underline-offset-4 hover:underline"
+                {...siteConfigEdit?.eyebrow}
+              >
+                {hero.eyebrow}
+              </a>
+              <span class="flex items-center gap-1" aria-hidden="true">
+                <span class="h-1.5 w-4 bg-chair-teal"></span>
+                <span class="h-1.5 w-4 bg-chair-pink"></span>
+                <span class="h-1.5 w-4 bg-chair-orange"></span>
+              </span>
+            </div>
+            {hasReviews && (
+              <>
+                <span
+                  class="hidden sm:inline-block h-3 w-px bg-outline-variant"
+                  aria-hidden="true"
+                />
+                <a
+                  href={reviews.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="hero-google-reviews"
+                  aria-label={ui.hero.googleReviewsAria}
+                  class="inline-flex max-w-full items-baseline gap-1.5 font-mono-num text-[11px] font-medium uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug text-on-surface/85 transition-colors hover:text-accent underline-offset-4 hover:underline"
+                  {...siteConfigEdit?.google_rating}
+                >
+                  <span class="shrink-0 text-accent" aria-hidden="true">
+                    ★
+                  </span>
+                  <span class="min-w-0">
+                    {ui.hero.googleReviews(formattedRating, formattedReviewCount)}
+                  </span>
+                  <span aria-hidden="true" class="shrink-0 opacity-65">
+                    ↗
+                  </span>
+                </a>
+              </>
+            )}
           </div>
         </div>
       </div>

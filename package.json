@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "fetch:social-thumbs": "node scripts/fetch-social-thumbs.mjs",
     "fetch:barber-prices": "node scripts/fetch-barber-prices.mjs",
+    "fetch:google-reviews": "node scripts/sync-google-reviews.mjs",
     "generate-types": "wrangler types",
     "deploy": "npm run build && wrangler deploy"
   },
