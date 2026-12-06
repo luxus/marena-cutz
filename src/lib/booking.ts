@@ -1,10 +1,14 @@
 import { DEFAULT_LOCALE, LOCALE_HTML_LANG, type SiteLocale } from './i18n';
 
 export const VCITA_BUSINESS_ID = 'oezm3ma1ibdv58pj';
-export const VCITA_API_BASE = 'https://api2.vcita.com/platform/v1';
+export const VCITA_BASE_API = 'https://api2.vcita.com';
+export const VCITA_API_BASE = `${VCITA_BASE_API}/platform/v1`;
+export const VCITA_CLIENT_PORTAL_API = `${VCITA_BASE_API}/client_api/v1/portals/${VCITA_BUSINESS_ID}`;
 export const LOCALSEARCH_PORTAL_BASE = 'https://one.localsearch.ch/portal/oezm3ma1ibdv58pj';
 export const SWISS_TIME_ZONE = 'Europe/Zurich';
 export const BOOKING_WINDOW_DAYS = 21;
+
+export type BookingApprovalMode = 'immediate' | 'single_choice' | 'multiple_choice';
 
 export interface BookingStaff {
   id: string;
@@ -24,6 +28,8 @@ export interface BookingService {
   price: number;
   currency: string;
   hasDescription: boolean;
+  approvalMode?: BookingApprovalMode;
+  chargeType?: string;
 }
 
 export interface BookingSlot {
@@ -111,7 +117,101 @@ interface RawVcitaService {
   display?: boolean;
   business_enabled?: boolean;
   providers_staff?: string[] | null;
+  approval_mode?: string | null;
+  charge_type?: string | null;
 }
+
+export interface BookingFormField {
+  id: string;
+  type: string;
+  label: string;
+  required: boolean;
+  defaultValue: string | boolean;
+}
+
+export interface BookingFormSchema {
+  supported: boolean;
+  unsupportedRequiredLabels: string[];
+  fields: {
+    email?: BookingFormField;
+    firstname?: BookingFormField;
+    lastname?: BookingFormField;
+    phone?: BookingFormField;
+    optIn?: BookingFormField;
+  };
+  policyText: string;
+}
+
+export interface BookingVerifiedClient {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+}
+
+export type BookingAuthSendResult =
+  | {
+      ok: true;
+      sent: 'sms' | 'email';
+      maskedTarget: string;
+      email?: string;
+    }
+  | {
+      ok: false;
+      errorCode: 'MULTIPLE_CLIENTS' | 'NOT_FOUND' | 'UPSTREAM_ERROR';
+    };
+
+export type BookingAuthVerifyResult =
+  | {
+      ok: true;
+      token: string;
+      client: BookingVerifiedClient | null;
+    }
+  | {
+      ok: false;
+      errorCode: 'INVALID_CODE' | 'EXPIRED_CODE' | 'UPSTREAM_ERROR';
+    };
+
+export interface BookingContactInput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  optIn?: boolean;
+}
+
+export interface BookingCreatePayload {
+  staffId: string;
+  serviceId: string;
+  startTime: string;
+  locale?: SiteLocale;
+  approvalMode?: BookingApprovalMode;
+  clientToken?: string;
+  clientId?: string;
+  contact: BookingContactInput;
+}
+
+export type BookingCreateResult =
+  | {
+      ok: true;
+      bookingId: string;
+      state: string;
+      startTime: string;
+      email: string;
+    }
+  | {
+      ok: false;
+      errorCode:
+        | 'TIMESLOT_UNAVAILABLE'
+        | 'ALREADY_REGISTERED'
+        | 'FORM_VALIDATION_ERROR'
+        | 'BOOKING_LIMIT_EXCEEDED'
+        | 'AUTH_REQUIRED'
+        | 'UNSUPPORTED_FORM'
+        | 'UPSTREAM_ERROR';
+      fieldErrors?: Record<string, string>;
+    };
 
 export interface RawVcitaSlot {
   staff_id?: string | null;
@@ -146,6 +246,10 @@ export function buildLocalsearchDeepLink(opts: {
   staffId?: string | null;
   serviceId?: string | null;
   date?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+  phone?: string | null;
   isWidget?: boolean;
   fallbackUrl?: string;
 }): string {
@@ -164,6 +268,14 @@ export function buildLocalsearchDeepLink(opts: {
     const formatted = formatSelectDateParam(opts.date);
     if (formatted) params.set('select_date', formatted);
   }
+  const firstName = opts.firstName?.trim();
+  const lastName = opts.lastName?.trim();
+  const email = opts.email?.trim();
+  const phone = opts.phone?.trim();
+  if (firstName) params.set('first_name', firstName);
+  if (lastName) params.set('last_name', lastName);
+  if (email) params.set('email', email);
+  if (phone) params.set('phone', phone);
   return `${LOCALSEARCH_PORTAL_BASE}#/schedule?${params.toString()}`;
 }
 
@@ -476,17 +588,26 @@ export async function fetchVcitaCatalog(
                 svc.business_enabled !== false &&
                 (!svc.providers_staff || svc.providers_staff.includes(member.id))
             )
-            .map((svc): BookingService => ({
-              id: svc.id,
-              categoryId: cat.id,
-              categoryName: (cat.name ?? '').trim(),
-              categoryPosition: Number(cat.position ?? 0),
-              name: (svc.name ?? '').trim(),
-              duration: Number(svc.duration ?? 30),
-              price: Number(svc.price ?? 0),
-              currency: svc.currency || 'CHF',
-              hasDescription: Boolean(svc.description && svc.description.trim().length > 0),
-            }));
+            .map((svc): BookingService => {
+              const rawMode = svc.approval_mode;
+              const approvalMode: BookingApprovalMode =
+                rawMode === 'single_choice' || rawMode === 'multiple_choice'
+                  ? rawMode
+                  : 'immediate';
+              return {
+                id: svc.id,
+                categoryId: cat.id,
+                categoryName: (cat.name ?? '').trim(),
+                categoryPosition: Number(cat.position ?? 0),
+                name: (svc.name ?? '').trim(),
+                duration: Number(svc.duration ?? 30),
+                price: Number(svc.price ?? 0),
+                currency: svc.currency || 'CHF',
+                hasDescription: Boolean(svc.description && svc.description.trim().length > 0),
+                approvalMode,
+                chargeType: svc.charge_type ?? undefined,
+              };
+            });
         })
       );
 
@@ -633,5 +754,503 @@ export async function fetchVcitaSummary(
     totalSlots,
     nextSlot: earliest,
     barbers,
+  };
+}
+
+const VCITA_TIMEOUT_MS = 10_000;
+
+interface RawVcitaFormField {
+  id?: string | null;
+  type?: string | null;
+  label?: string | null;
+  required?: boolean;
+  default_value?: string | boolean | null;
+}
+
+interface RawVcitaFormSection {
+  type?: string | null;
+  fields?: RawVcitaFormField[][] | null;
+}
+
+interface RawVcitaFormData {
+  sections?: RawVcitaFormSection[] | null;
+}
+
+export function parseVcitaBookingForm(rawData: unknown): BookingFormSchema {
+  const data = (rawData && typeof rawData === 'object' ? rawData : {}) as RawVcitaFormData;
+  const sections = Array.isArray(data.sections) ? data.sections : [];
+
+  const fields: BookingFormSchema['fields'] = {};
+  const unsupportedRequiredLabels: string[] = [];
+  let policyText = '';
+
+  for (const section of sections) {
+    if (!section || typeof section !== 'object') continue;
+    const rows = Array.isArray(section.fields) ? section.fields : [];
+
+    if (section.type === 'policies') {
+      for (const row of rows) {
+        if (!Array.isArray(row)) continue;
+        for (const field of row) {
+          if (!field || typeof field !== 'object') continue;
+          if (
+            !policyText &&
+            (field.id === 'meetings_policy' || field.type === 'policy') &&
+            typeof field.default_value === 'string'
+          ) {
+            policyText = field.default_value.trim();
+          }
+        }
+      }
+      continue;
+    }
+
+    if (section.type !== 'fields') continue;
+
+    for (const row of rows) {
+      if (!Array.isArray(row)) continue;
+      for (const rawField of row) {
+        if (!rawField || typeof rawField !== 'object') continue;
+        const id = typeof rawField.id === 'string' ? rawField.id.trim() : '';
+        const type = typeof rawField.type === 'string' ? rawField.type.trim() : '';
+        const label = typeof rawField.label === 'string' ? rawField.label.trim() : type || id;
+        const required = Boolean(rawField.required);
+        const defaultValue =
+          typeof rawField.default_value === 'boolean' || typeof rawField.default_value === 'string'
+            ? rawField.default_value
+            : '';
+
+        if (!id) continue;
+        const mapped: BookingFormField = { id, type, label, required, defaultValue };
+
+        if (type === 'email') {
+          fields.email = mapped;
+        } else if (type === 'firstname' || type === 'first_name') {
+          fields.firstname = mapped;
+        } else if (type === 'lastname' || type === 'last_name') {
+          fields.lastname = mapped;
+        } else if (type === 'phone' || type.includes('phone')) {
+          fields.phone = mapped;
+        } else if (type === 'opt-in') {
+          fields.optIn = mapped;
+        } else if (required) {
+          unsupportedRequiredLabels.push(label);
+        }
+      }
+    }
+  }
+
+  return {
+    supported: unsupportedRequiredLabels.length === 0 && Boolean(fields.email),
+    unsupportedRequiredLabels,
+    fields,
+    policyText,
+  };
+}
+
+export function buildVcitaBookingFormData(
+  schema: BookingFormSchema,
+  contact: BookingContactInput
+): { fields: Record<string, string | boolean> } {
+  const fields: Record<string, string | boolean> = {};
+
+  if (schema.fields.email) {
+    fields[schema.fields.email.id] = contact.email.trim();
+  }
+  if (schema.fields.firstname) {
+    fields[schema.fields.firstname.id] = contact.firstName.trim();
+  }
+  if (schema.fields.lastname) {
+    fields[schema.fields.lastname.id] = contact.lastName.trim();
+  }
+  if (schema.fields.phone) {
+    const phone = contact.phone?.trim() ?? '';
+    if (phone || schema.fields.phone.required) {
+      fields[schema.fields.phone.id] = phone;
+    }
+  }
+  if (schema.fields.optIn) {
+    fields[schema.fields.optIn.id] = Boolean(contact.optIn);
+  }
+
+  return { fields };
+}
+
+export function buildVcitaBookingRequestBody(opts: {
+  staffId: string;
+  serviceId: string;
+  startTime: string;
+  approvalMode?: BookingApprovalMode;
+  formData: { fields: Record<string, string | boolean> };
+  clientId?: string | null;
+  isAuthenticated?: boolean;
+  locale?: SiteLocale;
+}): Record<string, unknown> {
+  const isoTime = new Date(opts.startTime).toISOString();
+  const body: Record<string, unknown> = {
+    business_id: VCITA_BUSINESS_ID,
+    staff_id: opts.staffId,
+    service_id: opts.serviceId,
+    time_zone: SWISS_TIME_ZONE,
+    booking_type: 'appointment',
+    form_data: opts.formData,
+  };
+
+  if (opts.approvalMode === 'single_choice' || opts.approvalMode === 'multiple_choice') {
+    body.optional_times = [isoTime];
+  } else {
+    body.start_time = isoTime;
+  }
+
+  if (opts.clientId) {
+    body.client_id = opts.clientId;
+  }
+
+  if (!opts.isAuthenticated) {
+    body.preferred_language = opts.locale ?? DEFAULT_LOCALE;
+  }
+
+  return body;
+}
+
+function buildVcitaPortalQuery(
+  locale: SiteLocale = DEFAULT_LOCALE,
+  extra: Record<string, string | undefined> = {}
+): string {
+  const params = new URLSearchParams({
+    business_uid: VCITA_BUSINESS_ID,
+    portal_id: VCITA_BUSINESS_ID,
+    locale,
+  });
+  for (const [key, value] of Object.entries(extra)) {
+    if (value !== undefined && value !== '') {
+      params.set(key, value);
+    }
+  }
+  return params.toString();
+}
+
+export async function fetchVcitaBookingForm(
+  serviceId?: string | null,
+  locale: SiteLocale = DEFAULT_LOCALE
+): Promise<BookingFormSchema> {
+  const params: Record<string, string> = {
+    business_id: VCITA_BUSINESS_ID,
+    portal_id: VCITA_BUSINESS_ID,
+    locale,
+  };
+  if (serviceId) {
+    params.service_id = serviceId;
+  }
+
+  const rawData = await vcitaFetchJson<unknown>('scheduling/scheduling_forms/get_form', params);
+  return parseVcitaBookingForm(rawData);
+}
+
+export async function checkVcitaRequireLogin(
+  email: string,
+  locale: SiteLocale = DEFAULT_LOCALE
+): Promise<{ requireLogin: boolean }> {
+  const query = buildVcitaPortalQuery(locale, {
+    contact_email: email.trim(),
+  });
+  const url = `${VCITA_BASE_API}/client/clients/v1/contacts/require_login?${query}`;
+  const res = await fetch(url, {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(VCITA_TIMEOUT_MS),
+  });
+  if (!res.ok) {
+    throw new Error(`vCita require_login returned HTTP ${res.status}`);
+  }
+  const payload = (await res.json()) as {
+    success?: boolean;
+    data?: { require_login?: boolean };
+  };
+  if (!payload.success || typeof payload.data?.require_login !== 'boolean') {
+    throw new Error('vCita require_login returned unexpected payload');
+  }
+  return { requireLogin: payload.data.require_login };
+}
+
+export function normalizeVcitaLoginContact(input: string): string {
+  const trimmed = input.trim();
+  if (!trimmed || trimmed.includes('@')) {
+    return trimmed;
+  }
+
+  let cleaned = trimmed.replace(/[\s().\-/]+/g, '');
+  if (/^00\d+/.test(cleaned)) {
+    cleaned = `+${cleaned.slice(2)}`;
+  }
+
+  const plus41Zero = /^\+410([1-9]\d{8})$/.exec(cleaned);
+  if (plus41Zero) {
+    return `+41${plus41Zero[1]}`;
+  }
+
+  const localTen = /^0([1-9]\d{8})$/.exec(cleaned);
+  if (localTen) {
+    return `+41${localTen[1]}`;
+  }
+
+  const localNine = /^([1-9]\d{8})$/.exec(cleaned);
+  if (localNine) {
+    return `+41${localNine[1]}`;
+  }
+
+  const bareCountry = /^41([1-9]\d{8})$/.exec(cleaned);
+  if (bareCountry) {
+    return `+41${bareCountry[1]}`;
+  }
+
+  return cleaned;
+}
+
+export function isValidVcitaLoginContact(input: string): boolean {
+  const normalized = normalizeVcitaLoginContact(input);
+  if (!normalized || normalized.length > 254) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) || /^\+?\d{7,15}$/.test(normalized);
+}
+
+export async function sendVcitaOtpCode(
+  contact: string,
+  byEmail: boolean,
+  locale: SiteLocale = DEFAULT_LOCALE
+): Promise<BookingAuthSendResult> {
+  const normalized = normalizeVcitaLoginContact(contact);
+  const query = buildVcitaPortalQuery(locale);
+  const url = `${VCITA_CLIENT_PORTAL_API}/authentications/send_code?${query}`;
+  const body: { email: string; by_email?: boolean } = { email: normalized };
+  if (byEmail) {
+    body.by_email = true;
+  }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(VCITA_TIMEOUT_MS),
+  });
+
+  if (res.status >= 500) {
+    throw new Error(`vCita send_code returned HTTP ${res.status}`);
+  }
+
+  const payload = (await res.json()) as {
+    status?: string;
+    message?: string;
+    data?: { sent?: string; number?: string; email?: string };
+  };
+
+  if (payload.status === 'OK') {
+    const sent: 'sms' | 'email' = payload.data?.sent === 'sms' ? 'sms' : 'email';
+    const maskedTarget =
+      sent === 'sms' ? payload.data?.number || normalized : payload.data?.email || normalized;
+    return {
+      ok: true,
+      sent,
+      maskedTarget,
+      email: payload.data?.email ?? undefined,
+    };
+  }
+
+  const msg = (payload.message ?? '').toLowerCase();
+  if (msg.includes('multiple clients')) {
+    return { ok: false, errorCode: 'MULTIPLE_CLIENTS' };
+  }
+  if (res.status === 404 || msg.includes('not found')) {
+    return { ok: false, errorCode: 'NOT_FOUND' };
+  }
+  return { ok: false, errorCode: 'UPSTREAM_ERROR' };
+}
+
+export async function verifyVcitaOtpCode(
+  contact: string,
+  code: string,
+  locale: SiteLocale = DEFAULT_LOCALE
+): Promise<BookingAuthVerifyResult> {
+  const normalizedContact = normalizeVcitaLoginContact(contact);
+  const query = buildVcitaPortalQuery(locale);
+  const url = `${VCITA_CLIENT_PORTAL_API}/authentications/verify_code?${query}`;
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email: normalizedContact, code: code.trim() }),
+    signal: AbortSignal.timeout(VCITA_TIMEOUT_MS),
+  });
+
+  if (res.status >= 500) {
+    throw new Error(`vCita verify_code returned HTTP ${res.status}`);
+  }
+
+  const payload = (await res.json()) as {
+    status?: string;
+    token?: string;
+    error?: string;
+    data?: { token?: string };
+  };
+
+  const token = payload.token || payload.data?.token;
+  if (payload.status !== 'OK' || !token) {
+    if (payload.error === 'Expired') {
+      return { ok: false, errorCode: 'EXPIRED_CODE' };
+    }
+    return { ok: false, errorCode: 'INVALID_CODE' };
+  }
+
+  let client: BookingVerifiedClient | null = null;
+  try {
+    const clientUrl = `${VCITA_CLIENT_PORTAL_API}/client?${buildVcitaPortalQuery(locale)}`;
+    const clientRes = await fetch(clientUrl, {
+      headers: {
+        Accept: 'application/json',
+        // vCita client_api expects the raw JWT token without a "Bearer " prefix.
+        Authorization: token,
+      },
+      signal: AbortSignal.timeout(VCITA_TIMEOUT_MS),
+    });
+    if (clientRes.ok) {
+      const clientPayload = (await clientRes.json()) as {
+        status?: string;
+        data?: {
+          client?: {
+            id?: string | null;
+            email?: string | null;
+            first_name?: string | null;
+            last_name?: string | null;
+            phone?: string | null;
+          };
+        };
+      };
+      const rawClient = clientPayload.data?.client;
+      if (clientPayload.status === 'OK' && rawClient?.id) {
+        client = {
+          id: rawClient.id,
+          email: (
+            rawClient.email ?? (normalizedContact.includes('@') ? normalizedContact : '')
+          ).trim(),
+          firstName: (rawClient.first_name ?? '').trim(),
+          lastName: (rawClient.last_name ?? '').trim(),
+          phone: (rawClient.phone ?? '').trim(),
+        };
+      }
+    }
+  } catch {
+    // Profile lookup is best-effort; verified token still enables booking.
+  }
+
+  return { ok: true, token, client };
+}
+
+function mapBookingErrorCode(
+  rawCode: unknown
+): Extract<BookingCreateResult, { ok: false }>['errorCode'] {
+  switch (rawCode) {
+    case 'TIMESLOT_UNAVAILABLE':
+      return 'TIMESLOT_UNAVAILABLE';
+    case 'ALREADY_REGISTERED':
+      return 'ALREADY_REGISTERED';
+    case 'FORM_VALIDATION_ERROR':
+      return 'FORM_VALIDATION_ERROR';
+    case 'BOOKING_LIMIT_EXCEEDED':
+      return 'BOOKING_LIMIT_EXCEEDED';
+    default:
+      return 'UPSTREAM_ERROR';
+  }
+}
+
+export async function createVcitaBooking(
+  payload: BookingCreatePayload
+): Promise<BookingCreateResult> {
+  const locale = payload.locale ?? DEFAULT_LOCALE;
+  const schema = await fetchVcitaBookingForm(payload.serviceId, locale);
+  if (!schema.supported) {
+    return { ok: false, errorCode: 'UNSUPPORTED_FORM' };
+  }
+
+  const formData = buildVcitaBookingFormData(schema, payload.contact);
+  const clientToken = payload.clientToken?.trim() || undefined;
+  const requestBody = buildVcitaBookingRequestBody({
+    staffId: payload.staffId,
+    serviceId: payload.serviceId,
+    startTime: payload.startTime,
+    approvalMode: payload.approvalMode,
+    formData,
+    clientId: payload.clientId,
+    isAuthenticated: Boolean(clientToken),
+    locale,
+  });
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+  };
+  if (clientToken) {
+    // vCita platform/v1 scheduling endpoints expect "Bearer <token>".
+    headers.Authorization = `Bearer ${clientToken}`;
+  }
+
+  const query = buildVcitaPortalQuery(locale);
+  const url = `${VCITA_API_BASE}/scheduling/bookings?${query}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(requestBody),
+    signal: AbortSignal.timeout(VCITA_TIMEOUT_MS),
+  });
+
+  if (res.status === 401) {
+    return { ok: false, errorCode: 'AUTH_REQUIRED' };
+  }
+
+  let body: Record<string, unknown> = {};
+  try {
+    body = (await res.json()) as Record<string, unknown>;
+  } catch {
+    return { ok: false, errorCode: 'UPSTREAM_ERROR' };
+  }
+
+  if (!res.ok) {
+    const errorCode = mapBookingErrorCode(body.error_code);
+    const rawErrors = body.error_data ?? body.error;
+    let fieldErrors: Record<string, string> | undefined;
+    if (rawErrors && typeof rawErrors === 'object' && !Array.isArray(rawErrors)) {
+      fieldErrors = {};
+      for (const [k, v] of Object.entries(rawErrors as Record<string, unknown>)) {
+        if (typeof v === 'string') {
+          fieldErrors[k] = v;
+        } else if (Array.isArray(v) && typeof v[0] === 'string') {
+          fieldErrors[k] = v[0];
+        }
+      }
+    }
+    return { ok: false, errorCode, ...(fieldErrors ? { fieldErrors } : {}) };
+  }
+
+  const dataObj = (body.data && typeof body.data === 'object' ? body.data : body) as Record<
+    string,
+    unknown
+  >;
+  const booking = (
+    dataObj.booking && typeof dataObj.booking === 'object' ? dataObj.booking : null
+  ) as { id?: string; uid?: string; state?: string; start_time?: string } | null;
+
+  if (!booking) {
+    return { ok: false, errorCode: 'UPSTREAM_ERROR' };
+  }
+
+  return {
+    ok: true,
+    bookingId: booking.id || booking.uid || '',
+    state: booking.state || 'confirmed',
+    startTime: booking.start_time || payload.startTime,
+    email: payload.contact.email.trim(),
   };
 }

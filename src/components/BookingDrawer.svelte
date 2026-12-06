@@ -6,15 +6,25 @@
     formatNextSlotLabel,
     formatSelectedDateHeading,
     getZurichDateRange,
+    isValidVcitaLoginContact,
+    normalizeVcitaLoginContact,
     pickDefaultService,
     type BookingAvailabilityResponse,
+    type BookingFormSchema,
     type BookingService,
+    type BookingVerifiedClient,
   } from '../lib/booking';
   import {
     bookingStore,
+    checkClientRequiresLogin,
     ensureCatalog,
     ensureSummary,
+    invalidateBookingCaches,
     loadAvailability,
+    loadBookingForm,
+    sendOtpCode,
+    submitDirectBooking,
+    verifyOtpCode,
   } from '../lib/booking-client.svelte';
   import type { ChairAccent, InquiryTargets } from '../lib/cms';
   import { DEFAULT_LOCALE, getUiStrings, LOCALE_HTML_LANG, type SiteLocale } from '../lib/i18n';
@@ -53,16 +63,19 @@
     closeAria?: string;
   } = $props();
 
+  type DrawerStep = 'policies' | 'schedule' | 'details' | 'confirmed';
+
   const ui = $derived(getUiStrings(locale));
   const calendarLocale = $derived(LOCALE_HTML_LANG[locale] ?? 'de-CH');
 
-  let policyAccepted = $state(false);
+  let step = $state<DrawerStep>('policies');
   let initializingCatalog = $state(false);
   let selectedStaffId = $state<string | null>(null);
   let selectedServiceId = $state<string | null>(null);
   let availability = $state<BookingAvailabilityResponse | null>(null);
   let availabilityLoading = $state(false);
   let availabilityError = $state(false);
+  let availabilityRefreshNonce = $state(0);
 
   let calendarValue = $state<DateValue | undefined>(undefined);
   let calendarPlaceholder = $state<DateValue | undefined>(undefined);
@@ -70,11 +83,50 @@
   let pendingPreferredDate = $state<string | null>(null);
   let availabilitySeq = 0;
   let openSeq = 0;
+  let formSeq = 0;
+  let emailCheckSeq = 0;
   let wasDrawerOpen = false;
   let drawerRoot: HTMLDivElement | undefined = $state();
   let calendarModulePromise = $state<Promise<
     typeof import('./ui/calendar/Calendar.svelte')
   > | null>(null);
+
+  let bookingForm = $state<BookingFormSchema | null>(null);
+  let bookingFormServiceId = $state<string | null>(null);
+  let formLoading = $state(false);
+
+  let email = $state('');
+  let firstName = $state('');
+  let lastName = $state('');
+  let phone = $state('');
+  let optIn = $state(false);
+
+  let checkedEmail = $state<string | null>(null);
+  let checkingClient = $state(false);
+  let returningLoginOpen = $state(false);
+  let otpContactInput = $state('');
+  let otpSubmittedContact = $state('');
+  let otpRequired = $state(false);
+  let otpStage = $state<'idle' | 'code'>('idle');
+  let otpSentMethod = $state<'sms' | 'email' | null>(null);
+  let otpMaskedTarget = $state('');
+  let otpSending = $state(false);
+  let otpCode = $state('');
+  let otpVerifying = $state(false);
+  let otpError = $state('');
+  let otpResendCount = $state(0);
+  let verifiedToken = $state<string | null>(null);
+  let verifiedClient = $state<BookingVerifiedClient | null>(null);
+
+  let submittingBooking = $state(false);
+  let bookingErrorCode = $state<string | null>(null);
+  let bookingErrorMessage = $state('');
+  let confirmedBooking = $state<{
+    bookingId: string;
+    state: string;
+    startTime: string;
+    email: string;
+  } | null>(null);
 
   const dateRange = $derived.by(() => {
     void bookingDrawer.open;
@@ -111,6 +163,7 @@
   const daySlots = $derived(
     selectedIsoDate && availability?.days[selectedIsoDate] ? availability.days[selectedIsoDate] : []
   );
+  const selectedSlot = $derived(daySlots.find((s) => s.time === selectedTime) ?? null);
 
   const isInquiryEligible = $derived.by(() => {
     if (!selectedService || !selectedStaff) return false;
@@ -144,6 +197,14 @@
       staffId: selectedStaff?.id ?? null,
       serviceId: selectedService?.id ?? null,
       date: selectedIsoDate,
+      ...(step === 'details'
+        ? {
+            firstName,
+            lastName,
+            email,
+            phone,
+          }
+        : {}),
       fallbackUrl: bookingUrl,
     })
   );
@@ -152,6 +213,24 @@
     if (!selectedIsoDate) return '';
     return formatNextSlotLabel(selectedIsoDate, selectedTime ?? '', locale);
   });
+
+  const drawerTitleText = $derived.by(() => {
+    switch (step) {
+      case 'schedule':
+        return ui.booking.calendarDrawerTitle;
+      case 'details':
+        return ui.booking.detailsDrawerTitle;
+      case 'confirmed':
+        return ui.booking.confirmedDrawerTitle;
+      default:
+        return drawerTitle;
+    }
+  });
+
+  const drawerMaxWidth = $derived(step === 'schedule' ? 'max-w-2xl' : 'max-w-lg');
+  const isFormUnsupported = $derived(Boolean(bookingForm && !bookingForm.supported));
+  const showOtpPanel = $derived(!verifiedToken && (otpRequired || returningLoginOpen));
+  const isOtpBlocked = $derived(otpRequired && !verifiedToken);
 
   function formatDurationShort(minutes: number): string {
     if (minutes < 60) return `${minutes} min`;
@@ -180,19 +259,67 @@
   function focusDialogStep() {
     requestAnimationFrame(() => {
       const dialog = drawerRoot?.closest('[role="dialog"]') as HTMLElement | null;
-      const focusTarget = dialog?.querySelector<HTMLElement>('button, select, a[href]') ?? dialog;
+      const focusTarget =
+        dialog?.querySelector<HTMLElement>('input, button, select, a[href]') ?? dialog;
       focusTarget?.focus();
     });
   }
 
   function acceptPolicies() {
-    policyAccepted = true;
+    step = 'schedule';
     calendarModulePromise ??= import('./ui/calendar/Calendar.svelte');
     focusDialogStep();
   }
 
   function backToPolicies() {
-    policyAccepted = false;
+    step = 'policies';
+    focusDialogStep();
+  }
+
+  function ensureFormLoadedForService(serviceId: string) {
+    if (bookingForm && bookingFormServiceId === serviceId) return;
+    const seq = ++formSeq;
+    formLoading = true;
+    void loadBookingForm(serviceId, locale)
+      .then((schema) => {
+        if (seq !== formSeq) return;
+        bookingForm = schema;
+        bookingFormServiceId = serviceId;
+      })
+      .catch(() => {
+        if (seq !== formSeq) return;
+        bookingForm = null;
+        bookingFormServiceId = null;
+      })
+      .finally(() => {
+        if (seq === formSeq) {
+          formLoading = false;
+        }
+      });
+  }
+
+  function goToDetails() {
+    if (!selectedStaff || !selectedService || !selectedSlot) return;
+    bookingErrorCode = null;
+    bookingErrorMessage = '';
+    step = 'details';
+    ensureFormLoadedForService(selectedService.id);
+    focusDialogStep();
+  }
+
+  function backToSchedule() {
+    bookingErrorCode = null;
+    bookingErrorMessage = '';
+    step = 'schedule';
+    focusDialogStep();
+  }
+
+  function pickAnotherTimeAfterConflict() {
+    invalidateBookingCaches();
+    availabilityRefreshNonce += 1;
+    bookingErrorCode = null;
+    bookingErrorMessage = '';
+    step = 'schedule';
     focusDialogStep();
   }
 
@@ -228,6 +355,257 @@
     selectedTime = null;
   }
 
+  function resetOtpState() {
+    returningLoginOpen = false;
+    otpContactInput = '';
+    otpSubmittedContact = '';
+    otpRequired = false;
+    otpStage = 'idle';
+    otpSentMethod = null;
+    otpMaskedTarget = '';
+    otpSending = false;
+    otpCode = '';
+    otpVerifying = false;
+    otpError = '';
+    otpResendCount = 0;
+    verifiedToken = null;
+    verifiedClient = null;
+    checkedEmail = null;
+  }
+
+  function toggleReturningLogin() {
+    returningLoginOpen = !returningLoginOpen;
+    otpError = '';
+    if (returningLoginOpen) {
+      if (!otpContactInput.trim()) {
+        otpContactInput = email.trim() || phone.trim();
+      }
+    } else if (!otpRequired) {
+      otpStage = 'idle';
+      otpCode = '';
+      otpSubmittedContact = '';
+    }
+  }
+
+  function onEmailInput(e: Event) {
+    const nextValue = (e.currentTarget as HTMLInputElement).value;
+    email = nextValue;
+    const normalized = nextValue.trim().toLowerCase();
+    if (
+      checkedEmail !== normalized ||
+      (verifiedToken && verifiedClient?.email.toLowerCase() !== normalized)
+    ) {
+      resetOtpState();
+    }
+  }
+
+  async function ensureClientChecked(): Promise<void> {
+    const trimmed = email.trim();
+    const normalized = trimmed.toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return;
+    if (checkedEmail === normalized) return;
+
+    const seq = ++emailCheckSeq;
+    checkingClient = true;
+    try {
+      const res = await checkClientRequiresLogin(trimmed, locale);
+      if (seq !== emailCheckSeq) return;
+      checkedEmail = normalized;
+      otpRequired = res.requireLogin;
+      if (res.requireLogin) {
+        if (!otpContactInput.trim()) {
+          otpContactInput = trimmed;
+        }
+      } else {
+        otpStage = 'idle';
+        otpError = '';
+      }
+    } catch {
+      // Do not block typing or fallback submission if pre-check fails.
+    } finally {
+      if (seq === emailCheckSeq) {
+        checkingClient = false;
+      }
+    }
+  }
+
+  async function handleSendOtp(byEmail: boolean) {
+    if (otpSending) return;
+    const rawContact =
+      otpStage === 'code' && otpSubmittedContact
+        ? otpSubmittedContact
+        : otpContactInput.trim() || email.trim();
+    const normalized = normalizeVcitaLoginContact(rawContact);
+    if (!isValidVcitaLoginContact(normalized)) {
+      otpError = ui.booking.otpInvalidContactError;
+      return;
+    }
+
+    otpSending = true;
+    otpError = '';
+    try {
+      const res = await sendOtpCode(normalized, byEmail, locale);
+      if (res.ok) {
+        otpSubmittedContact = normalized;
+        otpStage = 'code';
+        otpSentMethod = res.sent;
+        otpMaskedTarget = res.maskedTarget;
+        otpCode = '';
+        if (byEmail) {
+          otpResendCount += 1;
+        }
+      } else if (res.errorCode === 'MULTIPLE_CLIENTS') {
+        otpError = ui.booking.otpMultipleClientsError;
+      } else if (res.errorCode === 'NOT_FOUND') {
+        otpError = ui.booking.otpNotFoundError;
+      } else {
+        otpError = ui.booking.otpGenericError;
+      }
+    } catch {
+      otpError = ui.booking.otpGenericError;
+    } finally {
+      otpSending = false;
+    }
+  }
+
+  async function handleVerifyOtp() {
+    const trimmedCode = otpCode.trim();
+    if (otpVerifying) return;
+    if (!/^\d{6}$/.test(trimmedCode)) {
+      otpError = ui.booking.otpInvalidError;
+      return;
+    }
+
+    const targetContact =
+      otpSubmittedContact || normalizeVcitaLoginContact(otpContactInput.trim() || email.trim());
+    if (!isValidVcitaLoginContact(targetContact)) {
+      otpError = ui.booking.otpInvalidContactError;
+      return;
+    }
+
+    otpVerifying = true;
+    otpError = '';
+    try {
+      const res = await verifyOtpCode(targetContact, trimmedCode, locale);
+      if (res.ok) {
+        verifiedToken = res.token;
+        verifiedClient = res.client;
+        returningLoginOpen = false;
+        otpError = '';
+        if (res.client) {
+          if (res.client.email) {
+            email = res.client.email;
+            checkedEmail = res.client.email.toLowerCase();
+          }
+          if (!firstName.trim() && res.client.firstName) {
+            firstName = res.client.firstName;
+          }
+          if (!lastName.trim() && res.client.lastName) {
+            lastName = res.client.lastName;
+          }
+          if (!phone.trim() && res.client.phone) {
+            phone = res.client.phone;
+          }
+        }
+      } else if (res.errorCode === 'EXPIRED_CODE') {
+        otpError = ui.booking.otpExpiredError;
+      } else if (res.errorCode === 'INVALID_CODE') {
+        otpError = ui.booking.otpInvalidError;
+      } else {
+        otpError = ui.booking.otpGenericError;
+      }
+    } catch {
+      otpError = ui.booking.otpGenericError;
+    } finally {
+      otpVerifying = false;
+    }
+  }
+
+  async function handleBookingSubmit(e: SubmitEvent) {
+    e.preventDefault();
+    if (!selectedStaff || !selectedService || !selectedSlot || submittingBooking) return;
+
+    const trimmedEmail = email.trim();
+    if (!verifiedToken) {
+      await ensureClientChecked();
+      if (otpRequired && !verifiedToken) {
+        return;
+      }
+    }
+
+    submittingBooking = true;
+    bookingErrorCode = null;
+    bookingErrorMessage = '';
+
+    try {
+      const res = await submitDirectBooking({
+        staffId: selectedStaff.id,
+        serviceId: selectedService.id,
+        startTime: selectedSlot.startTime,
+        locale,
+        approvalMode: selectedService.approvalMode,
+        clientToken: verifiedToken ?? undefined,
+        clientId: verifiedClient?.id ?? undefined,
+        contact: {
+          email: trimmedEmail,
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          phone: phone.trim(),
+          optIn,
+        },
+      });
+
+      if (res.ok) {
+        confirmedBooking = {
+          bookingId: res.bookingId,
+          state: res.state,
+          startTime: res.startTime,
+          email: res.email,
+        };
+        step = 'confirmed';
+        invalidateBookingCaches();
+        void ensureSummary(locale);
+        focusDialogStep();
+        return;
+      }
+
+      bookingErrorCode = res.errorCode;
+      switch (res.errorCode) {
+        case 'TIMESLOT_UNAVAILABLE':
+          bookingErrorMessage = ui.booking.slotUnavailableError;
+          break;
+        case 'ALREADY_REGISTERED':
+          bookingErrorMessage = ui.booking.alreadyRegisteredError;
+          break;
+        case 'BOOKING_LIMIT_EXCEEDED':
+          bookingErrorMessage = ui.booking.bookingLimitError;
+          break;
+        case 'UNSUPPORTED_FORM':
+          bookingErrorMessage = ui.booking.unsupportedFormNotice;
+          break;
+        case 'AUTH_REQUIRED':
+          otpRequired = true;
+          verifiedToken = null;
+          verifiedClient = null;
+          otpStage = 'idle';
+          otpSubmittedContact = '';
+          if (!otpContactInput.trim()) {
+            otpContactInput = trimmedEmail;
+          }
+          bookingErrorMessage = ui.booking.otpNoticeBody;
+          break;
+        default:
+          bookingErrorMessage = ui.booking.bookingGenericError;
+          break;
+      }
+    } catch {
+      bookingErrorCode = 'UPSTREAM_ERROR';
+      bookingErrorMessage = ui.booking.bookingGenericError;
+    } finally {
+      submittingBooking = false;
+    }
+  }
+
   // On each fresh open: reset to policy gate AND silently preload catalog + availability in background.
   $effect(() => {
     const isOpen = bookingDrawer.open;
@@ -238,7 +616,18 @@
 
     if (!wasDrawerOpen) {
       wasDrawerOpen = true;
-      policyAccepted = false;
+      step = 'policies';
+      bookingErrorCode = null;
+      bookingErrorMessage = '';
+      confirmedBooking = null;
+      submittingBooking = false;
+      otpError = '';
+      if (!verifiedToken) {
+        returningLoginOpen = false;
+        otpStage = 'idle';
+        otpCode = '';
+        otpSubmittedContact = '';
+      }
       initializingCatalog = true;
       const currentOpenSeq = ++openSeq;
 
@@ -289,6 +678,7 @@
 
   // Preload/refresh availability whenever selected staff + service change while drawer is open.
   $effect(() => {
+    void availabilityRefreshNonce;
     if (!bookingDrawer.open || initializingCatalog || !selectedStaff?.id || !selectedService?.id) {
       return;
     }
@@ -352,12 +742,12 @@
 
 <Drawer
   bind:open={bookingDrawer.open}
-  title={policyAccepted ? ui.booking.calendarDrawerTitle : drawerTitle}
+  title={drawerTitleText}
   {closeAria}
-  maxWidthClass={policyAccepted ? 'max-w-2xl' : 'max-w-lg'}
+  maxWidthClass={drawerMaxWidth}
   fullScreenMobile={true}
 >
-  {#if !policyAccepted}
+  {#if step === 'policies'}
     <!-- Step 1: Termin-Richtlinien (Kalender lädt still im Hintergrund) -->
     <div bind:this={drawerRoot} class="flex flex-1 flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
       {#if paymentNote}
@@ -405,7 +795,7 @@
         </button>
       </div>
     </div>
-  {:else}
+  {:else if step === 'schedule'}
     <!-- Step 2: Interaktiver Kalender & Uhrzeiten -->
     <div bind:this={drawerRoot} class="flex flex-1 flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
       {#if bookingStore.catalogError}
@@ -635,6 +1025,55 @@
             <span class="truncate">{ui.booking.inquiryButtonLabel}</span>
             <span aria-hidden="true" class="shrink-0">✉</span>
           </a>
+        {:else if selectedStaff && selectedService && selectedSlot}
+          <button
+            type="button"
+            onclick={goToDetails}
+            class="group flex w-full flex-col overflow-hidden rounded-none border border-accent bg-surface text-left transition-colors hover:border-on-surface cursor-pointer"
+            data-testid="booking-continue-checkout"
+          >
+            <span
+              class="flex w-full items-center justify-between gap-3 bg-accent px-5 py-3 font-mono-num text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-on-accent transition-colors group-hover:bg-primary group-hover:text-on-primary"
+            >
+              <span class="truncate">{ui.booking.continueToDetails}</span>
+              <span
+                aria-hidden="true"
+                class="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+              >
+                →
+              </span>
+            </span>
+
+            <span
+              class="flex w-full items-center justify-between gap-2 border-t border-outline-variant bg-surface/95 px-5 py-2 text-[11px] leading-snug"
+            >
+              <span class="flex items-center gap-2 min-w-0">
+                <span
+                  class="h-2 w-2 shrink-0 {getChairSquareClass(
+                    selectedStaff.slugHint,
+                    selectedStaff.displayName
+                  )}"
+                  aria-hidden="true"
+                ></span>
+                <span class="truncate font-semibold text-on-surface">{selectedService.name}</span>
+              </span>
+              <span class="shrink-0 font-mono-num font-semibold text-accent">
+                {selectedDateTimeText}
+              </span>
+            </span>
+          </button>
+
+          <a
+            href={deepLinkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick={() => (bookingDrawer.open = false)}
+            class="btn-arch-secondary w-full justify-between"
+            data-testid="booking-portal-cta"
+          >
+            <span class="truncate">{ui.booking.continueAtPortalBackup}</span>
+            <span aria-hidden="true" class="shrink-0">↗</span>
+          </a>
         {:else}
           <a
             href={deepLinkUrl}
@@ -647,9 +1086,7 @@
             <span
               class="flex w-full items-center justify-between gap-3 bg-accent px-5 py-3 font-mono-num text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-on-accent transition-colors group-hover:bg-primary group-hover:text-on-primary"
             >
-              <span class="truncate">
-                {ui.booking.continueAtPortal}
-              </span>
+              <span class="truncate">{ui.booking.continueAtPortal}</span>
               <span
                 aria-hidden="true"
                 class="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -657,33 +1094,7 @@
                 ↗
               </span>
             </span>
-
-            {#if selectedStaff && selectedService && selectedIsoDate}
-              <span
-                class="flex w-full items-center justify-between gap-2 border-t border-outline-variant bg-surface/95 px-5 py-2 text-[11px] leading-snug"
-              >
-                <span class="flex items-center gap-2 min-w-0">
-                  <span
-                    class="h-2 w-2 shrink-0 {getChairSquareClass(
-                      selectedStaff.slugHint,
-                      selectedStaff.displayName
-                    )}"
-                    aria-hidden="true"
-                  ></span>
-                  <span class="truncate font-semibold text-on-surface">{selectedService.name}</span>
-                </span>
-                <span class="shrink-0 font-mono-num font-semibold text-accent">
-                  {selectedDateTimeText}
-                </span>
-              </span>
-            {/if}
           </a>
-
-          {#if selectedIsoDate && selectedStaff && selectedService}
-            <p class="font-mono-num text-[10px] leading-relaxed text-on-surface-variant">
-              {ui.booking.deepLinkHint}
-            </p>
-          {/if}
         {/if}
 
         <button
@@ -692,6 +1103,514 @@
           class="btn-arch-secondary w-full justify-center"
         >
           {cancelLabel}
+        </button>
+      </div>
+    </div>
+  {:else if step === 'details'}
+    <!-- Step 3: Kontaktdaten, optionaler OTP-Login & direkte Buchung -->
+    <div bind:this={drawerRoot} class="flex flex-1 flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
+      {#if selectedStaff && selectedService && selectedSlot}
+        <div
+          class="flex items-center justify-between gap-3 border border-outline-variant bg-surface-subtle/60 px-3.5 py-3"
+        >
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span
+                class="h-2 w-2 shrink-0 {getChairSquareClass(
+                  selectedStaff.slugHint,
+                  selectedStaff.displayName
+                )}"
+                aria-hidden="true"
+              ></span>
+              <span
+                class="truncate font-display text-xs font-bold uppercase tracking-tight text-on-surface"
+              >
+                {selectedStaff.displayName} · {selectedService.name}
+              </span>
+            </div>
+            <p class="font-mono-num pl-4 text-[11px] text-on-surface-variant">
+              <span class="font-semibold text-accent">{selectedDateTimeText}</span>
+              <span>
+                · {formatDurationShort(selectedService.duration)} · {Math.round(
+                  selectedService.price
+                )}
+                {selectedService.currency}
+              </span>
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick={backToSchedule}
+            data-testid="booking-back-to-schedule"
+            class="font-mono-num text-[10px] uppercase tracking-[0.1em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface shrink-0 cursor-pointer"
+          >
+            {ui.booking.changeSlotLabel}
+          </button>
+        </div>
+      {/if}
+
+      {#if formLoading && !bookingForm}
+        <div class="border border-outline-variant bg-surface-subtle/40 p-4 text-center">
+          <p class="font-mono-num text-xs uppercase tracking-[0.08em] text-on-surface-variant">
+            {ui.booking.loadingLabel}
+          </p>
+        </div>
+      {/if}
+
+      {#if isFormUnsupported}
+        <div class="border border-accent/50 bg-accent-soft/50 p-4 space-y-3">
+          <p class="text-xs leading-relaxed text-on-surface">
+            {ui.booking.unsupportedFormNotice}
+          </p>
+          <a
+            href={deepLinkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick={() => (bookingDrawer.open = false)}
+            class="btn-arch-primary w-full justify-between"
+            data-testid="booking-fallback-portal-cta"
+          >
+            <span class="truncate">{ui.booking.fallbackPortalCta}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      {:else}
+        {#if verifiedToken}
+          <div
+            data-testid="booking-otp-verified"
+            class="flex items-center justify-between gap-3 border border-chair-teal/60 bg-surface-subtle/70 px-3.5 py-2.5"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="h-2 w-2 bg-chair-teal shrink-0" aria-hidden="true"></span>
+              <span class="truncate font-mono-num text-xs text-chair-teal">
+                {ui.booking.otpVerifiedAs(verifiedClient?.email || email || otpSubmittedContact)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onclick={resetOtpState}
+              data-testid="booking-otp-logout"
+              class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface shrink-0 cursor-pointer"
+            >
+              {ui.booking.otpLogoutLabel}
+            </button>
+          </div>
+        {:else if !otpRequired}
+          <div
+            data-testid="booking-returning-toggle-bar"
+            class="flex items-center justify-between gap-3 border border-outline-variant bg-surface-subtle/40 px-3.5 py-2.5"
+          >
+            <div class="min-w-0">
+              <p class="text-studio-kicker text-on-surface">{ui.booking.returningCustomerTitle}</p>
+              <p class="text-xs text-on-surface-variant leading-snug">
+                {ui.booking.returningCustomerHint}
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick={toggleReturningLogin}
+              data-testid="booking-returning-toggle"
+              class="btn-arch-secondary shrink-0 px-3 py-1.5 text-[11px]"
+            >
+              {returningLoginOpen
+                ? ui.booking.returningCustomerCloseLabel
+                : ui.booking.returningCustomerOpenLabel}
+            </button>
+          </div>
+        {/if}
+
+        {#if showOtpPanel}
+          <div
+            data-testid="booking-otp-panel"
+            class="border border-accent/50 bg-surface-subtle/80 p-3.5 space-y-3"
+          >
+            <div class="space-y-1">
+              <p class="text-studio-kicker text-accent">{ui.booking.otpNoticeTitle}</p>
+              <p class="text-xs leading-relaxed text-on-surface-variant">
+                {otpRequired ? ui.booking.otpNoticeBody : ui.booking.returningCustomerHint}
+              </p>
+            </div>
+
+            {#if otpStage === 'idle'}
+              <div class="space-y-2.5">
+                <div class="space-y-1.5">
+                  <label
+                    for="booking-otp-contact"
+                    class="text-studio-kicker block text-on-surface-variant"
+                  >
+                    {ui.booking.otpContactLabel}
+                  </label>
+                  <input
+                    id="booking-otp-contact"
+                    data-testid="booking-otp-contact"
+                    type="text"
+                    autocomplete="username"
+                    placeholder={ui.booking.otpContactPlaceholder}
+                    bind:value={otpContactInput}
+                    onkeydown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        void handleSendOtp(false);
+                      }
+                    }}
+                    class="w-full rounded-none border border-outline-variant bg-surface px-3.5 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                  />
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <button
+                    type="button"
+                    disabled={otpSending}
+                    onclick={() => void handleSendOtp(false)}
+                    data-testid="booking-otp-send-sms"
+                    class="btn-arch-primary flex-1 justify-center disabled:opacity-50"
+                  >
+                    {otpSending ? ui.booking.otpSendingLabel : ui.booking.otpSendSmsLabel}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={otpSending}
+                    onclick={() => void handleSendOtp(true)}
+                    data-testid="booking-otp-send-email"
+                    class="btn-arch-secondary flex-1 justify-center disabled:opacity-50"
+                  >
+                    {ui.booking.otpSendEmailLabel}
+                  </button>
+                </div>
+              </div>
+            {:else}
+              <div class="space-y-2.5">
+                <p class="font-mono-num text-[11px] text-on-surface">
+                  {otpSentMethod === 'sms'
+                    ? ui.booking.otpCodeSentSms(otpMaskedTarget)
+                    : ui.booking.otpCodeSentEmail(otpMaskedTarget)}
+                </p>
+
+                <div class="space-y-1.5">
+                  <label
+                    for="booking-otp-code"
+                    class="text-studio-kicker block text-on-surface-variant"
+                  >
+                    {ui.booking.otpCodeLabel}
+                  </label>
+                  <div class="flex gap-2">
+                    <input
+                      id="booking-otp-code"
+                      data-testid="booking-otp-code"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="one-time-code"
+                      maxlength="6"
+                      value={otpCode}
+                      oninput={(e) => {
+                        otpCode = (e.currentTarget as HTMLInputElement).value.replace(/\D/g, '');
+                      }}
+                      onkeydown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          void handleVerifyOtp();
+                        }
+                      }}
+                      placeholder="000000"
+                      class="w-36 rounded-none border border-outline-variant bg-surface px-3 py-2 font-mono-num text-sm tracking-[0.25em] text-on-surface focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                    />
+                    <button
+                      type="button"
+                      disabled={otpVerifying}
+                      onclick={() => void handleVerifyOtp()}
+                      data-testid="booking-otp-verify"
+                      class="btn-arch-primary flex-1 justify-center disabled:opacity-50"
+                    >
+                      {otpVerifying ? ui.booking.otpVerifyingLabel : ui.booking.otpVerifyLabel}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  {#if otpResendCount < 3}
+                    <button
+                      type="button"
+                      disabled={otpSending}
+                      onclick={() => void handleSendOtp(true)}
+                      data-testid="booking-otp-resend-email"
+                      class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface cursor-pointer disabled:opacity-50"
+                    >
+                      {ui.booking.otpResendEmailLabel}
+                    </button>
+                  {/if}
+                  <button
+                    type="button"
+                    onclick={() => {
+                      otpStage = 'idle';
+                      otpCode = '';
+                      otpError = '';
+                    }}
+                    data-testid="booking-otp-change-contact"
+                    class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface cursor-pointer"
+                  >
+                    {ui.booking.otpChangeContactLabel}
+                  </button>
+                </div>
+              </div>
+            {/if}
+
+            {#if otpError}
+              <p
+                data-testid="booking-otp-error"
+                class="font-mono-num text-[11px] text-error leading-snug"
+              >
+                {otpError}
+              </p>
+            {/if}
+          </div>
+        {/if}
+
+        <form
+          onsubmit={handleBookingSubmit}
+          class="flex flex-1 flex-col gap-3.5"
+          data-testid="booking-details-form"
+        >
+          <!-- Email -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="booking-input-email" class="text-studio-kicker text-on-surface-variant">
+                {bookingForm?.fields.email?.label || ui.booking.emailLabel} *
+              </label>
+              {#if checkingClient}
+                <span
+                  class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant"
+                >
+                  …
+                </span>
+              {/if}
+            </div>
+            <input
+              id="booking-input-email"
+              data-testid="booking-input-email"
+              type="email"
+              required
+              autocomplete="email"
+              value={email}
+              oninput={onEmailInput}
+              onblur={() => void ensureClientChecked()}
+              class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            />
+          </div>
+
+          <!-- First name + Last name -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label
+                for="booking-input-firstname"
+                class="text-studio-kicker block text-on-surface-variant"
+              >
+                {bookingForm?.fields.firstname?.label || ui.booking.firstNameLabel} *
+              </label>
+              <input
+                id="booking-input-firstname"
+                data-testid="booking-input-firstname"
+                type="text"
+                required
+                maxlength="100"
+                autocomplete="given-name"
+                bind:value={firstName}
+                class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 text-sm text-on-surface focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label
+                for="booking-input-lastname"
+                class="text-studio-kicker block text-on-surface-variant"
+              >
+                {bookingForm?.fields.lastname?.label || ui.booking.lastNameLabel} *
+              </label>
+              <input
+                id="booking-input-lastname"
+                data-testid="booking-input-lastname"
+                type="text"
+                required
+                maxlength="100"
+                autocomplete="family-name"
+                bind:value={lastName}
+                class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 text-sm text-on-surface focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              />
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div class="space-y-1.5">
+            <label
+              for="booking-input-phone"
+              class="text-studio-kicker block text-on-surface-variant"
+            >
+              {bookingForm?.fields.phone?.label || ui.booking.phoneLabel}
+              {#if bookingForm?.fields.phone?.required}*{/if}
+            </label>
+            <input
+              id="booking-input-phone"
+              data-testid="booking-input-phone"
+              type="tel"
+              required={Boolean(bookingForm?.fields.phone?.required)}
+              maxlength="40"
+              autocomplete="tel"
+              placeholder={ui.booking.phoneOptionalHint}
+              bind:value={phone}
+              class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            />
+          </div>
+
+          <!-- Optional marketing opt-in -->
+          {#if bookingForm?.fields.optIn}
+            <label class="flex items-start gap-2.5 cursor-pointer pt-0.5">
+              <input
+                type="checkbox"
+                bind:checked={optIn}
+                class="mt-0.5 h-4 w-4 rounded-none border border-outline-variant bg-surface-subtle accent-accent shrink-0"
+              />
+              <span class="text-xs leading-snug text-on-surface-variant">
+                {bookingForm.fields.optIn.label || ui.booking.marketingOptInLabel}
+              </span>
+            </label>
+          {/if}
+
+          <p
+            class="font-mono-num text-[11px] text-on-surface-variant border-l-2 border-accent pl-3 py-0.5"
+          >
+            {ui.booking.cashOnlyReminder}
+          </p>
+
+          <!-- Submit error + backup path -->
+          {#if bookingErrorMessage}
+            <div
+              data-testid="booking-submit-error"
+              class="border border-error/60 bg-surface-subtle p-3.5 space-y-2.5"
+            >
+              <p class="text-xs leading-relaxed text-on-surface">{bookingErrorMessage}</p>
+
+              {#if bookingErrorCode === 'TIMESLOT_UNAVAILABLE'}
+                <button
+                  type="button"
+                  onclick={pickAnotherTimeAfterConflict}
+                  data-testid="booking-pick-another-time"
+                  class="btn-arch-primary w-full justify-center"
+                >
+                  {ui.booking.pickAnotherTimeLabel}
+                </button>
+              {:else if bookingErrorCode !== 'AUTH_REQUIRED'}
+                <a
+                  href={deepLinkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onclick={() => (bookingDrawer.open = false)}
+                  data-testid="booking-fallback-portal-cta"
+                  class="btn-arch-primary w-full justify-between"
+                >
+                  <span class="truncate">{ui.booking.fallbackPortalCta}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              {/if}
+            </div>
+          {/if}
+
+          <!-- Action Footer -->
+          <div class="mt-auto pt-2 flex flex-col gap-2.5">
+            <button
+              type="submit"
+              disabled={submittingBooking || isOtpBlocked}
+              data-testid="booking-submit-btn"
+              class="btn-arch-primary w-full justify-between disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span>
+                {submittingBooking
+                  ? ui.booking.submittingBookingLabel
+                  : ui.booking.submitBookingLabel}
+              </span>
+              <span aria-hidden="true">→</span>
+            </button>
+
+            <a
+              href={deepLinkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick={() => (bookingDrawer.open = false)}
+              data-testid="booking-portal-cta"
+              class="btn-arch-secondary w-full justify-between"
+            >
+              <span class="truncate">{ui.booking.backupPortalInlineLabel}</span>
+              <span aria-hidden="true" class="shrink-0">↗</span>
+            </a>
+
+            <button
+              type="button"
+              onclick={() => (bookingDrawer.open = false)}
+              class="btn-arch-secondary w-full justify-center"
+            >
+              {cancelLabel}
+            </button>
+          </div>
+        </form>
+      {/if}
+    </div>
+  {:else}
+    <!-- Step 4: Buchung bestätigt -->
+    <div
+      bind:this={drawerRoot}
+      data-testid="booking-confirmation"
+      class="flex flex-1 flex-col gap-4 pb-[env(safe-area-inset-bottom)]"
+    >
+      <div class="border border-chair-teal/60 bg-surface-subtle/70 p-4 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="h-2.5 w-2.5 bg-chair-teal shrink-0" aria-hidden="true"></span>
+          <h3
+            class="font-display text-base font-extrabold uppercase tracking-tight text-on-surface"
+          >
+            {confirmedBooking?.state === 'pending' || confirmedBooking?.state === 'requested'
+              ? ui.booking.confirmedPendingHeading
+              : ui.booking.confirmedHeading}
+          </h3>
+        </div>
+
+        {#if selectedStaff && selectedService}
+          <div class="border-t border-outline-variant pt-3 space-y-1.5 text-sm">
+            <p class="font-semibold text-on-surface">
+              {selectedStaff.displayName} · {selectedService.name}
+            </p>
+            <p class="font-mono-num text-xs text-accent font-semibold">
+              {selectedDateTimeText}
+            </p>
+            <p class="font-mono-num text-xs text-on-surface-variant">
+              {formatDurationShort(selectedService.duration)} · {Math.round(selectedService.price)}
+              {selectedService.currency}
+            </p>
+          </div>
+        {/if}
+      </div>
+
+      {#if confirmedBooking?.email}
+        <p class="text-sm leading-relaxed text-on-surface">
+          {ui.booking.confirmedEmailNote(confirmedBooking.email)}
+        </p>
+      {/if}
+
+      <div class="border border-outline-variant bg-surface-subtle/40 p-4 space-y-1.5">
+        <p class="font-mono-num text-xs font-semibold text-on-surface">
+          {ui.booking.confirmedCashNote}
+        </p>
+        <p class="text-xs text-on-surface-variant">
+          {ui.booking.confirmedAddressNote}
+        </p>
+      </div>
+
+      <div class="mt-auto pt-2">
+        <button
+          type="button"
+          onclick={() => (bookingDrawer.open = false)}
+          data-testid="booking-done-btn"
+          class="btn-arch-primary w-full justify-center"
+        >
+          {ui.booking.doneLabel}
         </button>
       </div>
     </div>

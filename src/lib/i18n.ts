@@ -138,6 +138,61 @@ export interface UiStrings {
     calendarDrawerTitle: string;
     inquiryButtonLabel: string;
     inquiryHint: string;
+    continueToDetails: string;
+    continueAtPortalBackup: string;
+    detailsDrawerTitle: string;
+    changeSlotLabel: string;
+    emailLabel: string;
+    firstNameLabel: string;
+    lastNameLabel: string;
+    phoneLabel: string;
+    phoneOptionalHint: string;
+    marketingOptInLabel: string;
+    cashOnlyReminder: string;
+    submitBookingLabel: string;
+    submittingBookingLabel: string;
+    backupPortalInlineLabel: string;
+    otpNoticeTitle: string;
+    otpNoticeBody: string;
+    otpSendSmsLabel: string;
+    otpSendEmailLabel: string;
+    otpSendingLabel: string;
+    otpCodeLabel: string;
+    otpCodeSentSms: (target: string) => string;
+    otpCodeSentEmail: (target: string) => string;
+    otpVerifyLabel: string;
+    otpVerifyingLabel: string;
+    otpResendEmailLabel: string;
+    otpVerifiedLabel: string;
+    otpInvalidError: string;
+    otpExpiredError: string;
+    otpMultipleClientsError: string;
+    otpGenericError: string;
+    slotUnavailableError: string;
+    pickAnotherTimeLabel: string;
+    alreadyRegisteredError: string;
+    bookingLimitError: string;
+    unsupportedFormNotice: string;
+    bookingGenericError: string;
+    fallbackPortalCta: string;
+    confirmedDrawerTitle: string;
+    confirmedHeading: string;
+    confirmedPendingHeading: string;
+    confirmedEmailNote: (email: string) => string;
+    confirmedCashNote: string;
+    confirmedAddressNote: string;
+    doneLabel: string;
+    returningCustomerTitle: string;
+    returningCustomerHint: string;
+    returningCustomerOpenLabel: string;
+    returningCustomerCloseLabel: string;
+    otpContactLabel: string;
+    otpContactPlaceholder: string;
+    otpInvalidContactError: string;
+    otpNotFoundError: string;
+    otpChangeContactLabel: string;
+    otpLogoutLabel: string;
+    otpVerifiedAs: (target: string) => string;
   };
   parking: {
     closeAria: string;
@@ -250,6 +305,68 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       inquiryButtonLabel: 'Andere Termine auf Anfrage',
       inquiryHint:
         'Für diesen Service sind online aktuell keine Termine frei — sende uns gerne eine unverbindliche Terminanfrage per E-Mail.',
+      continueToDetails: 'Weiter zu deinen Angaben',
+      continueAtPortalBackup: 'Oder direkt auf localsearch buchen',
+      detailsDrawerTitle: 'Deine Angaben',
+      changeSlotLabel: 'Ändern',
+      emailLabel: 'E-Mail',
+      firstNameLabel: 'Vorname',
+      lastNameLabel: 'Nachname',
+      phoneLabel: 'Telefon',
+      phoneOptionalHint: 'Optional (für SMS-Erinnerung)',
+      marketingOptInLabel: 'Aktuelle Informationen & Aktionen erhalten',
+      cashOnlyReminder: 'Zahlung vor Ort — nur Barzahlung möglich.',
+      submitBookingLabel: 'Termin verbindlich buchen',
+      submittingBookingLabel: 'Termin wird gebucht…',
+      backupPortalInlineLabel: 'Lieber auf localsearch buchen',
+      otpNoticeTitle: 'Konto bestätigen',
+      otpNoticeBody:
+        'Mit dieser E-Mail besteht bereits ein Kundenprofil. Bitte bestätige kurz mit einem 6-stelligen Einmalcode.',
+      otpSendSmsLabel: 'Code per SMS senden',
+      otpSendEmailLabel: 'Code per E-Mail senden',
+      otpSendingLabel: 'Code wird gesendet…',
+      otpCodeLabel: '6-stelliger Bestätigungscode',
+      otpCodeSentSms: (target) => `Code per SMS an ${target} gesendet.`,
+      otpCodeSentEmail: (target) => `Code per E-Mail an ${target} gesendet.`,
+      otpVerifyLabel: 'Code bestätigen',
+      otpVerifyingLabel: 'Code wird geprüft…',
+      otpResendEmailLabel: 'Code per E-Mail erneut senden',
+      otpVerifiedLabel: 'Verifiziert',
+      otpInvalidError: 'Dieser Code ist ungültig. Bitte prüfe die 6 Ziffern.',
+      otpExpiredError: 'Der Code ist abgelaufen. Bitte fordere einen neuen Code an.',
+      otpMultipleClientsError: 'Mehrere Profile gefunden — bitte sende den Code direkt per E-Mail.',
+      otpGenericError:
+        'Code konnte gerade nicht verarbeitet werden. Du kannst direkt über localsearch buchen.',
+      slotUnavailableError:
+        'Dieser Termin ist inzwischen vergriffen. Bitte wähle eine andere Uhrzeit.',
+      pickAnotherTimeLabel: 'Andere Zeit wählen',
+      alreadyRegisteredError: 'Für diesen Termin besteht bereits eine Buchung.',
+      bookingLimitError:
+        'Das Buchungslimit wurde erreicht. Bitte kontaktiere das Studio oder buche über localsearch.',
+      unsupportedFormNotice:
+        'Für diesen Service werden weitere Angaben benötigt — bitte schliesse die Buchung direkt auf localsearch ab.',
+      bookingGenericError:
+        'Die direkte Buchung ist fehlgeschlagen. Deine Angaben sind unten für localsearch vorbereitet.',
+      fallbackPortalCta: 'Mit Angaben auf localsearch abschliessen',
+      confirmedDrawerTitle: 'Termin bestätigt',
+      confirmedHeading: 'Dein Termin ist gebucht',
+      confirmedPendingHeading: 'Deine Terminanfrage wurde gesendet',
+      confirmedEmailNote: (email) => `Eine Bestätigung wurde an ${email} gesendet.`,
+      confirmedCashNote: 'Zahlung vor Ort: Nur Barzahlung möglich.',
+      confirmedAddressNote: 'Kasernenstrasse 4, 8180 Bülach · Gelbe Kundenparkplätze Nr. 1/2/3',
+      doneLabel: 'Fertig',
+      returningCustomerTitle: 'Schon Kunde?',
+      returningCustomerHint: 'Mit E-Mail oder Handynummer anmelden & Daten automatisch ausfüllen',
+      returningCustomerOpenLabel: 'Anmelden',
+      returningCustomerCloseLabel: 'Schliessen',
+      otpContactLabel: 'E-Mail oder Handynummer',
+      otpContactPlaceholder: 'name@beispiel.ch oder 079 123 45 67',
+      otpInvalidContactError: 'Bitte gib eine gültige E-Mail-Adresse oder Telefonnummer ein.',
+      otpNotFoundError:
+        'Kein Profil zu dieser E-Mail oder Nummer gefunden — du kannst einfach unten direkt buchen.',
+      otpChangeContactLabel: 'Andere E-Mail/Nummer',
+      otpLogoutLabel: 'Abmelden',
+      otpVerifiedAs: (target) => `Angemeldet als ${target}`,
     },
     parking: {
       closeAria: 'Parkplatz-Informationen schliessen',
@@ -358,6 +475,66 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       inquiryButtonLabel: 'Other dates on request',
       inquiryHint:
         'No online slots are currently available for this service — feel free to send us a booking inquiry by email.',
+      continueToDetails: 'Continue to your details',
+      continueAtPortalBackup: 'Or book directly on localsearch',
+      detailsDrawerTitle: 'Your Details',
+      changeSlotLabel: 'Change',
+      emailLabel: 'Email',
+      firstNameLabel: 'First name',
+      lastNameLabel: 'Last name',
+      phoneLabel: 'Phone',
+      phoneOptionalHint: 'Optional (for SMS reminders)',
+      marketingOptInLabel: 'Receive updates & promotions',
+      cashOnlyReminder: 'Payment on site — cash only.',
+      submitBookingLabel: 'Confirm booking',
+      submittingBookingLabel: 'Booking appointment…',
+      backupPortalInlineLabel: 'Book on localsearch instead',
+      otpNoticeTitle: 'Verify your profile',
+      otpNoticeBody:
+        'This email already has a client profile. Please verify with a 6-digit one-time code.',
+      otpSendSmsLabel: 'Send code via SMS',
+      otpSendEmailLabel: 'Send code via email',
+      otpSendingLabel: 'Sending code…',
+      otpCodeLabel: '6-digit verification code',
+      otpCodeSentSms: (target) => `Code sent via SMS to ${target}.`,
+      otpCodeSentEmail: (target) => `Code sent via email to ${target}.`,
+      otpVerifyLabel: 'Verify code',
+      otpVerifyingLabel: 'Verifying code…',
+      otpResendEmailLabel: 'Resend code via email',
+      otpVerifiedLabel: 'Verified',
+      otpInvalidError: 'That code is invalid. Please check the 6 digits.',
+      otpExpiredError: 'This code has expired. Please request a new one.',
+      otpMultipleClientsError:
+        'Multiple profiles matched — please send the verification code via email.',
+      otpGenericError:
+        'Could not process the code right now. You can complete booking directly on localsearch.',
+      slotUnavailableError: 'This time slot is no longer available. Please pick another time.',
+      pickAnotherTimeLabel: 'Pick another time',
+      alreadyRegisteredError: 'A booking already exists for this slot.',
+      bookingLimitError: 'Booking limit reached. Please contact the shop or book on localsearch.',
+      unsupportedFormNotice:
+        'This service requires additional fields — please complete your booking on localsearch.',
+      bookingGenericError:
+        'Direct booking could not be completed. Your details are ready for localsearch below.',
+      fallbackPortalCta: 'Continue with details on localsearch',
+      confirmedDrawerTitle: 'Appointment Confirmed',
+      confirmedHeading: 'Your appointment is booked',
+      confirmedPendingHeading: 'Your appointment request was sent',
+      confirmedEmailNote: (email) => `A confirmation has been sent to ${email}.`,
+      confirmedCashNote: 'On-site payment: cash only.',
+      confirmedAddressNote: 'Kasernenstrasse 4, 8180 Bülach · Yellow customer parking 1/2/3',
+      doneLabel: 'Done',
+      returningCustomerTitle: 'Already a client?',
+      returningCustomerHint: 'Sign in with email or mobile number to auto-fill your details',
+      returningCustomerOpenLabel: 'Sign in',
+      returningCustomerCloseLabel: 'Close',
+      otpContactLabel: 'Email or mobile number',
+      otpContactPlaceholder: 'name@example.com or 079 123 45 67',
+      otpInvalidContactError: 'Please enter a valid email address or phone number.',
+      otpNotFoundError: 'No profile found for that email or number — you can book directly below.',
+      otpChangeContactLabel: 'Change email/number',
+      otpLogoutLabel: 'Sign out',
+      otpVerifiedAs: (target) => `Signed in as ${target}`,
     },
     parking: {
       closeAria: 'Close parking info',
@@ -472,6 +649,67 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       inquiryButtonLabel: 'Autres créneaux sur demande',
       inquiryHint:
         'Aucun créneau en ligne n’est disponible actuellement pour cette prestation — envoyez-nous une demande par e-mail.',
+      continueToDetails: 'Continuer vers vos coordonnées',
+      continueAtPortalBackup: 'Ou réserver directement sur localsearch',
+      detailsDrawerTitle: 'Vos coordonnées',
+      changeSlotLabel: 'Modifier',
+      emailLabel: 'E-mail',
+      firstNameLabel: 'Prénom',
+      lastNameLabel: 'Nom',
+      phoneLabel: 'Téléphone',
+      phoneOptionalHint: 'Optionnel (pour rappel SMS)',
+      marketingOptInLabel: 'Recevoir les actualités et offres',
+      cashOnlyReminder: 'Paiement sur place — espèces uniquement.',
+      submitBookingLabel: 'Confirmer le rendez-vous',
+      submittingBookingLabel: 'Réservation en cours…',
+      backupPortalInlineLabel: 'Réserver plutôt sur localsearch',
+      otpNoticeTitle: 'Vérifier votre profil',
+      otpNoticeBody:
+        'Un profil client existe déjà pour cet e-mail. Confirmez avec un code à 6 chiffres.',
+      otpSendSmsLabel: 'Envoyer le code par SMS',
+      otpSendEmailLabel: 'Envoyer le code par e-mail',
+      otpSendingLabel: 'Envoi du code…',
+      otpCodeLabel: 'Code de vérification à 6 chiffres',
+      otpCodeSentSms: (target) => `Code envoyé par SMS au ${target}.`,
+      otpCodeSentEmail: (target) => `Code envoyé par e-mail à ${target}.`,
+      otpVerifyLabel: 'Vérifier le code',
+      otpVerifyingLabel: 'Vérification…',
+      otpResendEmailLabel: 'Renvoyer par e-mail',
+      otpVerifiedLabel: 'Vérifié',
+      otpInvalidError: 'Code invalide. Veuillez vérifier les 6 chiffres.',
+      otpExpiredError: 'Ce code a expiré. Veuillez en demander un nouveau.',
+      otpMultipleClientsError: 'Plusieurs profils trouvés — veuillez envoyer le code par e-mail.',
+      otpGenericError:
+        'Impossible de vérifier le code pour le moment. Vous pouvez réserver sur localsearch.',
+      slotUnavailableError: 'Ce créneau n’est plus disponible. Veuillez choisir un autre horaire.',
+      pickAnotherTimeLabel: 'Choisir un autre horaire',
+      alreadyRegisteredError: 'Une réservation existe déjà pour ce créneau.',
+      bookingLimitError:
+        'Limite de réservation atteinte. Contactez le salon ou réservez sur localsearch.',
+      unsupportedFormNotice:
+        'Cette prestation demande des informations supplémentaires — finalisez sur localsearch.',
+      bookingGenericError:
+        'La réservation directe a échoué. Vos coordonnées sont prêtes pour localsearch ci-dessous.',
+      fallbackPortalCta: 'Finaliser avec vos infos sur localsearch',
+      confirmedDrawerTitle: 'Rendez-vous confirmé',
+      confirmedHeading: 'Votre rendez-vous est réservé',
+      confirmedPendingHeading: 'Votre demande de rendez-vous est envoyée',
+      confirmedEmailNote: (email) => `Une confirmation a été envoyée à ${email}.`,
+      confirmedCashNote: 'Paiement sur place : espèces uniquement.',
+      confirmedAddressNote: 'Kasernenstrasse 4, 8180 Bülach · Places clients jaunes n° 1/2/3',
+      doneLabel: 'Terminer',
+      returningCustomerTitle: 'Déjà client ?',
+      returningCustomerHint: 'Connectez-vous par e-mail ou téléphone pour préremplir vos infos',
+      returningCustomerOpenLabel: 'Se connecter',
+      returningCustomerCloseLabel: 'Fermer',
+      otpContactLabel: 'E-mail ou numéro de téléphone',
+      otpContactPlaceholder: 'nom@exemple.ch ou 079 123 45 67',
+      otpInvalidContactError: 'Veuillez saisir une adresse e-mail ou un numéro valide.',
+      otpNotFoundError:
+        'Aucun profil trouvé pour cet e-mail ou numéro — vous pouvez réserver directement ci-dessous.',
+      otpChangeContactLabel: 'Autre e-mail/numéro',
+      otpLogoutLabel: 'Déconnexion',
+      otpVerifiedAs: (target) => `Connecté en tant que ${target}`,
     },
     parking: {
       closeAria: 'Fermer les infos parking',
@@ -582,6 +820,67 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       inquiryButtonLabel: 'Altre date su richiesta',
       inquiryHint:
         'Al momento non ci sono orari online per questo servizio — inviaci una richiesta via e-mail.',
+      continueToDetails: 'Continua con i tuoi dati',
+      continueAtPortalBackup: 'Oppure prenota direttamente su localsearch',
+      detailsDrawerTitle: 'I tuoi dati',
+      changeSlotLabel: 'Modifica',
+      emailLabel: 'E-mail',
+      firstNameLabel: 'Nome',
+      lastNameLabel: 'Cognome',
+      phoneLabel: 'Telefono',
+      phoneOptionalHint: 'Opzionale (per promemoria SMS)',
+      marketingOptInLabel: 'Ricevi aggiornamenti e promozioni',
+      cashOnlyReminder: 'Pagamento in sede — solo contanti.',
+      submitBookingLabel: 'Conferma appuntamento',
+      submittingBookingLabel: 'Prenotazione in corso…',
+      backupPortalInlineLabel: 'Prenota su localsearch',
+      otpNoticeTitle: 'Verifica il tuo profilo',
+      otpNoticeBody:
+        'Esiste già un profilo con questa e-mail. Conferma con un codice monouso a 6 cifre.',
+      otpSendSmsLabel: 'Invia codice via SMS',
+      otpSendEmailLabel: 'Invia codice via e-mail',
+      otpSendingLabel: 'Invio codice…',
+      otpCodeLabel: 'Codice di verifica a 6 cifre',
+      otpCodeSentSms: (target) => `Codice inviato via SMS a ${target}.`,
+      otpCodeSentEmail: (target) => `Codice inviato via e-mail a ${target}.`,
+      otpVerifyLabel: 'Verifica codice',
+      otpVerifyingLabel: 'Verifica in corso…',
+      otpResendEmailLabel: 'Invia di nuovo via e-mail',
+      otpVerifiedLabel: 'Verificato',
+      otpInvalidError: 'Codice non valido. Controlla le 6 cifre.',
+      otpExpiredError: 'Il codice è scaduto. Richiedine uno nuovo.',
+      otpMultipleClientsError: 'Trovati più profili — invia il codice direttamente via e-mail.',
+      otpGenericError:
+        'Impossibile elaborare il codice ora. Puoi prenotare direttamente su localsearch.',
+      slotUnavailableError: 'Questo orario non è più disponibile. Scegli un altro orario.',
+      pickAnotherTimeLabel: 'Scegli un altro orario',
+      alreadyRegisteredError: 'Esiste già una prenotazione per questo orario.',
+      bookingLimitError:
+        'Limite di prenotazioni raggiunto. Contatta il salone o prenota su localsearch.',
+      unsupportedFormNotice:
+        'Questo servizio richiede campi aggiuntivi — completa la prenotazione su localsearch.',
+      bookingGenericError:
+        'Prenotazione diretta non riuscita. I tuoi dati sono pronti per localsearch qui sotto.',
+      fallbackPortalCta: 'Completa con i dati su localsearch',
+      confirmedDrawerTitle: 'Appuntamento confermato',
+      confirmedHeading: 'Il tuo appuntamento è prenotato',
+      confirmedPendingHeading: 'La richiesta di appuntamento è stata inviata',
+      confirmedEmailNote: (email) => `Una conferma è stata inviata a ${email}.`,
+      confirmedCashNote: 'Pagamento in sede: solo contanti.',
+      confirmedAddressNote: 'Kasernenstrasse 4, 8180 Bülach · Parcheggi gialli clienti n. 1/2/3',
+      doneLabel: 'Fatto',
+      returningCustomerTitle: 'Già cliente?',
+      returningCustomerHint: 'Accedi con e-mail o numero per compilare automaticamente i tuoi dati',
+      returningCustomerOpenLabel: 'Accedi',
+      returningCustomerCloseLabel: 'Chiudi',
+      otpContactLabel: 'E-mail o numero di cellulare',
+      otpContactPlaceholder: 'nome@esempio.ch o 079 123 45 67',
+      otpInvalidContactError: 'Inserisci un indirizzo e-mail o un numero di telefono valido.',
+      otpNotFoundError:
+        'Nessun profilo trovato per questa e-mail o numero — puoi prenotare direttamente qui sotto.',
+      otpChangeContactLabel: 'Altra e-mail/numero',
+      otpLogoutLabel: 'Esci',
+      otpVerifiedAs: (target) => `Accesso effettuato come ${target}`,
     },
     parking: {
       closeAria: 'Chiudi info parcheggio',

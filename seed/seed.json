@@ -1271,6 +1271,21 @@
             {
               "_type": "block",
               "style": "h2",
+              "children": [{ "_type": "span", "text": "Online-Terminbuchung" }]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Für die Online-Terminbuchung nutzt diese Website den Buchungsdienst localsearch (Swisscom Directories AG) bzw. dessen technische Buchungsplattform vcita. Wenn du direkt auf unserer Website einen Termin buchst, werden deine angegebenen Kontaktdaten (Vorname, Nachname, E-Mail-Adresse, optionale Telefonnummer sowie allfällige Verifizierungscodes für bestehende Kundenprofile) über unseren Server direkt an den Buchungsdienst übermittelt, um den Termin zu prüfen und verbindlich zu reservieren. Wir speichern oder protokollieren diese Buchungsdaten nicht dauerhaft auf unserer Website; für die weitere Bearbeitung gelten die Datenschutzbestimmungen von localsearch und vcita."
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "h2",
               "children": [{ "_type": "span", "text": "Externe Links" }]
             },
             {
@@ -1332,6 +1347,21 @@
                 {
                   "_type": "span",
                   "text": "When visiting the site, technical data such as IP address, date, time, browser, operating system, and visited pages may be processed to ensure reliable and secure operation."
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "h2",
+              "children": [{ "_type": "span", "text": "Online Appointment Booking" }]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "For online appointment booking, this website uses the localsearch booking service (Swisscom Directories AG) powered by vcita. When you book an appointment directly on our website, your contact details (first name, last name, email address, optional phone number, and any one-time verification code for existing client profiles) are forwarded via our server directly to the booking provider to verify and confirm your appointment. We do not permanently store or log these booking details on our website; further processing is governed by the privacy policies of localsearch and vcita."
                 }
               ]
             },
@@ -1405,6 +1435,21 @@
             {
               "_type": "block",
               "style": "h2",
+              "children": [{ "_type": "span", "text": "Prise de rendez-vous en ligne" }]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Pour la prise de rendez-vous en ligne, ce site utilise le service de réservation localsearch (Swisscom Directories AG), basé sur la plateforme technique vcita. Lorsque vous réservez directement sur notre site, vos coordonnées (prénom, nom, adresse e-mail, numéro de téléphone facultatif ainsi que tout code de vérification pour les profils clients existants) sont transmises via notre serveur directement au prestataire de réservation afin de vérifier et confirmer votre rendez-vous. Nous ne stockons ni ne journalisons durablement ces données sur notre site ; le traitement ultérieur est régi par les politiques de confidentialité de localsearch et de vcita."
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "h2",
               "children": [{ "_type": "span", "text": "Liens externes" }]
             },
             {
@@ -1466,6 +1511,21 @@
                 {
                   "_type": "span",
                   "text": "Durante la visita possono essere trattati dati tecnici quali indirizzo IP, data, ora, browser e pagine visitate per garantire la sicurezza e la stabilità del sito."
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "h2",
+              "children": [{ "_type": "span", "text": "Prenotazione online" }]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Per la prenotazione online degli appuntamenti, questo sito utilizza il servizio di prenotazione localsearch (Swisscom Directories AG), basato sulla piattaforma tecnica vcita. Quando prenoti direttamente sul nostro sito, i tuoi dati di contatto (nome, cognome, indirizzo e-mail, numero di telefono facoltativo e l’eventuale codice di verifica per i profili clienti esistenti) vengono trasmessi tramite il nostro server direttamente al fornitore del servizio di prenotazione per verificare e confermare l’appuntamento. Non memorizziamo né registriamo in modo permanente tali dati sul nostro sito; il trattamento successivo è regolato dalle informative sulla privacy di localsearch e vcita."
                 }
               ]
             },

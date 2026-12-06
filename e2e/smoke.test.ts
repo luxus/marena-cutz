@@ -477,10 +477,13 @@ test.describe('Booking and parking drawers', () => {
     await expect(drawer.getByRole('button', { name: /10:30/ })).toBeVisible();
 
     await drawer.getByRole('button', { name: /10:30/ }).click();
+    const checkoutBtn = drawer.getByTestId('booking-continue-checkout');
+    await expect(checkoutBtn).toContainText('Weiter zu deinen Angaben');
+    await expect(checkoutBtn).toContainText('Haarschnitt');
+    await expect(checkoutBtn).toContainText('10:30');
+
     const portalLink = drawer.getByTestId('booking-portal-cta');
-    await expect(portalLink).toContainText('Buchung auf localsearch abschliessen');
-    await expect(portalLink).toContainText('Haarschnitt');
-    await expect(portalLink).toContainText('10:30');
+    await expect(portalLink).toContainText('Oder direkt auf localsearch buchen');
     await expect(portalLink).toHaveAttribute(
       'href',
       new RegExp(
@@ -520,6 +523,340 @@ test.describe('Booking and parking drawers', () => {
     await expect(inquiryBtn).toHaveAttribute(
       'href',
       /^mailto:marenacutz@gmail\.com\?subject=.*Dauerwelle/
+    );
+  });
+
+  test('completes direct booking for new customers, OTP booking for returning customers, and offers prefilled backup on error', async ({
+    page,
+  }) => {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Zurich' });
+    const [y, m, d] = today.split('-').map(Number);
+    const futureDate1 = new Date(Date.UTC(y, m - 1, d + 2)).toISOString().slice(0, 10);
+    const [f1y, f1m, f1d] = futureDate1.split('-');
+    const expectedSelectDate = `${f1m}${f1d}${f1y}`;
+
+    await page.route('**/api/booking/summary*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          fetchedAt: new Date().toISOString(),
+          windowDays: 21,
+          totalSlots: 1,
+          nextSlot: {
+            date: futureDate1,
+            startTime: `${futureDate1}T13:30:00+01:00`,
+            time: '13:30',
+            staffId: 'tiewr2m7o653xe55',
+            staffName: 'Angelo Marena',
+            serviceId: 'u7jk5evrqos611wh',
+            serviceName: 'Haarschnitt',
+          },
+          barbers: [
+            {
+              staffId: 'tiewr2m7o653xe55',
+              displayName: 'Angelo Marena',
+              slugHint: 'angelo',
+              defaultServiceId: 'u7jk5evrqos611wh',
+              defaultServiceName: 'Haarschnitt',
+              totalSlots: 1,
+              nextSlot: {
+                date: futureDate1,
+                startTime: `${futureDate1}T13:30:00+01:00`,
+                time: '13:30',
+              },
+            },
+          ],
+        }),
+      })
+    );
+
+    await page.route('**/api/booking/catalog*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          businessId: 'oezm3ma1ibdv58pj',
+          fetchedAt: new Date().toISOString(),
+          staff: [
+            {
+              id: 'tiewr2m7o653xe55',
+              displayName: 'Angelo Marena',
+              slugHint: 'angelo',
+              photoUrl: null,
+              role: 'admin',
+              services: [
+                {
+                  id: 'u7jk5evrqos611wh',
+                  categoryId: '8b4063kss2zt0ucp',
+                  categoryName: 'Herren',
+                  categoryPosition: 1,
+                  name: 'Haarschnitt',
+                  duration: 30,
+                  price: 45,
+                  currency: 'CHF',
+                  hasDescription: false,
+                  approvalMode: 'immediate',
+                },
+              ],
+            },
+          ],
+        }),
+      })
+    );
+
+    await page.route('**/api/booking/availability*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          serviceId: 'u7jk5evrqos611wh',
+          staffId: 'tiewr2m7o653xe55',
+          timeZone: 'Europe/Zurich',
+          startDate: today,
+          endDate: futureDate1,
+          fetchedAt: new Date().toISOString(),
+          totalSlots: 1,
+          nextSlot: {
+            date: futureDate1,
+            startTime: `${futureDate1}T13:30:00+01:00`,
+            time: '13:30',
+          },
+          days: {
+            [futureDate1]: [
+              {
+                startTime: `${futureDate1}T13:30:00+01:00`,
+                time: '13:30',
+                staffId: 'tiewr2m7o653xe55',
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+            ],
+          },
+        }),
+      })
+    );
+
+    await page.route('**/api/booking/form*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          supported: true,
+          unsupportedRequiredLabels: [],
+          fields: {
+            email: {
+              id: 'f_email',
+              type: 'email',
+              label: 'E-Mail',
+              required: true,
+              defaultValue: '',
+            },
+            firstname: {
+              id: 'f_first',
+              type: 'firstname',
+              label: 'Vorname',
+              required: true,
+              defaultValue: '',
+            },
+            lastname: {
+              id: 'f_last',
+              type: 'lastname',
+              label: 'Nachname',
+              required: true,
+              defaultValue: '',
+            },
+            phone: {
+              id: 'f_phone',
+              type: 'phone',
+              label: 'Telefon',
+              required: false,
+              defaultValue: '',
+            },
+            optIn: {
+              id: 'f_optin',
+              type: 'opt-in',
+              label: 'Newsletter',
+              required: false,
+              defaultValue: false,
+            },
+          },
+          policyText: 'Nur Barzahlung',
+        }),
+      })
+    );
+
+    let bookingMode: 'success' | 'error' = 'success';
+    let lastBookPayload: Record<string, unknown> | null = null;
+    const authCalls: Array<{ action?: string; contact?: string; code?: string }> = [];
+
+    await page.route('**/api/booking/check-client', async (route) => {
+      const body = JSON.parse(route.request().postData() || '{}') as { email?: string };
+      const requireLogin = body.email === 'returning@example.ch';
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ requireLogin }),
+      });
+    });
+
+    await page.route('**/api/booking/auth', async (route) => {
+      const body = JSON.parse(route.request().postData() || '{}') as {
+        action?: string;
+        contact?: string;
+        code?: string;
+      };
+      authCalls.push(body);
+      if (body.action === 'send') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, sent: 'sms', maskedTarget: '+41 79 *** 45 67' }),
+        });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          token: 'jwt_verified_123',
+          client: {
+            id: 'cli_999',
+            email: 'returning@example.ch',
+            firstName: 'Lukas',
+            lastName: 'Meier',
+            phone: '+41 79 555 45 67',
+          },
+        }),
+      });
+    });
+
+    await page.route('**/api/booking/book', async (route) => {
+      lastBookPayload = JSON.parse(route.request().postData() || '{}') as Record<string, unknown>;
+      if (bookingMode === 'error') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: false, errorCode: 'UPSTREAM_ERROR' }),
+        });
+      }
+      const contact = (lastBookPayload.contact || {}) as { email?: string };
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          bookingId: 'bk_123',
+          state: 'confirmed',
+          startTime: `${futureDate1}T13:30:00+01:00`,
+          email: contact.email || 'neu@example.ch',
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    // 1) New customer direct booking
+    await page.getByTestId('availability-studio').first().click();
+    const drawer = page.getByRole('dialog');
+    await drawer.getByTestId('booking-accept-policies').click();
+    await drawer.getByTestId('booking-continue-checkout').click();
+
+    await expect(drawer.locator('h2')).toHaveText('Deine Angaben');
+    await drawer.getByTestId('booking-input-email').fill('neu@example.ch');
+    await drawer.getByTestId('booking-input-firstname').fill('Max');
+    await drawer.getByTestId('booking-input-lastname').fill('Muster');
+    await drawer.getByTestId('booking-input-phone').fill('+41 79 123 45 67');
+    await drawer.getByTestId('booking-submit-btn').click();
+
+    await expect(drawer.getByTestId('booking-confirmation')).toBeVisible();
+    await expect(drawer.getByTestId('booking-confirmation')).toContainText('Angelo Marena');
+    await expect(drawer.getByTestId('booking-confirmation')).toContainText('Haarschnitt');
+    await expect(drawer.getByTestId('booking-confirmation')).toContainText('13:30');
+    await expect(drawer.getByTestId('booking-confirmation')).toContainText('neu@example.ch');
+    expect(lastBookPayload?.staffId).toBe('tiewr2m7o653xe55');
+    expect(lastBookPayload?.serviceId).toBe('u7jk5evrqos611wh');
+    await drawer.getByTestId('booking-done-btn').click();
+    await expect(drawer).not.toBeVisible();
+
+    // 2) Returning customer OTP booking
+    await page.getByTestId('availability-studio').first().click();
+    await drawer.getByTestId('booking-accept-policies').click();
+    await drawer.getByTestId('booking-continue-checkout').click();
+
+    await drawer.getByTestId('booking-input-email').fill('returning@example.ch');
+    await drawer.getByTestId('booking-input-email').blur();
+
+    const otpPanel = drawer.getByTestId('booking-otp-panel');
+    await expect(otpPanel).toBeVisible();
+    await drawer.getByTestId('booking-otp-send-sms').click();
+    await expect(otpPanel).toContainText('+41 79 *** 45 67');
+    await drawer.getByTestId('booking-otp-code').fill('123456');
+    await drawer.getByTestId('booking-otp-verify').click();
+
+    await expect(drawer.getByTestId('booking-otp-verified')).toBeVisible();
+    await drawer.getByTestId('booking-submit-btn').click();
+
+    await expect(drawer.getByTestId('booking-confirmation')).toBeVisible();
+    await expect(drawer.getByTestId('booking-confirmation')).toContainText('returning@example.ch');
+    expect(lastBookPayload?.clientToken).toBe('jwt_verified_123');
+    expect(lastBookPayload?.clientId).toBe('cli_999');
+    await drawer.getByTestId('booking-done-btn').click();
+
+    // 2b) Upfront "Schon Kunde?" login with Swiss local phone number (without +41)
+    authCalls.length = 0;
+    await page.getByTestId('availability-studio').first().click();
+    await drawer.getByTestId('booking-accept-policies').click();
+    await drawer.getByTestId('booking-continue-checkout').click();
+
+    await drawer.getByTestId('booking-otp-logout').click();
+    await drawer.getByTestId('booking-input-email').fill('');
+    await drawer.getByTestId('booking-input-firstname').fill('');
+    await drawer.getByTestId('booking-input-lastname').fill('');
+    await drawer.getByTestId('booking-input-phone').fill('');
+
+    await expect(drawer.getByTestId('booking-returning-toggle-bar')).toBeVisible();
+    await drawer.getByTestId('booking-returning-toggle').click();
+    await drawer.getByTestId('booking-otp-contact').fill('079 555 45 67');
+    await drawer.getByTestId('booking-otp-send-sms').click();
+    await expect(drawer.getByTestId('booking-otp-panel')).toContainText('+41 79 *** 45 67');
+
+    await drawer.getByTestId('booking-otp-code').fill('654321');
+    await drawer.getByTestId('booking-otp-verify').click();
+
+    await expect(drawer.getByTestId('booking-otp-verified')).toBeVisible();
+    await expect(drawer.getByTestId('booking-input-email')).toHaveValue('returning@example.ch');
+    await expect(drawer.getByTestId('booking-input-firstname')).toHaveValue('Lukas');
+    await expect(drawer.getByTestId('booking-input-lastname')).toHaveValue('Meier');
+    await expect(drawer.getByTestId('booking-input-phone')).toHaveValue('+41 79 555 45 67');
+    expect(authCalls).toEqual([
+      { action: 'send', contact: '+41795554567', byEmail: false, locale: 'de' },
+      { action: 'verify', contact: '+41795554567', code: '654321', locale: 'de' },
+    ]);
+
+    await drawer.getByTestId('booking-submit-btn').click();
+    await expect(drawer.getByTestId('booking-confirmation')).toBeVisible();
+    await drawer.getByTestId('booking-done-btn').click();
+
+    // 3) Upstream error offers prefilled localsearch backup CTA
+    bookingMode = 'error';
+    await page.getByTestId('availability-studio').first().click();
+    await drawer.getByTestId('booking-accept-policies').click();
+    await drawer.getByTestId('booking-continue-checkout').click();
+
+    await drawer.getByTestId('booking-input-email').fill('backup@example.ch');
+    await drawer.getByTestId('booking-input-firstname').fill('Anna');
+    await drawer.getByTestId('booking-input-lastname').fill('Test');
+    await drawer.getByTestId('booking-submit-btn').click();
+
+    const errorBox = drawer.getByTestId('booking-submit-error');
+    await expect(errorBox).toBeVisible();
+    const fallbackCta = errorBox.getByTestId('booking-fallback-portal-cta');
+    await expect(fallbackCta).toHaveAttribute(
+      'href',
+      new RegExp(
+        `staff_id=tiewr2m7o653xe55&service_id=u7jk5evrqos611wh&select_date=${expectedSelectDate}.*first_name=Anna&last_name=Test&email=backup%40example\\.ch`
+      )
     );
   });
 });

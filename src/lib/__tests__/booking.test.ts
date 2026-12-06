@@ -2,10 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   buildInquiryMailto,
   buildLocalsearchDeepLink,
+  buildVcitaBookingFormData,
+  buildVcitaBookingRequestBody,
   formatNextSlotLabel,
   formatSelectDateParam,
+  isValidVcitaLoginContact,
   matchStaffSlugHint,
   normalizeAvailabilities,
+  normalizeVcitaLoginContact,
+  parseVcitaBookingForm,
   pickDefaultService,
   type BookingService,
 } from '../booking';
@@ -190,5 +195,196 @@ describe('booking helpers', () => {
       })
     );
     expect(enHref).toContain('Appointment Inquiry — Perm incl. Haircut — Eros');
+  });
+
+  it('builds localsearch deep-links with optional prefilled contact params', () => {
+    const url = buildLocalsearchDeepLink({
+      staffId: 'tiewr2m7o653xe55',
+      serviceId: 'u7jk5evrqos611wh',
+      date: '2026-12-16',
+      firstName: 'Max',
+      lastName: 'Muster',
+      email: 'max@example.ch',
+      phone: '+41 79 123 45 67',
+    });
+
+    const parsed = new URL(url);
+    const hashParams = new URLSearchParams(parsed.hash.split('?')[1]);
+    expect(hashParams.get('staff_id')).toBe('tiewr2m7o653xe55');
+    expect(hashParams.get('service_id')).toBe('u7jk5evrqos611wh');
+    expect(hashParams.get('select_date')).toBe('12162026');
+    expect(hashParams.get('first_name')).toBe('Max');
+    expect(hashParams.get('last_name')).toBe('Muster');
+    expect(hashParams.get('email')).toBe('max@example.ch');
+    expect(hashParams.get('phone')).toBe('+41 79 123 45 67');
+  });
+
+  it('parses standard vCita booking form and detects unsupported required fields', () => {
+    const standardSchema = parseVcitaBookingForm({
+      sections: [
+        {
+          type: 'fields',
+          fields: [
+            [
+              {
+                id: 'hnzyoa31hxnsowhc',
+                type: 'email',
+                label: 'E-Mail',
+                required: true,
+                default_value: '',
+              },
+            ],
+            [
+              {
+                id: 'kybgy0fflggbgnla',
+                type: 'firstname',
+                label: 'Vorname',
+                required: true,
+                default_value: '',
+              },
+              {
+                id: '03cxyka7pviy7bci',
+                type: 'lastname',
+                label: 'Nachname',
+                required: true,
+                default_value: '',
+              },
+            ],
+            [
+              {
+                id: 'n7tor22xmzysopfn',
+                type: 'phone',
+                label: 'Telefon',
+                required: false,
+                default_value: '',
+              },
+            ],
+            [
+              {
+                id: 'ni25v54ggdrul33f',
+                type: 'opt-in',
+                label: 'Newsletter',
+                required: false,
+                default_value: false,
+              },
+            ],
+          ],
+        },
+        {
+          type: 'policies',
+          fields: [
+            [
+              {
+                id: 'meetings_policy',
+                type: 'policy',
+                label: 'Buchungsrichtlinien',
+                default_value: 'Nur Barzahlung',
+              },
+            ],
+          ],
+        },
+      ],
+    });
+
+    expect(standardSchema.supported).toBe(true);
+    expect(standardSchema.unsupportedRequiredLabels).toEqual([]);
+    expect(standardSchema.fields.email?.id).toBe('hnzyoa31hxnsowhc');
+    expect(standardSchema.fields.firstname?.id).toBe('kybgy0fflggbgnla');
+    expect(standardSchema.fields.lastname?.id).toBe('03cxyka7pviy7bci');
+    expect(standardSchema.fields.phone?.id).toBe('n7tor22xmzysopfn');
+    expect(standardSchema.fields.optIn?.id).toBe('ni25v54ggdrul33f');
+    expect(standardSchema.policyText).toBe('Nur Barzahlung');
+
+    const formData = buildVcitaBookingFormData(standardSchema, {
+      email: ' test@example.ch ',
+      firstName: ' Max ',
+      lastName: ' Muster ',
+      phone: ' +41 79 000 00 00 ',
+      optIn: true,
+    });
+    expect(formData).toEqual({
+      fields: {
+        hnzyoa31hxnsowhc: 'test@example.ch',
+        kybgy0fflggbgnla: 'Max',
+        '03cxyka7pviy7bci': 'Muster',
+        n7tor22xmzysopfn: '+41 79 000 00 00',
+        ni25v54ggdrul33f: true,
+      },
+    });
+
+    const unsupportedSchema = parseVcitaBookingForm({
+      sections: [
+        {
+          type: 'fields',
+          fields: [
+            [{ id: 'f_email', type: 'email', label: 'E-Mail', required: true }],
+            [{ id: 'f_custom', type: 'dropdown', label: 'Haartyp', required: true }],
+          ],
+        },
+      ],
+    });
+    expect(unsupportedSchema.supported).toBe(false);
+    expect(unsupportedSchema.unsupportedRequiredLabels).toEqual(['Haartyp']);
+  });
+
+  it('builds vCita booking request body for immediate vs single_choice and auth state', () => {
+    const guestBody = buildVcitaBookingRequestBody({
+      staffId: 'tiewr2m7o653xe55',
+      serviceId: 'u7jk5evrqos611wh',
+      startTime: '2026-12-16T11:30:00+01:00',
+      approvalMode: 'immediate',
+      formData: { fields: { hnzyoa31hxnsowhc: 'guest@example.ch' } },
+      isAuthenticated: false,
+      locale: 'de',
+    });
+
+    expect(guestBody).toEqual({
+      business_id: 'oezm3ma1ibdv58pj',
+      staff_id: 'tiewr2m7o653xe55',
+      service_id: 'u7jk5evrqos611wh',
+      time_zone: 'Europe/Zurich',
+      booking_type: 'appointment',
+      start_time: '2026-12-16T10:30:00.000Z',
+      preferred_language: 'de',
+      form_data: { fields: { hnzyoa31hxnsowhc: 'guest@example.ch' } },
+    });
+
+    const authChoiceBody = buildVcitaBookingRequestBody({
+      staffId: 'tiewr2m7o653xe55',
+      serviceId: 'u7jk5evrqos611wh',
+      startTime: '2026-12-16T11:30:00+01:00',
+      approvalMode: 'single_choice',
+      formData: { fields: { hnzyoa31hxnsowhc: 'member@example.ch' } },
+      clientId: 'cli_12345',
+      isAuthenticated: true,
+      locale: 'fr',
+    });
+
+    expect(authChoiceBody).toEqual({
+      business_id: 'oezm3ma1ibdv58pj',
+      staff_id: 'tiewr2m7o653xe55',
+      service_id: 'u7jk5evrqos611wh',
+      time_zone: 'Europe/Zurich',
+      booking_type: 'appointment',
+      optional_times: ['2026-12-16T10:30:00.000Z'],
+      client_id: 'cli_12345',
+      form_data: { fields: { hnzyoa31hxnsowhc: 'member@example.ch' } },
+    });
+  });
+
+  it('normalizes Swiss phone numbers without country code and validates login contacts', () => {
+    expect(normalizeVcitaLoginContact('079 123 45 67')).toBe('+41791234567');
+    expect(normalizeVcitaLoginContact('79 123 45 67')).toBe('+41791234567');
+    expect(normalizeVcitaLoginContact('+41 079 123 45 67')).toBe('+41791234567');
+    expect(normalizeVcitaLoginContact('0041 79 123 45 67')).toBe('+41791234567');
+    expect(normalizeVcitaLoginContact('41 79 123 45 67')).toBe('+41791234567');
+    expect(normalizeVcitaLoginContact('+41 (79) 123-45-67')).toBe('+41791234567');
+    expect(normalizeVcitaLoginContact('+49 170 1234567')).toBe('+491701234567');
+    expect(normalizeVcitaLoginContact(' max@example.ch ')).toBe('max@example.ch');
+
+    expect(isValidVcitaLoginContact('079 123 45 67')).toBe(true);
+    expect(isValidVcitaLoginContact('max@example.ch')).toBe(true);
+    expect(isValidVcitaLoginContact('123')).toBe(false);
+    expect(isValidVcitaLoginContact('abc')).toBe(false);
   });
 });
