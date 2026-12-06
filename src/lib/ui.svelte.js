@@ -4,5 +4,14 @@ export const userTheme = $state({
   mode: 'dark',
 });
 
-export const bookingDrawer = $state({ open: false });
+/** @type {{ open: boolean; barberSlug: string | null; date: string | null }} */
+export const bookingDrawer = $state({ open: false, barberSlug: null, date: null });
+
+/** @param {{ barberSlug?: string | null; date?: string | null }} [opts] */
+export function openBookingDrawer(opts = {}) {
+  bookingDrawer.barberSlug = opts.barberSlug ?? null;
+  bookingDrawer.date = opts.date ?? null;
+  bookingDrawer.open = true;
+}
+
 export const parkingDrawer = $state({ open: false });

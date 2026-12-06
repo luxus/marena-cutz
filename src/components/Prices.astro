@@ -81,7 +81,12 @@ function chairSquareClass(accent: 'tangerine' | 'teal' | 'pink'): string {
                   </div>
                 </div>
 
-                <BookingTrigger client:visible variant="inline" label={ui.prices.bookAction} />
+                <BookingTrigger
+                  client:visible
+                  variant="inline"
+                  barberSlug={barber.slug}
+                  label={ui.prices.bookAction}
+                />
               </div>
 
               <div class="divide-y divide-outline-variant/80" {...barber.edit?.services}>

@@ -5,8 +5,15 @@
     open = $bindable(false),
     title = '',
     closeAria = 'Schliessen',
+    maxWidthClass = 'max-w-lg',
     children,
-  }: { open: boolean; title: string; closeAria?: string; children?: Snippet } = $props();
+  }: {
+    open: boolean;
+    title: string;
+    closeAria?: string;
+    maxWidthClass?: string;
+    children?: Snippet;
+  } = $props();
 
   let panel: HTMLDivElement | undefined = $state();
   let previouslyFocused: HTMLElement | null = null;
@@ -104,7 +111,7 @@
       aria-modal="true"
       aria-label={title}
       tabindex="-1"
-      class="drawer-sheet pointer-events-auto w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-none border border-outline-variant bg-surface text-on-surface shadow-2xl outline-none"
+      class="drawer-sheet pointer-events-auto w-full {maxWidthClass} max-h-[88dvh] overflow-y-auto rounded-none border border-outline-variant bg-surface text-on-surface shadow-2xl outline-none"
     >
       <div
         class="flex items-center justify-between gap-4 border-b border-outline-variant px-6 py-4"

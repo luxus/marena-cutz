@@ -1,4 +1,5 @@
 ---
+import AvailabilityBadge from '../components/AvailabilityBadge.svelte';
 import Barbers from '../components/Barbers.astro';
 import BookingDrawer from '../components/BookingDrawer.svelte';
 import BookingTrigger from '../components/BookingTrigger.svelte';
@@ -97,6 +98,12 @@ const copy = closingCopy[locale] ?? closingCopy.de;
             </div>
 
             <div class="lg:col-span-4 flex flex-col gap-3 lg:items-end">
+              <AvailabilityBadge
+                client:idle
+                locale={locale}
+                variant="compact"
+                extraClass="w-full lg:w-auto"
+              />
               <BookingTrigger
                 client:visible
                 label={ui.nav.book}
@@ -114,6 +121,7 @@ const copy = closingCopy[locale] ?? closingCopy.de;
 
   <BookingDrawer
     client:idle
+    locale={locale}
     bookingUrl={settings.bookingUrl}
     drawerTitle={booking.title}
     paymentNote={booking.paymentNote}

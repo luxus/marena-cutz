@@ -1,9 +1,28 @@
 <script lang="ts">
+  import { parseDate, type DateValue } from '@internationalized/date';
+  import {
+    buildLocalsearchDeepLink,
+    formatNextSlotLabel,
+    formatSelectedDateHeading,
+    getZurichDateRange,
+    pickDefaultService,
+    type BookingAvailabilityResponse,
+    type BookingService,
+  } from '../lib/booking';
+  import {
+    bookingStore,
+    ensureCatalog,
+    ensureSummary,
+    loadAvailability,
+  } from '../lib/booking-client.svelte';
+  import { DEFAULT_LOCALE, getUiStrings, LOCALE_HTML_LANG, type SiteLocale } from '../lib/i18n';
   import { bookingDrawer } from '../lib/ui.svelte.js';
   import Drawer from './Drawer.svelte';
+  import { Calendar } from './ui/calendar';
 
   let {
     bookingUrl,
+    locale = DEFAULT_LOCALE,
     drawerTitle = 'Wichtige Hinweise zur Terminbuchung',
     paymentNote = '',
     availabilityTitle = 'Termine & Walk-ins',
@@ -15,6 +34,7 @@
     closeAria = 'Schließen',
   }: {
     bookingUrl: string;
+    locale?: SiteLocale;
     drawerTitle?: string;
     paymentNote?: string;
     availabilityTitle?: string;
@@ -25,44 +45,464 @@
     cancelLabel?: string;
     closeAria?: string;
   } = $props();
+
+  const ui = $derived(getUiStrings(locale));
+  const calendarLocale = $derived(LOCALE_HTML_LANG[locale] ?? 'de-CH');
+
+  let selectedStaffId = $state<string | null>(null);
+  let selectedServiceId = $state<string | null>(null);
+  let availability = $state<BookingAvailabilityResponse | null>(null);
+  let availabilityLoading = $state(false);
+  let availabilityError = $state(false);
+
+  let calendarValue = $state<DateValue | undefined>(undefined);
+  let calendarPlaceholder = $state<DateValue | undefined>(undefined);
+  let selectedTime = $state<string | null>(null);
+  let pendingPreferredDate = $state<string | null>(null);
+  let availabilitySeq = 0;
+
+  const dateRange = $derived(getZurichDateRange());
+  const minCalendarDate = $derived(parseDate(dateRange.startDate));
+  const maxCalendarDate = $derived(parseDate(dateRange.endDate));
+
+  const staffList = $derived(bookingStore.catalog?.staff ?? []);
+  const selectedStaff = $derived(
+    staffList.find((s) => s.id === selectedStaffId) ?? staffList[0] ?? null
+  );
+  const serviceList = $derived(selectedStaff?.services ?? []);
+  const selectedService = $derived(
+    serviceList.find((s) => s.id === selectedServiceId) ?? pickDefaultService(serviceList) ?? null
+  );
+
+  const groupedServices = $derived.by(() => {
+    const groups: Array<{ categoryName: string; items: BookingService[] }> = [];
+    for (const svc of serviceList) {
+      const cat = svc.categoryName || ui.booking.serviceLabel;
+      const existing = groups.find((g) => g.categoryName === cat);
+      if (existing) {
+        existing.items.push(svc);
+      } else {
+        groups.push({ categoryName: cat, items: [svc] });
+      }
+    }
+    return groups;
+  });
+
+  const availableDates = $derived(new Set(Object.keys(availability?.days ?? {})));
+  const selectedIsoDate = $derived(calendarValue ? calendarValue.toString() : null);
+  const daySlots = $derived(
+    selectedIsoDate && availability?.days[selectedIsoDate] ? availability.days[selectedIsoDate] : []
+  );
+
+  const deepLinkUrl = $derived(
+    buildLocalsearchDeepLink({
+      staffId: selectedStaff?.id ?? null,
+      serviceId: selectedService?.id ?? null,
+      date: selectedIsoDate,
+      fallbackUrl: bookingUrl,
+    })
+  );
+
+  const selectedSummaryText = $derived.by(() => {
+    if (!selectedIsoDate) return ui.booking.pickTimePrompt;
+    const dateLabel = formatNextSlotLabel(selectedIsoDate, selectedTime ?? '', locale);
+    return selectedService ? `${selectedService.name} · ${dateLabel}` : dateLabel;
+  });
+
+  function formatDurationShort(minutes: number): string {
+    if (minutes < 60) return `${minutes} min`;
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m === 0 ? `${h}h` : `${h}h ${m}m`;
+  }
+
+  function selectBarber(staffId: string) {
+    if (staffId === selectedStaffId) return;
+    selectedStaffId = staffId;
+    const nextStaff = staffList.find((s) => s.id === staffId);
+    const defaultSvc = nextStaff ? pickDefaultService(nextStaff.services) : undefined;
+    selectedServiceId = defaultSvc?.id ?? null;
+    selectedTime = null;
+  }
+
+  function onServiceChange(e: Event) {
+    const target = e.currentTarget as HTMLSelectElement;
+    selectedServiceId = target.value;
+    selectedTime = null;
+  }
+
+  // Bootstrap catalog & summary when drawer opens, honoring preselected barber/date.
+  $effect(() => {
+    if (!bookingDrawer.open) return;
+
+    pendingPreferredDate = bookingDrawer.date ?? null;
+    void ensureSummary(locale);
+    void ensureCatalog(locale).then((catalog) => {
+      if (!catalog || catalog.staff.length === 0) return;
+
+      const slug = bookingDrawer.barberSlug?.trim().toLowerCase() ?? null;
+      const matched =
+        (slug ? catalog.staff.find((s) => s.slugHint === slug) : undefined) ?? catalog.staff[0];
+
+      selectedStaffId = matched.id;
+      const defaultSvc = pickDefaultService(matched.services);
+      selectedServiceId = defaultSvc?.id ?? null;
+
+      if (
+        pendingPreferredDate &&
+        availability &&
+        availability.staffId === matched.id &&
+        availability.serviceId === (defaultSvc?.id ?? null) &&
+        availability.days[pendingPreferredDate]
+      ) {
+        const parsed = parseDate(pendingPreferredDate);
+        calendarValue = parsed;
+        calendarPlaceholder = parsed;
+        selectedTime = availability.days[pendingPreferredDate]?.[0]?.time ?? null;
+        pendingPreferredDate = null;
+      }
+    });
+  });
+
+  // Fetch monthly availability whenever selected staff + service change while open.
+  $effect(() => {
+    if (!bookingDrawer.open || !selectedStaff?.id || !selectedService?.id) return;
+
+    const staffId = selectedStaff.id;
+    const serviceId = selectedService.id;
+    const seq = ++availabilitySeq;
+
+    availabilityLoading = true;
+    availabilityError = false;
+
+    void loadAvailability(staffId, serviceId, locale, dateRange)
+      .then((res) => {
+        if (seq !== availabilitySeq) return;
+        availability = res;
+        availabilityError = false;
+
+        const keys = Object.keys(res.days);
+        const preferred =
+          pendingPreferredDate && keys.includes(pendingPreferredDate)
+            ? pendingPreferredDate
+            : res.nextSlot?.date;
+        pendingPreferredDate = null;
+
+        if (preferred) {
+          const parsed = parseDate(preferred);
+          calendarValue = parsed;
+          calendarPlaceholder = parsed;
+          selectedTime = res.days[preferred]?.[0]?.time ?? null;
+        } else {
+          calendarValue = undefined;
+          calendarPlaceholder = minCalendarDate;
+          selectedTime = null;
+        }
+      })
+      .catch(() => {
+        if (seq !== availabilitySeq) return;
+        availability = null;
+        availabilityError = true;
+        calendarValue = undefined;
+        selectedTime = null;
+      })
+      .finally(() => {
+        if (seq === availabilitySeq) {
+          availabilityLoading = false;
+        }
+      });
+  });
+
+  // Keep selectedTime aligned when user clicks another date in the calendar.
+  $effect(() => {
+    if (daySlots.length === 0) {
+      selectedTime = null;
+      return;
+    }
+    if (!selectedTime || !daySlots.some((s) => s.time === selectedTime)) {
+      selectedTime = daySlots[0].time;
+    }
+  });
 </script>
 
-<Drawer bind:open={bookingDrawer.open} title={drawerTitle} {closeAria}>
+<Drawer bind:open={bookingDrawer.open} title={drawerTitle} {closeAria} maxWidthClass="max-w-2xl">
   <div class="space-y-4">
     {#if paymentNote}
-      <div class="flex items-center gap-3 border border-accent/40 bg-accent-soft px-4 py-3.5">
-        <span class="h-2 w-2 bg-accent shrink-0" aria-hidden="true"></span>
-        <p class="font-mono-num text-xs font-semibold uppercase tracking-[0.06em] text-on-surface">
-          {paymentNote}
+      <div
+        class="flex items-center justify-between gap-3 border border-accent/40 bg-accent-soft px-4 py-3"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="h-2 w-2 bg-accent shrink-0" aria-hidden="true"></span>
+          <p
+            class="font-mono-num text-xs font-semibold uppercase tracking-[0.06em] text-on-surface"
+          >
+            {paymentNote}
+          </p>
+        </div>
+        <span
+          class="font-mono-num hidden sm:inline text-[10px] uppercase tracking-[0.1em] text-on-surface-variant shrink-0"
+        >
+          {ui.booking.windowNote}
+        </span>
+      </div>
+    {/if}
+
+    {#if bookingStore.catalogError || availabilityError}
+      <div class="border border-error/50 bg-surface-subtle p-4 space-y-3">
+        <p class="text-sm text-on-surface">{ui.booking.loadErrorLabel}</p>
+        {#if availabilityText}
+          <div class="border-t border-outline-variant pt-3 space-y-1">
+            <p class="text-studio-kicker text-on-surface">{availabilityTitle}</p>
+            <p class="text-xs text-on-surface-variant leading-relaxed">{availabilityText}</p>
+          </div>
+        {/if}
+        {#if cancellationText}
+          <div class="border-t border-outline-variant pt-3 space-y-1">
+            <p class="text-studio-kicker text-on-surface">{cancellationTitle}</p>
+            <p class="text-xs text-on-surface-variant leading-relaxed">{cancellationText}</p>
+          </div>
+        {/if}
+      </div>
+    {:else if bookingStore.catalogLoading && staffList.length === 0}
+      <div class="border border-outline-variant bg-surface-subtle/40 p-6 text-center">
+        <p class="font-mono-num text-xs uppercase tracking-[0.1em] text-on-surface-variant">
+          {ui.booking.loadingLabel}
         </p>
       </div>
-    {/if}
+    {:else if staffList.length > 0}
+      <!-- Step 1: Barber selector -->
+      <div class="space-y-2">
+        <span class="text-studio-kicker block text-on-surface-variant">
+          {ui.booking.barberLabel}
+        </span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {#each staffList as member (member.id)}
+            {@const active = selectedStaff?.id === member.id}
+            {@const memberSummary = bookingStore.summary?.barbers.find(
+              (b) => b.staffId === member.id
+            )}
+            <button
+              type="button"
+              onclick={() => selectBarber(member.id)}
+              aria-pressed={active}
+              class="flex items-center justify-between gap-3 rounded-none border px-3.5 py-2.5 text-left transition-colors cursor-pointer {active
+                ? 'border-accent bg-accent-soft/70 text-on-surface'
+                : 'border-outline-variant bg-surface-subtle/50 text-on-surface-variant hover:border-on-surface hover:text-on-surface'}"
+            >
+              <span class="flex items-center gap-2.5 min-w-0">
+                <span
+                  class="h-2 w-2 shrink-0 {active ? 'bg-accent' : 'bg-outline'}"
+                  aria-hidden="true"
+                ></span>
+                <span
+                  class="truncate font-display text-sm font-bold uppercase tracking-tight text-on-surface"
+                >
+                  {member.displayName}
+                </span>
+              </span>
+              {#if memberSummary}
+                <span
+                  class="font-mono-num shrink-0 text-[10px] uppercase tracking-[0.08em] text-on-surface-variant"
+                >
+                  {memberSummary.totalSlots}
+                </span>
+              {/if}
+            </button>
+          {/each}
+        </div>
+      </div>
 
-    {#if availabilityText}
-      <div class="border border-outline-variant bg-surface-subtle/60 p-4 space-y-1.5">
-        <p class="text-studio-kicker text-on-surface">{availabilityTitle}</p>
-        <p class="text-sm text-on-surface-variant leading-relaxed">{availabilityText}</p>
+      <!-- Step 2: Service selector -->
+      {#if serviceList.length > 0}
+        <div class="space-y-2">
+          <label
+            for="booking-service-select"
+            class="text-studio-kicker block text-on-surface-variant"
+          >
+            {ui.booking.serviceLabel}
+          </label>
+          <select
+            id="booking-service-select"
+            value={selectedService?.id ?? ''}
+            onchange={onServiceChange}
+            class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 font-mono-num text-xs text-on-surface outline-none focus:border-accent"
+          >
+            {#each groupedServices as group (group.categoryName)}
+              <optgroup label={group.categoryName}>
+                {#each group.items as svc (svc.id)}
+                  <option value={svc.id}>
+                    {svc.name} — {formatDurationShort(svc.duration)} · {Math.round(svc.price)}
+                    {svc.currency}
+                  </option>
+                {/each}
+              </optgroup>
+            {/each}
+          </select>
+        </div>
+      {/if}
+
+      <!-- Live stats strip for selected Barber + Service -->
+      <div
+        class="flex flex-wrap items-center justify-between gap-2 border border-outline-variant bg-surface-subtle/40 px-3.5 py-2.5"
+      >
+        {#if availabilityLoading}
+          <span
+            class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface-variant"
+          >
+            {ui.booking.loadingLabel}
+          </span>
+        {:else if availability}
+          <span
+            class="inline-flex items-center gap-2 font-mono-num text-[11px] uppercase tracking-[0.08em]"
+          >
+            <span
+              class="h-2 w-2 shrink-0 {availability.totalSlots > 0
+                ? 'bg-status-open'
+                : 'bg-outline'}"
+              aria-hidden="true"
+            ></span>
+            <span class="font-semibold text-on-surface">
+              {availability.totalSlots > 0
+                ? ui.booking.slotsCount(availability.totalSlots)
+                : ui.booking.noSlots}
+            </span>
+          </span>
+          {#if availability.nextSlot}
+            <span
+              class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface-variant"
+            >
+              {ui.booking.nextSlotPrefix}:
+              <span class="font-semibold text-accent">
+                {formatNextSlotLabel(
+                  availability.nextSlot.date,
+                  availability.nextSlot.time,
+                  locale
+                )}
+              </span>
+            </span>
+          {/if}
+        {/if}
+      </div>
+
+      <!-- Step 3: shadcn-svelte Calendar + Time slots -->
+      <div class="grid gap-4 md:grid-cols-[minmax(0,280px)_1fr]">
+        <div class="space-y-2">
+          <span class="text-studio-kicker block text-on-surface-variant">
+            {ui.booking.dateLabel}
+          </span>
+          <Calendar
+            bind:value={calendarValue}
+            bind:placeholder={calendarPlaceholder}
+            locale={calendarLocale}
+            {availableDates}
+            minValue={minCalendarDate}
+            maxValue={maxCalendarDate}
+            loading={availabilityLoading}
+            calendarLabel={ui.booking.dateLabel}
+          />
+        </div>
+
+        <div class="flex flex-col space-y-2">
+          <span class="text-studio-kicker block text-on-surface-variant">
+            {ui.booking.timesLabel}
+          </span>
+
+          <div class="flex-1 border border-outline-variant bg-surface-subtle/40 p-3 sm:p-4">
+            {#if availabilityLoading}
+              <p
+                class="font-mono-num text-xs uppercase tracking-[0.08em] text-on-surface-variant py-6 text-center"
+              >
+                {ui.booking.loadingLabel}
+              </p>
+            {:else if !selectedIsoDate}
+              <p class="text-xs text-on-surface-variant py-6 text-center">
+                {availability && availability.totalSlots === 0
+                  ? ui.booking.noSlots
+                  : ui.booking.pickTimePrompt}
+              </p>
+            {:else}
+              <p
+                class="font-display text-sm font-bold uppercase tracking-tight text-on-surface pb-3 mb-3 border-b border-outline-variant"
+              >
+                {formatSelectedDateHeading(selectedIsoDate, locale)}
+              </p>
+
+              {#if daySlots.length === 0}
+                <p class="text-xs text-on-surface-variant py-4">
+                  {ui.booking.noTimesForDate}
+                </p>
+              {:else}
+                <div class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-0.5">
+                  {#each daySlots as slot (slot.startTime)}
+                    {@const isSlotActive = selectedTime === slot.time}
+                    <button
+                      type="button"
+                      onclick={() => (selectedTime = slot.time)}
+                      aria-pressed={isSlotActive}
+                      class="rounded-none border px-2.5 py-2 font-mono-num text-xs font-medium tabular-nums transition-colors cursor-pointer {isSlotActive
+                        ? 'border-accent bg-accent text-on-accent font-semibold'
+                        : 'border-outline-variant bg-surface text-on-surface hover:border-accent hover:bg-accent-soft/60'}"
+                    >
+                      {slot.time}
+                    </button>
+                  {/each}
+                </div>
+              {/if}
+            {/if}
+          </div>
+        </div>
       </div>
     {/if}
 
-    {#if cancellationText}
-      <div class="border border-outline-variant bg-surface-subtle/60 p-4 space-y-1.5">
-        <p class="text-studio-kicker text-on-surface">{cancellationTitle}</p>
-        <p class="text-sm text-on-surface-variant leading-relaxed">{cancellationText}</p>
-      </div>
+    <!-- Optional collapsible booking policy notes -->
+    {#if (availabilityText || cancellationText) && !bookingStore.catalogError && !availabilityError}
+      <details class="border border-outline-variant bg-surface-subtle/30">
+        <summary
+          class="cursor-pointer select-none px-4 py-2.5 font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface-variant hover:text-on-surface"
+        >
+          {ui.booking.policyToggleLabel}
+        </summary>
+        <div class="border-t border-outline-variant px-4 py-3 space-y-2.5">
+          {#if availabilityText}
+            <div class="space-y-0.5">
+              <p class="text-studio-kicker text-on-surface">{availabilityTitle}</p>
+              <p class="text-xs text-on-surface-variant leading-relaxed">{availabilityText}</p>
+            </div>
+          {/if}
+          {#if cancellationText}
+            <div class="space-y-0.5">
+              <p class="text-studio-kicker text-on-surface">{cancellationTitle}</p>
+              <p class="text-xs text-on-surface-variant leading-relaxed">{cancellationText}</p>
+            </div>
+          {/if}
+        </div>
+      </details>
     {/if}
 
-    <div class="pt-2 flex flex-col gap-2.5">
+    <!-- Action Footer -->
+    <div class="pt-1 flex flex-col gap-2.5">
       <a
-        href={bookingUrl}
+        href={deepLinkUrl}
         target="_blank"
         rel="noopener noreferrer"
         onclick={() => (bookingDrawer.open = false)}
         class="btn-arch-primary w-full justify-between"
+        data-testid="booking-portal-cta"
       >
-        <span>{ctaLabel}</span>
-        <span aria-hidden="true">↗</span>
+        <span class="truncate">
+          {selectedStaff && selectedService && selectedIsoDate
+            ? `${ui.booking.continueAtPortal} (${selectedSummaryText})`
+            : ctaLabel}
+        </span>
+        <span aria-hidden="true" class="shrink-0">↗</span>
       </a>
+
+      {#if selectedIsoDate && selectedStaff && selectedService}
+        <p class="font-mono-num text-[10px] leading-relaxed text-on-surface-variant">
+          {ui.booking.deepLinkHint}
+        </p>
+      {/if}
+
       <button
         type="button"
         onclick={() => (bookingDrawer.open = false)}

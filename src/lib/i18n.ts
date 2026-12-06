@@ -98,6 +98,23 @@ export interface UiStrings {
     viaSms: string;
     directAction: string;
     externalLabel: string;
+    slotsCount: (n: number) => string;
+    nextSlotPrefix: string;
+    nextSlotShort: string;
+    noSlots: string;
+    barberLabel: string;
+    serviceLabel: string;
+    dateLabel: string;
+    timesLabel: string;
+    loadingLabel: string;
+    loadErrorLabel: string;
+    pickTimePrompt: string;
+    noTimesForDate: string;
+    deepLinkHint: string;
+    continueAtPortal: string;
+    policyToggleLabel: string;
+    windowNote: string;
+    liveAria: string;
   };
   parking: {
     closeAria: string;
@@ -185,6 +202,25 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       viaSms: 'Termin per SMS vereinbaren',
       directAction: 'Jetzt buchen',
       externalLabel: 'Direktbuchung',
+      slotsCount: (n) => (n === 1 ? '1 freier Termin' : `${n} freie Termine`),
+      nextSlotPrefix: 'Nächster Termin',
+      nextSlotShort: 'Nächster',
+      noSlots: 'Aktuell ausgebucht',
+      barberLabel: 'Barber',
+      serviceLabel: 'Service',
+      dateLabel: 'Datum',
+      timesLabel: 'Verfügbare Zeiten',
+      loadingLabel: 'Termine werden geladen…',
+      loadErrorLabel:
+        'Live-Termine konnten nicht geladen werden. Du kannst direkt über localsearch buchen.',
+      pickTimePrompt: 'Datum & Zeit im Kalender wählen.',
+      noTimesForDate: 'Keine freien Zeiten an diesem Tag.',
+      deepLinkHint:
+        'Barber, Service und Datum sind bei localsearch bereits vorgewählt — dort nur noch Zeit bestätigen & Angaben ausfüllen.',
+      continueAtPortal: 'Termin bei localsearch abschliessen',
+      policyToggleLabel: 'Hinweise & Stornierung',
+      windowNote: 'Nächste 3 Wochen',
+      liveAria: 'Live-Verfügbarkeit öffnen',
     },
     parking: {
       closeAria: 'Parkplatz-Informationen schliessen',
@@ -270,6 +306,24 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       viaSms: 'Book via SMS',
       directAction: 'Book now',
       externalLabel: 'Direct booking',
+      slotsCount: (n) => (n === 1 ? '1 open slot' : `${n} open slots`),
+      nextSlotPrefix: 'Next slot',
+      nextSlotShort: 'Next',
+      noSlots: 'Fully booked',
+      barberLabel: 'Barber',
+      serviceLabel: 'Service',
+      dateLabel: 'Date',
+      timesLabel: 'Available times',
+      loadingLabel: 'Loading availability…',
+      loadErrorLabel: 'Could not load live slots. You can still book directly on localsearch.',
+      pickTimePrompt: 'Select a date & time in the calendar.',
+      noTimesForDate: 'No open times on this day.',
+      deepLinkHint:
+        'Barber, service and date are pre-selected on localsearch — just confirm the time & enter your details.',
+      continueAtPortal: 'Finish booking on localsearch',
+      policyToggleLabel: 'Booking notes & policy',
+      windowNote: 'Next 3 weeks',
+      liveAria: 'Open live availability calendar',
     },
     parking: {
       closeAria: 'Close parking info',
@@ -355,6 +409,25 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       viaSms: 'Réserver par SMS',
       directAction: 'Réserver',
       externalLabel: 'Réservation directe',
+      slotsCount: (n) => (n === 1 ? '1 créneau libre' : `${n} créneaux libres`),
+      nextSlotPrefix: 'Prochain créneau',
+      nextSlotShort: 'Prochain',
+      noSlots: 'Complet',
+      barberLabel: 'Barber',
+      serviceLabel: 'Prestation',
+      dateLabel: 'Date',
+      timesLabel: 'Horaires disponibles',
+      loadingLabel: 'Chargement des disponibilités…',
+      loadErrorLabel:
+        'Impossible de charger les créneaux en direct. Vous pouvez réserver via localsearch.',
+      pickTimePrompt: 'Choisissez une date et un horaire.',
+      noTimesForDate: 'Aucun créneau libre ce jour.',
+      deepLinkHint:
+        'Barber, prestation et date sont présélectionnés sur localsearch — confirmez l’heure et vos coordonnées.',
+      continueAtPortal: 'Finaliser sur localsearch',
+      policyToggleLabel: 'Infos & annulation',
+      windowNote: '3 prochaines semaines',
+      liveAria: 'Ouvrir le calendrier des disponibilités',
     },
     parking: {
       closeAria: 'Fermer les infos parking',
@@ -440,6 +513,25 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       viaSms: 'Prenota via SMS',
       directAction: 'Prenota ora',
       externalLabel: 'Prenotazione diretta',
+      slotsCount: (n) => (n === 1 ? '1 posto libero' : `${n} posti liberi`),
+      nextSlotPrefix: 'Prossimo slot',
+      nextSlotShort: 'Prossimo',
+      noSlots: 'Tutto esaurito',
+      barberLabel: 'Barber',
+      serviceLabel: 'Servizio',
+      dateLabel: 'Data',
+      timesLabel: 'Orari disponibili',
+      loadingLabel: 'Caricamento disponibilità…',
+      loadErrorLabel:
+        'Impossibile caricare gli orari live. Puoi prenotare direttamente su localsearch.',
+      pickTimePrompt: 'Seleziona una data e un orario.',
+      noTimesForDate: 'Nessun orario disponibile in questa data.',
+      deepLinkHint:
+        'Barber, servizio e data sono già preselezionati su localsearch — conferma solo l’orario e i tuoi dati.',
+      continueAtPortal: 'Completa su localsearch',
+      policyToggleLabel: 'Note & cancellazione',
+      windowNote: 'Prossime 3 settimane',
+      liveAria: 'Apri il calendario delle disponibilità',
     },
     parking: {
       closeAria: 'Chiudi info parcheggio',

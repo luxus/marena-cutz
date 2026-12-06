@@ -74,6 +74,208 @@ test.describe('Booking and parking drawers', () => {
     await page.getByRole('button', { name: /schlie(ss|ß)en|close/i }).click();
     await expect(drawer).not.toBeVisible();
   });
+
+  test('displays live availability badges and opens calendar drawer with deep-link', async ({
+    page,
+  }) => {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Zurich' });
+    const [y, m, d] = today.split('-').map(Number);
+    const futureDate1 = new Date(Date.UTC(y, m - 1, d + 2)).toISOString().slice(0, 10);
+    const futureDate2 = new Date(Date.UTC(y, m - 1, d + 4)).toISOString().slice(0, 10);
+    const [f2y, f2m, f2d] = futureDate2.split('-');
+    const expectedSelectDate = `${f2m}${f2d}${f2y}`;
+
+    await page.route('**/api/booking/summary*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          fetchedAt: new Date().toISOString(),
+          windowDays: 28,
+          totalSlots: 12,
+          nextSlot: {
+            date: futureDate1,
+            startTime: `${futureDate1}T13:30:00+01:00`,
+            time: '13:30',
+            staffId: 'tiewr2m7o653xe55',
+            staffName: 'Angelo Marena',
+            serviceId: 'u7jk5evrqos611wh',
+            serviceName: 'Haarschnitt',
+          },
+          barbers: [
+            {
+              staffId: 'tiewr2m7o653xe55',
+              displayName: 'Angelo Marena',
+              slugHint: 'angelo',
+              defaultServiceId: 'u7jk5evrqos611wh',
+              defaultServiceName: 'Haarschnitt',
+              totalSlots: 4,
+              nextSlot: {
+                date: futureDate1,
+                startTime: `${futureDate1}T13:30:00+01:00`,
+                time: '13:30',
+              },
+            },
+            {
+              staffId: 'kg807exysq8ze1p9',
+              displayName: 'Eros (Erosfadez)',
+              slugHint: 'eros',
+              defaultServiceId: 'p8elzfyucg67fzpy',
+              defaultServiceName: 'Haarschnitt',
+              totalSlots: 8,
+              nextSlot: {
+                date: futureDate2,
+                startTime: `${futureDate2}T09:00:00+01:00`,
+                time: '09:00',
+              },
+            },
+          ],
+        }),
+      })
+    );
+
+    await page.route('**/api/booking/catalog*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          businessId: 'oezm3ma1ibdv58pj',
+          fetchedAt: new Date().toISOString(),
+          staff: [
+            {
+              id: 'tiewr2m7o653xe55',
+              displayName: 'Angelo Marena',
+              slugHint: 'angelo',
+              photoUrl: null,
+              role: 'admin',
+              services: [
+                {
+                  id: 'u7jk5evrqos611wh',
+                  categoryId: '8b4063kss2zt0ucp',
+                  categoryName: 'Herren',
+                  categoryPosition: 1,
+                  name: 'Haarschnitt',
+                  duration: 30,
+                  price: 45,
+                  currency: 'CHF',
+                  hasDescription: false,
+                },
+              ],
+            },
+            {
+              id: 'kg807exysq8ze1p9',
+              displayName: 'Eros (Erosfadez)',
+              slugHint: 'eros',
+              photoUrl: null,
+              role: 'user',
+              services: [
+                {
+                  id: 'p8elzfyucg67fzpy',
+                  categoryId: 'cbt5t3xvq1b90pc6',
+                  categoryName: 'Herren (Eros)',
+                  categoryPosition: 1,
+                  name: 'Haarschnitt',
+                  duration: 30,
+                  price: 35,
+                  currency: 'CHF',
+                  hasDescription: false,
+                },
+              ],
+            },
+          ],
+        }),
+      })
+    );
+
+    await page.route('**/api/booking/availability*', (route) => {
+      const reqUrl = new URL(route.request().url());
+      const staffId = reqUrl.searchParams.get('staffId') ?? 'tiewr2m7o653xe55';
+      const serviceId = reqUrl.searchParams.get('serviceId') ?? 'u7jk5evrqos611wh';
+      const isEros = staffId === 'kg807exysq8ze1p9';
+      const days = isEros
+        ? {
+            [futureDate2]: [
+              {
+                startTime: `${futureDate2}T09:00:00+01:00`,
+                time: '09:00',
+                staffId,
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+              {
+                startTime: `${futureDate2}T10:30:00+01:00`,
+                time: '10:30',
+                staffId,
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+            ],
+          }
+        : {
+            [futureDate1]: [
+              {
+                startTime: `${futureDate1}T13:30:00+01:00`,
+                time: '13:30',
+                staffId,
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+            ],
+          };
+
+      const firstDate = isEros ? futureDate2 : futureDate1;
+      const firstTime = isEros ? '09:00' : '13:30';
+
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          serviceId,
+          staffId,
+          timeZone: 'Europe/Zurich',
+          startDate: today,
+          endDate: futureDate2,
+          fetchedAt: new Date().toISOString(),
+          totalSlots: isEros ? 2 : 1,
+          nextSlot: {
+            date: firstDate,
+            startTime: `${firstDate}T${firstTime}:00+01:00`,
+            time: firstTime,
+          },
+          days,
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    const heroBadge = page.getByTestId('availability-studio').first();
+    await expect(heroBadge).toBeVisible();
+    await expect(heroBadge).toContainText('12 freie Termine');
+    await expect(heroBadge).toContainText('13:30');
+
+    await page.locator('#barbers').scrollIntoViewIfNeeded();
+    const erosBadge = page.getByTestId('availability-barber-eros');
+    await erosBadge.scrollIntoViewIfNeeded();
+    await expect(erosBadge).toBeVisible();
+    await expect(erosBadge).toContainText('8 freie Termine');
+    await expect(erosBadge).toContainText('09:00');
+
+    await erosBadge.click();
+
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole('button', { name: /10:30/ })).toBeVisible();
+
+    await drawer.getByRole('button', { name: /10:30/ }).click();
+    const portalLink = drawer.getByTestId('booking-portal-cta');
+    await expect(portalLink).toHaveAttribute(
+      'href',
+      new RegExp(
+        `staff_id=kg807exysq8ze1p9&service_id=p8elzfyucg67fzpy&select_date=${expectedSelectDate}`
+      )
+    );
+  });
 });
 
 // ─── Dark / Light toggle & dual hero image swap ────────────────────────────

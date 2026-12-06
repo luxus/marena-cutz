@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { bookingDrawer } from '../lib/ui.svelte.js';
+  import { openBookingDrawer } from '../lib/ui.svelte.js';
 
   let {
     variant = 'primary',
@@ -7,12 +7,14 @@
     extraClass = '',
     label = 'Termin buchen',
     showArrow = true,
+    barberSlug = null,
   }: {
     variant?: 'primary' | 'secondary' | 'header' | 'inline';
     size?: 'xs' | 'sm' | 'md';
     extraClass?: string;
     label?: string;
     showArrow?: boolean;
+    barberSlug?: string | null;
   } = $props();
 
   const baseClass = $derived(
@@ -39,7 +41,7 @@
 <button
   type="button"
   aria-haspopup="dialog"
-  onclick={() => (bookingDrawer.open = true)}
+  onclick={() => openBookingDrawer({ barberSlug })}
   class="{baseClass} {sizeClass} {extraClass}"
 >
   <span>{label}</span>

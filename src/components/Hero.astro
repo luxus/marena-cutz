@@ -1,5 +1,6 @@
 ---
 import { Image } from 'emdash/ui';
+import AvailabilityBadge from './AvailabilityBadge.svelte';
 import BookingTrigger from './BookingTrigger.svelte';
 import LiveStatus from './LiveStatus.svelte';
 import type { StudioSiteData } from '../lib/cms';
@@ -126,6 +127,8 @@ const pricesCtaText: Record<string, string> = {
         >
           {hero.subheadline}
         </p>
+
+        <AvailabilityBadge client:idle locale={locale} variant="hero" />
 
         <div class="flex flex-col gap-2.5 sm:flex-row lg:flex-col xl:flex-row">
           <BookingTrigger client:idle label={ui.nav.book} extraClass="flex-1 justify-between" />

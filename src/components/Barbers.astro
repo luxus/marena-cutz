@@ -1,5 +1,6 @@
 ---
 import { Image } from 'emdash/ui';
+import AvailabilityBadge from './AvailabilityBadge.svelte';
 import BookingTrigger from './BookingTrigger.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
@@ -117,10 +118,22 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
                     {barber.bio}
                   </p>
                 )}
+
+                <AvailabilityBadge
+                  client:idle
+                  locale={locale}
+                  barberSlug={barber.slug}
+                  variant="barber"
+                />
               </div>
 
               <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-5">
-                <BookingTrigger client:visible size="sm" label={ui.barbers.bookWith(barber.name)} />
+                <BookingTrigger
+                  client:visible
+                  size="sm"
+                  barberSlug={barber.slug}
+                  label={ui.barbers.bookWith(barber.name)}
+                />
                 <a
                   href="#preise"
                   class="font-mono-num text-[11px] uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-on-surface"
