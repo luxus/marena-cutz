@@ -20,6 +20,7 @@ const locCopy: Record<
   string,
   {
     manifestoHeadline: string;
+    milestones: Array<{ period: string; label: string }>;
     locationHeading: string;
     entranceLabel: string;
     parkingLabel: string;
@@ -28,7 +29,12 @@ const locCopy: Record<
   }
 > = {
   de: {
-    manifestoHeadline: 'Kein Zufall. Nur Qualität.',
+    manifestoHeadline: 'Seit 2025 in Bülach.',
+    milestones: [
+      { period: '2025', label: 'Studio-Eröffnung' },
+      { period: 'Herbst 2025', label: 'Erster Angestellter' },
+      { period: 'Sommer 2026', label: 'Verstärkung durch Eros' },
+    ],
     locationHeading: 'Standort & Anfahrt',
     entranceLabel: 'Eingang',
     parkingLabel: 'Parkplätze',
@@ -36,7 +42,12 @@ const locCopy: Record<
     mapsCta: 'In Google Maps öffnen',
   },
   en: {
-    manifestoHeadline: 'No guesswork. Pure craft.',
+    manifestoHeadline: 'In Bülach since 2025.',
+    milestones: [
+      { period: '2025', label: 'Studio opened' },
+      { period: 'Autumn 2025', label: 'First employee' },
+      { period: 'Summer 2026', label: 'Joined by Eros' },
+    ],
     locationHeading: 'Location & Directions',
     entranceLabel: 'Entrance',
     parkingLabel: 'Parking',
@@ -44,7 +55,12 @@ const locCopy: Record<
     mapsCta: 'Open in Google Maps',
   },
   fr: {
-    manifestoHeadline: 'Aucun hasard. Juste la qualité.',
+    manifestoHeadline: 'À Bülach depuis 2025.',
+    milestones: [
+      { period: '2025', label: 'Ouverture du studio' },
+      { period: 'Automne 2025', label: 'Premier collaborateur' },
+      { period: 'Été 2026', label: 'Renfort avec Eros' },
+    ],
     locationHeading: 'Accès & Studio',
     entranceLabel: 'Entrée',
     parkingLabel: 'Parking',
@@ -52,7 +68,12 @@ const locCopy: Record<
     mapsCta: 'Ouvrir dans Google Maps',
   },
   it: {
-    manifestoHeadline: 'Nessun caso. Solo qualità.',
+    manifestoHeadline: 'A Bülach dal 2025.',
+    milestones: [
+      { period: '2025', label: 'Apertura studio' },
+      { period: 'Autunno 2025', label: 'Primo collaboratore' },
+      { period: 'Estate 2026', label: 'Rinforzo con Eros' },
+    ],
     locationHeading: 'Posizione & Indicazioni',
     entranceLabel: 'Ingresso',
     parkingLabel: 'Parcheggi',
@@ -85,6 +106,22 @@ const copy = locCopy[locale] ?? locCopy.de;
           {about.text}
         </p>
 
+        <dl
+          class="grid grid-cols-1 gap-px border border-outline-variant bg-outline-variant sm:grid-cols-3"
+          data-testid="about-milestones"
+        >
+          {
+            copy.milestones.map((item) => (
+              <div class="bg-surface px-4 py-3">
+                <dt class="font-mono-num text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
+                  {item.period}
+                </dt>
+                <dd class="mt-1 text-xs font-medium text-on-surface">{item.label}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
         <div class="border border-outline-variant bg-surface">
           <div
             class="flex items-center justify-between gap-4 border-b border-outline-variant px-5 py-3.5"
@@ -116,7 +153,7 @@ const copy = locCopy[locale] ?? locCopy.de;
         </div>
       </div>
 
-      <div class="scroll-reveal lg:col-span-6">
+      <div id="oeffnungszeiten" class="scroll-reveal lg:col-span-6 scroll-mt-24">
         <OpeningHours
           client:load
           openingHours={about.openingHours}

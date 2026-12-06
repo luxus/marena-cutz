@@ -1,6 +1,6 @@
 <script lang="ts">
   import { getSwissOpeningStatus, type OpeningHourItem } from '../lib/hours';
-  import type { SiteLocale } from '../lib/i18n';
+  import { localePath, type SiteLocale } from '../lib/i18n';
 
   let {
     openingHours,
@@ -22,10 +22,11 @@
   });
 
   const status = $derived(getSwissOpeningStatus(openingHours, now, locale));
+  const hoursHref = $derived(`${localePath(locale, '/')}#oeffnungszeiten`);
 </script>
 
 <a
-  href="#standort"
+  href={hoursHref}
   class="inline-flex items-center gap-2 font-mono-num text-[11px] uppercase tracking-[0.11em] text-on-surface-variant transition-colors hover:text-on-surface"
   title={`Studio Status (Europe/Zurich): ${status.label} · ${status.sublabel}`}
 >

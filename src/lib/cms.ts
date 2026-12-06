@@ -56,6 +56,12 @@ export interface ResolvedImageRef {
   cmsImage: EmDashImageValue | null;
 }
 
+export interface BarberGalleryItem {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface StudioBarber {
   slug: string;
   staffId?: string;
@@ -65,6 +71,7 @@ export interface StudioBarber {
   order: number;
   bio: string;
   image: ResolvedImageRef;
+  gallery: BarberGalleryItem[];
   services: BarberServiceRow[];
   edit?: EditProxy;
 }
@@ -209,7 +216,7 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
       'Marena Cutz in Bülach — Clean Cuts, Sharp Fades, Beard Styling & Perms at Kasernenstrasse 4.',
     aboutTitle: 'About',
     aboutText:
-      'Details make the difference. Every cut sits right: seamless fades, clean lines and a look tailored to you. No guesswork. Pure craft.',
+      'Marena Cutz opened its doors at Kasernenstrasse 4 in Bülach in 2025 — starting with a single chair and a clear focus on sharp, deliberate craft. Our first employee joined in autumn 2025, followed by Eros in summer 2026 to grow the team.',
     openingHours: [
       { day: 'Monday', hours: 'Closed' },
       { day: 'Tuesday', hours: '09:00–19:00' },
@@ -276,7 +283,7 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
       'Marena Cutz à Bülach — Coupes nettes, dégradés précis, barbe & permanentes à Kasernenstrasse 4.',
     aboutTitle: 'À propos',
     aboutText:
-      'Le souci du détail fait toute la différence. Chaque coupe est maîtrisée : dégradés propres, contours précis et un style qui vous correspond.',
+      'Marena Cutz a ouvert ses portes en 2025 à la Kasernenstrasse 4 à Bülach — avec un premier fauteuil et l’exigence d’une coupe nette à chaque passage. Le premier collaborateur a rejoint le studio à l’automne 2025, puis Eros est venu renforcer l’équipe à l’été 2026.',
     openingHours: [
       { day: 'Lundi', hours: 'Fermé' },
       { day: 'Mardi', hours: '09:00–19:00' },
@@ -344,7 +351,7 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
       'Marena Cutz a Bülach — Tagli precisi, fade puliti, barba e permanenti in Kasernenstrasse 4.',
     aboutTitle: 'Lo Studio',
     aboutText:
-      'I dettagli fanno la differenza. Ogni taglio è curato al millimetro: sfumature pulite, contorni precisi e uno stile pensato per te.',
+      'Marena Cutz ha aperto le porte nel 2025 in Kasernenstrasse 4 a Bülach — iniziato con una poltrona e l’obiettivo di curare ogni taglio al millimetro. Nell’autunno 2025 si è unito il primo collaboratore e nell’estate 2026 è arrivato Eros a rafforzare il team.',
     openingHours: [
       { day: 'Lunedì', hours: 'Chiuso' },
       { day: 'Martedì', hours: '09:00–19:00' },
@@ -479,6 +486,57 @@ function inferServiceFallbackImage(canonicalName: string): string {
 const DARK_HERO_FALLBACK = '/images/salon-hero-new.png';
 const LIGHT_HERO_FALLBACK = '/images/about-salon-hero.png';
 
+const LEGACY_ABOUT_TEXTS = new Set([
+  'Details machen den Unterschied. Jeder Cut sitzt: saubere Übergänge, klare Konturen und ein Look, der zu dir passt. Kein Zufall. Nur Qualität.',
+  'Details make the difference. Every cut sits right: seamless fades, clean lines and a look tailored to you. No guesswork. Pure craft.',
+  'Le souci du détail fait toute la différence. Chaque coupe est maîtrisée : dégradés propres, contours précis et un style qui vous correspond.',
+  'I dettagli fanno la differenza. Ogni taglio è curato al millimetro: sfumature pulite, contorni precisi e uno stile pensato per te.',
+]);
+
+interface RawGalleryEntry {
+  image?: EmDashImageValue | string | null;
+  caption?: string | null;
+}
+
+function resolveBarberGallery(
+  rawGallery: readonly RawGalleryEntry[] | null | undefined,
+  fallbackGallery: readonly BarberGalleryItem[],
+  barberName: string,
+  getPublicMediaUrl?: (storageKey: string) => string
+): BarberGalleryItem[] {
+  const resolved: BarberGalleryItem[] = [];
+  for (const item of rawGallery ?? []) {
+    const caption = item.caption?.trim() || undefined;
+    if (typeof item.image === 'string') {
+      const src = item.image.trim();
+      if (src) {
+        resolved.push({
+          src,
+          alt: caption ? `${barberName} — ${caption}` : barberName,
+          caption,
+        });
+      }
+      continue;
+    }
+    if (isValidImageValue(item.image)) {
+      const imgRef = resolveImage(
+        item.image,
+        '',
+        caption ? `${barberName} — ${caption}` : barberName,
+        getPublicMediaUrl
+      );
+      if (imgRef.src) {
+        resolved.push({
+          src: imgRef.src,
+          alt: imgRef.alt,
+          caption,
+        });
+      }
+    }
+  }
+  return resolved.length > 0 ? resolved : [...fallbackGallery];
+}
+
 export async function loadSiteData(
   locale: SiteLocale = DEFAULT_LOCALE,
   getPublicMediaUrl?: (storageKey: string) => string
@@ -538,6 +596,11 @@ export async function loadSiteData(
     .sort((a, b) => (a.order || 0) - (b.order || 0))
     .map((b, idx) => {
       const slug = b.name.toLowerCase().replace(/\s+/g, '-');
+      const fallbackGallery: BarberGalleryItem[] = (b.gallery || []).map((g) => ({
+        src: g.image,
+        alt: g.caption ? `${b.name} — ${g.caption}` : b.name,
+        caption: g.caption || undefined,
+      }));
       return {
         slug,
         staffId: b.staffId,
@@ -547,6 +610,7 @@ export async function loadSiteData(
         order: b.order || idx + 1,
         bio: tr?.barberBios[slug] ?? b.about ?? '',
         image: resolveImage(null, b.image || '/images/angelo.jpg', b.name, getPublicMediaUrl),
+        gallery: fallbackGallery,
         services: (b.services || []).map((svc) => ({
           serviceId: svc.serviceId,
           name: tr?.serviceNames[svc.name] ?? svc.name,
@@ -636,9 +700,15 @@ export async function loadSiteData(
     const defaultBarberMediaBySlug = new Map(
       defaultBarbers.map((b) => [
         b.id,
-        { portrait: b.data.portrait, fallback: b.data.fallback_image },
+        {
+          portrait: b.data.portrait,
+          fallback: b.data.fallback_image,
+          gallery: (b.data as { gallery?: readonly RawGalleryEntry[] | null }).gallery,
+        },
       ])
     );
+
+    const fallbackGalleryBySlug = new Map(fallbackBarbers.map((b) => [b.slug, b.gallery] as const));
 
     const barbers: StudioBarber[] =
       cmsBarbers.length > 0
@@ -655,6 +725,11 @@ export async function loadSiteData(
                 sharedMedia?.fallback ||
                 (slugKey.includes('eros') ? '/images/eros.jpg' : '/images/angelo.jpg');
               const cmsStaffId = (d as { staff_id?: string | null }).staff_id;
+              const rawGallery =
+                (d as { gallery?: readonly RawGalleryEntry[] | null }).gallery ??
+                sharedMedia?.gallery;
+              const localGalleryFallback =
+                fallbackGalleryBySlug.get(entry.id) ?? fallbackGalleryBySlug.get(slugKey) ?? [];
               return {
                 slug: entry.id,
                 staffId: cmsStaffId || localBarberBySlug.get(entry.id)?.staffId,
@@ -667,6 +742,12 @@ export async function loadSiteData(
                   (d.portrait as EmDashImageValue | null | undefined) ??
                     (sharedMedia?.portrait as EmDashImageValue | null | undefined),
                   fallbackImg,
+                  d.name,
+                  getPublicMediaUrl
+                ),
+                gallery: resolveBarberGallery(
+                  rawGallery,
+                  localGalleryFallback,
                   d.name,
                   getPublicMediaUrl
                 ),
@@ -734,6 +815,7 @@ export async function loadSiteData(
                     (sharedMedia?.image as EmDashImageValue | null | undefined),
                   d.fallback_image ||
                     sharedMedia?.fallback ||
+                    fallbackSocial[idx]?.image.src ||
                     '/images/instagram-dxjdicbjld0-browser.jpg',
                   d.title,
                   getPublicMediaUrl
@@ -805,7 +887,10 @@ export async function loadSiteData(
       },
       about: {
         title: cfg?.about_title || tr?.aboutTitle || localAbout.title,
-        text: cfg?.about_text || tr?.aboutText || localAbout.text,
+        text:
+          cfg?.about_text && !LEGACY_ABOUT_TEXTS.has(cfg.about_text.trim())
+            ? cfg.about_text
+            : (tr?.aboutText ?? localAbout.text),
         openingHours:
           cfg?.opening_hours && cfg.opening_hours.length > 0
             ? cfg.opening_hours

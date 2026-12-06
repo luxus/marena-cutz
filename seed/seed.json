@@ -142,6 +142,18 @@
           "translatable": false
         },
         {
+          "slug": "gallery",
+          "label": "Galerie-Fotos",
+          "type": "repeater",
+          "translatable": false,
+          "validation": {
+            "subFields": [
+              { "slug": "image", "label": "Foto", "type": "image" },
+              { "slug": "caption", "label": "Beschreibung", "type": "string" }
+            ]
+          }
+        },
+        {
           "slug": "services",
           "label": "Preise & Services",
           "type": "repeater",
@@ -233,7 +245,7 @@
           "subheadline": "Präzise Fades, klare Konturen, Dauerwellen und Styles — direkt im Studio in Bülach.",
           "show_hero_subheadline": false,
           "about_title": "Über uns",
-          "about_text": "Details machen den Unterschied. Jeder Cut sitzt: saubere Übergänge, klare Konturen und ein Look, der zu dir passt. Kein Zufall. Nur Qualität.",
+          "about_text": "Marena Cutz öffnete 2025 an der Kasernenstrasse 4 in Bülach seine Türen — gestartet mit einem Stuhl und dem Anspruch, jeden Cut sauber auf den Punkt zu bringen. Bereits im Herbst 2025 stiess der erste Angestellte zum Studio, und im Sommer 2026 folgte mit Eros die nächste Verstärkung fürs Team.",
           "owner": "Angelo Marena",
           "address": "Kasernenstrasse 4",
           "zip_city": "8180 Bülach",
@@ -284,7 +296,7 @@
           "subheadline": "Precision fades, sharp lines, perms and styling — right in the studio in Bülach.",
           "show_hero_subheadline": false,
           "about_title": "About",
-          "about_text": "Details make the difference. Every cut sits right: seamless fades, clean lines and a look tailored to you. No guesswork. Pure craft.",
+          "about_text": "Marena Cutz opened its doors at Kasernenstrasse 4 in Bülach in 2025 — starting with a single chair and a clear focus on sharp, deliberate craft. Our first employee joined in autumn 2025, followed by Eros in summer 2026 to grow the team.",
           "owner": "Angelo Marena",
           "address": "Kasernenstrasse 4",
           "zip_city": "8180 Bülach",
@@ -335,7 +347,7 @@
           "subheadline": "Dégradés précis, contours nets, permanentes et styling — au studio à Bülach.",
           "show_hero_subheadline": false,
           "about_title": "À propos",
-          "about_text": "Le souci du détail fait toute la différence. Chaque coupe est maîtrisée : dégradés propres, contours précis et un style qui vous correspond.",
+          "about_text": "Marena Cutz a ouvert ses portes en 2025 à la Kasernenstrasse 4 à Bülach — avec un premier fauteuil et l’exigence d’une coupe nette à chaque passage. Le premier collaborateur a rejoint le studio à l’automne 2025, puis Eros est venu renforcer l’équipe à l’été 2026.",
           "owner": "Angelo Marena",
           "address": "Kasernenstrasse 4",
           "zip_city": "8180 Bülach",
@@ -386,7 +398,7 @@
           "subheadline": "Sfumature precise, contorni netti, permanenti e styling — direttamente in studio a Bülach.",
           "show_hero_subheadline": false,
           "about_title": "Lo Studio",
-          "about_text": "I dettagli fanno la differenza. Ogni taglio è curato al millimetro: sfumature pulite, contorni precisi e uno stile pensato per te.",
+          "about_text": "Marena Cutz ha aperto le porte nel 2025 in Kasernenstrasse 4 a Bülach — iniziato con una poltrona e l’obiettivo di curare ogni taglio al millimetro. Nell’autunno 2025 si è unito il primo collaboratore e nell’estate 2026 è arrivato Eros a rafforzare il team.",
           "owner": "Angelo Marena",
           "address": "Kasernenstrasse 4",
           "zip_city": "8180 Bülach",

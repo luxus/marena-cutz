@@ -4,6 +4,24 @@
   "image": "/images/angelo.jpg",
   "order": 1,
   "about": "Mit jahrelanger Erfahrung und dem Auge fürs Detail sorgt Angelo für präzise Schnitte und perfekte Fades. Ein Master Barber, der sein Handwerk versteht.",
+  "gallery": [
+    {
+      "image": "/images/instagram-dxjdicbjld0-browser.jpg",
+      "caption": "Clean Crop Fade"
+    },
+    {
+      "image": "/images/tiktok-7559314663998278934.jpg",
+      "caption": "Sharp Taper Fade"
+    },
+    {
+      "image": "/images/tiktok-7573325880508927254.jpg",
+      "caption": "Blonde Strähnen & Taper"
+    },
+    {
+      "image": "/images/instagram-dxbxnz7jefd-browser.jpg",
+      "caption": "Dauerwelle & Texture Cut"
+    }
+  ],
   "services": [
     {
       "serviceId": "u7jk5evrqos611wh",

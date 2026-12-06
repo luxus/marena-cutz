@@ -1,6 +1,6 @@
 ---
 title: Über uns
-text: 'Details machen den Unterschied. Jeder Cut sitzt: saubere Übergänge, klare Konturen und ein Look, der zu dir passt. Kein Zufall. Nur Qualität.'
+text: 'Marena Cutz öffnete 2025 an der Kasernenstrasse 4 in Bülach seine Türen — gestartet mit einem Stuhl und dem Anspruch, jeden Cut sauber auf den Punkt zu bringen. Bereits im Herbst 2025 stiess der erste Angestellte zum Studio, und im Sommer 2026 folgte mit Eros die nächste Verstärkung fürs Team.'
 openingHours:
   - day: Montag
     hours: Geschlossen

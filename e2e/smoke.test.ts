@@ -21,8 +21,14 @@ test.describe('Homepage', () => {
     const opacity = await headline.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
     expect(opacity).toBeGreaterThan(0.9);
 
-    // Hero subheadline is disabled by default and Termin + Preise buttons are stacked vertically
+    // Hero subheadline is disabled by default, eyebrow is orange, 2nd headline line is teal, and buttons stack vertically
     await expect(hero).not.toContainText('Präzise Fades, klare Konturen');
+    await expect(hero.locator('span', { hasText: 'Bülach · Kasernenstrasse 4' })).toHaveClass(
+      /text-accent/
+    );
+    await expect(hero.locator('h1 span', { hasText: 'Sharp Fades.' })).toHaveClass(
+      /text-chair-teal/
+    );
     const heroTerminBox = await hero.getByTestId('availability-studio').boundingBox();
     const heroPreiseBox = await hero.getByRole('link', { name: /preise ab/i }).boundingBox();
     expect(heroTerminBox).not.toBeNull();
@@ -30,13 +36,39 @@ test.describe('Homepage', () => {
     expect(heroTerminBox!.y + heroTerminBox!.height).toBeLessThanOrEqual(heroPreiseBox!.y + 1);
   });
 
-  test('core sections and visible barber prices render upfront', async ({ page }) => {
+  test('core sections, header social links, gallery images, and origin story render cleanly', async ({
+    page,
+  }) => {
     await page.goto('/');
     await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('header a[href*="instagram.com"]')).toHaveCount(1);
+    await expect(page.locator('header a[href*="tiktok.com"]')).toHaveCount(1);
+    await expect(page.locator('header a[href$="#oeffnungszeiten"]').first()).toHaveAttribute(
+      'href',
+      '/#oeffnungszeiten'
+    );
+    await expect(page.locator('#oeffnungszeiten')).toBeVisible();
+
     await expect(page.locator('#preise')).toBeVisible();
+    // Standalone CHF pill next to Nur Barzahlung möglich was removed
+    await expect(
+      page.locator('#preise > div > div').first().locator('span', { hasText: /^CHF$/ })
+    ).toHaveCount(0);
+
     await expect(page.locator('#cuts')).toBeVisible();
+    await page.locator('#cuts').scrollIntoViewIfNeeded();
+    const cutImages = page.locator('#cuts .grid img');
+    await expect(cutImages).toHaveCount(6);
+    for (let i = 0; i < 6; i++) {
+      await expect(cutImages.nth(i)).toBeVisible();
+    }
+
     await expect(page.locator('#barbers')).toBeVisible();
     await expect(page.locator('#ueber')).toBeVisible();
+    await expect(page.locator('#ueber')).toContainText('2025');
+    await expect(page.locator('#ueber')).toContainText('Herbst 2025');
+    await expect(page.locator('#ueber')).toContainText('Eros');
+    await expect(page.locator('#ueber')).toContainText('Sommer 2026');
     await expect(page.locator('#standort')).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
 
@@ -46,6 +78,30 @@ test.describe('Homepage', () => {
     await expect(page.locator('#preise')).toContainText('Dauerwelle inkl. Haarschnitt');
     await expect(page.locator('#preise')).toContainText('Eros');
     await expect(page.locator('#preise')).toContainText('35 CHF');
+  });
+
+  test('barber 3-photo mini carousel opens gallery drawer cleanly', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#barbers').scrollIntoViewIfNeeded();
+
+    const angeloTrigger = page.getByTestId('barber-gallery-trigger-angelo');
+    await expect(angeloTrigger).toBeVisible();
+    const angeloCard = angeloTrigger.locator('..');
+    await expect(angeloCard.getByTestId('barber-mini-carousel-thumb')).toHaveCount(3);
+    await expect(page.getByTestId('barber-gallery-trigger-eros')).toBeVisible();
+
+    await angeloTrigger.click();
+
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toBeVisible();
+    await expect(drawer.locator('h2')).toContainText('Angelo — Galerie');
+    await expect(drawer.getByTestId('gallery-photo-counter')).toHaveText('1 / 4');
+
+    await drawer.getByTestId('gallery-next-btn').click();
+    await expect(drawer.getByTestId('gallery-photo-counter')).toHaveText('2 / 4');
+
+    await page.getByRole('button', { name: /galerie schliessen/i }).click();
+    await expect(drawer).not.toBeVisible();
   });
 });
 
@@ -302,8 +358,17 @@ test.describe('Booking and parking drawers', () => {
 
     const heroBadge = page.getByTestId('availability-studio').first();
     await expect(heroBadge).toBeVisible();
-    await expect(heroBadge).toContainText('Über 10 freie Termine');
+    await expect(heroBadge).toContainText('Termin buchen');
+    await expect(heroBadge).toContainText('Über 10 verfügbar, nächster am');
     await expect(heroBadge).toContainText('13:30');
+    const heroLineHeightRatio = await heroBadge
+      .getByTestId('hero-availability-line')
+      .evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const lh = parseFloat(cs.lineHeight) || 16;
+        return el.getBoundingClientRect().height / lh;
+      });
+    expect(heroLineHeightRatio).toBeLessThan(1.6);
 
     await page.locator('#barbers').scrollIntoViewIfNeeded();
     const erosBadge = page.getByTestId('availability-barber-eros');
@@ -326,8 +391,15 @@ test.describe('Booking and parking drawers', () => {
     await acceptBtn.click();
 
     await expect(drawer.locator('h2')).toContainText('Termin wählen');
+    await expect(drawer).not.toContainText('Nur Barzahlung möglich');
     await expect(drawer.getByTestId('drawer-barber-angelo')).toContainText('13:30');
     await expect(drawer.getByTestId('drawer-barber-eros')).toContainText('09:00');
+    await expect(
+      drawer.getByTestId('drawer-barber-angelo').locator('[data-chair-accent="teal"]')
+    ).toHaveClass(/bg-chair-teal/);
+    await expect(
+      drawer.getByTestId('drawer-barber-eros').locator('[data-chair-accent="orange"]')
+    ).toHaveClass(/bg-chair-orange/);
     await expect(drawer.getByRole('button', { name: /10:30/ })).toBeVisible();
 
     await drawer.getByRole('button', { name: /10:30/ }).click();

@@ -55,8 +55,8 @@ export function initScrollReveals(): void {
       });
     },
     {
-      threshold: 0.12,
-      rootMargin: '0px 0px -40px 0px',
+      threshold: 0.05,
+      rootMargin: '0px 0px 40px 0px',
     }
   );
 
@@ -67,7 +67,7 @@ export function initScrollReveals(): void {
     }
   });
 
-  // Safety net: after 2.5s reveal anything still hidden so content is never invisible
+  // Safety net: after 1.2s reveal anything still hidden so content is never invisible
   // (handles headless browsers, anchor-link arrivals, and very fast scrolls)
   const safetyTid = setTimeout(() => {
     revealEls.forEach((el) => {
@@ -77,7 +77,7 @@ export function initScrollReveals(): void {
         observer.unobserve(el);
       }
     });
-  }, 2500);
+  }, 1200);
 
   // Cleanup on unload (good hygiene)
   window.addEventListener(

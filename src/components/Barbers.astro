@@ -1,6 +1,7 @@
 ---
 import { Image } from 'emdash/ui';
 import AvailabilityBadge from './AvailabilityBadge.svelte';
+import BarberGalleryTrigger from './BarberGalleryTrigger.svelte';
 import BookingTrigger from './BookingTrigger.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
@@ -67,7 +68,7 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
         barbers.map((barber) => (
           <article class="scroll-reveal group flex flex-col bg-surface">
             <div
-              class="aspect-[4/5] w-full overflow-hidden border-b border-outline-variant bg-surface-subtle"
+              class="media-fill aspect-[4/5] w-full overflow-hidden border-b border-outline-variant bg-surface-subtle"
               {...barber.edit?.portrait}
             >
               {barber.image.cmsImage ? (
@@ -125,6 +126,17 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
                   barberSlug={barber.slug}
                   variant="barber"
                 />
+
+                {barber.gallery.length > 0 && (
+                  <BarberGalleryTrigger
+                    client:idle
+                    barberSlug={barber.slug}
+                    barberName={barber.name}
+                    chairAccent={barber.chairAccent}
+                    items={barber.gallery}
+                    openLabel={ui.barbers.galleryOpen(barber.gallery.length)}
+                  />
+                )}
               </div>
 
               <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-5">

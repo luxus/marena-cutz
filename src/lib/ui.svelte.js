@@ -23,3 +23,20 @@ export function openBookingDrawer(opts = {}) {
 }
 
 export const parkingDrawer = $state({ open: false });
+
+/** @type {{ open: boolean; barberSlug: string | null; initialIndex: number }} */
+export const galleryDrawer = $state({
+  open: false,
+  barberSlug: null,
+  initialIndex: 0,
+});
+
+/**
+ * @param {string} barberSlug
+ * @param {number} [initialIndex]
+ */
+export function openGalleryDrawer(barberSlug, initialIndex = 0) {
+  galleryDrawer.barberSlug = barberSlug;
+  galleryDrawer.initialIndex = Math.max(0, initialIndex);
+  galleryDrawer.open = true;
+}

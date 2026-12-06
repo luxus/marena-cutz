@@ -29,6 +29,7 @@ if (Astro.cache?.enabled) {
 
 const { settings, booking, barbers } = data;
 const inquiryTargets = collectInquiryServiceTargets(barbers);
+const barberAccents = Object.fromEntries(barbers.map((b) => [b.slug, b.chairAccent]));
 const renderedLocal = legal.localEntry ? await render(legal.localEntry) : null;
 const LocalContent = renderedLocal?.Content;
 const basePath = `/${slug}/`;
@@ -119,6 +120,7 @@ const basePath = `/${slug}/`;
     contactEmail={settings.email}
     inquiryServiceIds={inquiryTargets.ids}
     inquiryServiceNames={inquiryTargets.names}
+    {barberAccents}
     drawerTitle={booking.title}
     paymentNote={booking.paymentNote}
     availabilityTitle={booking.availabilityTitle}

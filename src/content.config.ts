@@ -33,6 +33,11 @@ const paymentMethodSchema = z.object({
   enabled: z.boolean().optional().default(true),
 });
 
+const galleryItemSchema = z.object({
+  image: z.string(),
+  caption: z.string().optional().default(''),
+});
+
 // ─── Collections ──────────────────────────────────────────────────────────
 
 const barbers = defineCollection({
@@ -45,6 +50,7 @@ const barbers = defineCollection({
     about: z.string().optional().default(''),
     order: z.number().optional().default(0),
     enabled: z.boolean().optional().default(true),
+    gallery: z.array(galleryItemSchema).optional().default([]),
     services: z.array(serviceSchema).optional().default([]),
   }),
 });

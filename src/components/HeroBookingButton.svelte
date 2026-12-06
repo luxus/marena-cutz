@@ -6,13 +6,14 @@
 
   let {
     locale = DEFAULT_LOCALE,
-    label = 'Termin',
+    label = undefined,
   }: {
     locale?: SiteLocale;
     label?: string;
   } = $props();
 
   const ui = $derived(getUiStrings(locale));
+  const displayLabel = $derived(label ?? ui.booking.bookButtonTitle);
 
   $effect(() => {
     void ensureSummary(locale);
@@ -41,30 +42,20 @@
       barberSlug: targetSlug,
       date: summary?.nextSlot?.date ?? null,
     })}
-  class="btn-arch-primary w-full flex-col !items-stretch !gap-0 !py-3.5 !px-5 text-left"
+  class="btn-arch-primary w-full flex-col !items-stretch !gap-1 !py-3 !px-5 text-left"
   data-testid="availability-studio"
 >
   <span class="flex w-full items-center justify-between gap-3">
-    <span>{label}</span>
+    <span>{displayLabel}</span>
     <span aria-hidden="true">↗</span>
   </span>
 
   {#if summary}
     <span
-      class="mt-2 pt-2 border-t border-current/25 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] font-medium tracking-[0.08em] opacity-95"
+      class="block w-full truncate font-sans text-[11px] font-medium normal-case tracking-normal opacity-90"
+      data-testid="hero-availability-line"
     >
-      <span class="inline-flex items-center gap-1.5">
-        <span class="h-1.5 w-1.5 shrink-0 bg-current" aria-hidden="true"></span>
-        <span>
-          {summary.totalSlots > 0 ? ui.booking.slotsCount(summary.totalSlots) : ui.booking.noSlots}
-        </span>
-      </span>
-
-      {#if nextLabel}
-        <span>
-          {ui.booking.nextSlotShort}: {nextLabel}
-        </span>
-      {/if}
+      {ui.booking.heroAvailabilityLine(summary.totalSlots, nextLabel)}
     </span>
   {/if}
 </button>

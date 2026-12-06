@@ -26,6 +26,7 @@
     contactEmail = 'marenacutz@gmail.com',
     inquiryServiceIds = [],
     inquiryServiceNames = [],
+    barberAccents = {},
     locale = DEFAULT_LOCALE,
     drawerTitle = 'Wichtige Hinweise zur Terminbuchung',
     paymentNote = '',
@@ -41,6 +42,7 @@
     contactEmail?: string;
     inquiryServiceIds?: string[];
     inquiryServiceNames?: string[];
+    barberAccents?: Record<string, 'orange' | 'tangerine' | 'teal' | 'pink'>;
     locale?: SiteLocale;
     drawerTitle?: string;
     paymentNote?: string;
@@ -146,6 +148,26 @@
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
     return m === 0 ? `${h}h` : `${h}h ${m}m`;
+  }
+
+  function resolveChairAccent(
+    slugHint: string,
+    displayName: string
+  ): 'orange' | 'tangerine' | 'teal' | 'pink' {
+    const key = slugHint.trim().toLowerCase();
+    const explicit = barberAccents[key];
+    if (explicit) return explicit;
+    const lower = `${key} ${displayName.toLowerCase()}`;
+    if (lower.includes('eros')) return 'orange';
+    if (lower.includes('pink')) return 'pink';
+    return 'teal';
+  }
+
+  function getChairSquareClass(slugHint: string, displayName: string): string {
+    const accent = resolveChairAccent(slugHint, displayName);
+    if (accent === 'teal') return 'bg-chair-teal';
+    if (accent === 'pink') return 'bg-chair-pink';
+    return 'bg-chair-orange';
   }
 
   function resolveInitialService(
@@ -348,28 +370,6 @@
   {:else}
     <!-- Step 2: Interaktiver Kalender & Uhrzeiten -->
     <div class="space-y-4">
-      {#if paymentNote}
-        <div
-          class="flex items-center justify-between gap-3 border border-accent/40 bg-accent-soft px-4 py-3"
-        >
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="h-2 w-2 bg-accent shrink-0" aria-hidden="true"></span>
-            <p
-              class="font-mono-num text-xs font-semibold uppercase tracking-[0.06em] text-on-surface"
-            >
-              {paymentNote}
-            </p>
-          </div>
-          <button
-            type="button"
-            onclick={() => (policyAccepted = false)}
-            class="font-mono-num text-[10px] uppercase tracking-[0.1em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface shrink-0 cursor-pointer"
-          >
-            {ui.booking.backToPoliciesLabel}
-          </button>
-        </div>
-      {/if}
-
       {#if bookingStore.catalogError || availabilityError}
         <div class="border border-error/50 bg-surface-subtle p-4 space-y-3">
           <p class="text-sm text-on-surface">{ui.booking.loadErrorLabel}</p>
@@ -383,12 +383,23 @@
       {:else if staffList.length > 0}
         <!-- Barber selector with next slot on 2nd line -->
         <div class="space-y-2">
-          <span class="text-studio-kicker block text-on-surface-variant">
-            {ui.booking.barberLabel}
-          </span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-studio-kicker block text-on-surface-variant">
+              {ui.booking.barberLabel}
+            </span>
+            <button
+              type="button"
+              onclick={() => (policyAccepted = false)}
+              class="font-mono-num text-[10px] uppercase tracking-[0.1em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface shrink-0 cursor-pointer"
+            >
+              {ui.booking.backToPoliciesLabel}
+            </button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {#each staffList as member (member.id)}
               {@const active = selectedStaff?.id === member.id}
+              {@const chairAccent = resolveChairAccent(member.slugHint, member.displayName)}
+              {@const chairSquareClass = getChairSquareClass(member.slugHint, member.displayName)}
               {@const memberSummary = bookingStore.summary?.barbers.find(
                 (b) => b.staffId === member.id
               )}
@@ -404,7 +415,8 @@
                 <span class="flex w-full items-center justify-between gap-3">
                   <span class="flex items-center gap-2.5 min-w-0">
                     <span
-                      class="h-2 w-2 shrink-0 {active ? 'bg-accent' : 'bg-outline'}"
+                      class="h-2.5 w-2.5 shrink-0 {chairSquareClass}"
+                      data-chair-accent={chairAccent}
                       aria-hidden="true"
                     ></span>
                     <span

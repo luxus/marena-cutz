@@ -1,7 +1,9 @@
 ---
 import BookingTrigger from './BookingTrigger.svelte';
+import InstagramIcon from './InstagramIcon.astro';
 import LiveStatus from './LiveStatus.svelte';
 import Logo from './Logo.astro';
+import TikTokIcon from './TikTokIcon.astro';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings, localePath } from '../lib/i18n';
 
@@ -39,19 +41,38 @@ const homeHref = localePath(locale, '/');
 
     <nav
       aria-label={ui.nav.menuLabel}
-      class="hidden items-center gap-7 font-mono-num text-[11px] font-medium uppercase tracking-[0.12em] text-on-surface/85 lg:flex"
+      class="hidden items-center gap-5 xl:gap-7 font-mono-num text-[11px] font-medium uppercase tracking-[0.12em] text-on-surface/85 lg:flex"
     >
       <a href={`${homeHref}#preise`} class="transition-colors hover:text-accent">{ui.nav.prices}</a>
       <a href={`${homeHref}#barbers`} class="transition-colors hover:text-accent"
         >{ui.nav.barbers}</a
       >
+      <a href={`${homeHref}#cuts`} class="transition-colors hover:text-accent">{ui.nav.cuts}</a>
       <a href={`${homeHref}#standort`} class="transition-colors hover:text-accent"
         >{ui.nav.location}</a
       >
       <a href={`${homeHref}#ueber`} class="transition-colors hover:text-accent">{ui.nav.info}</a>
     </nav>
 
-    <div class="flex shrink-0 items-center gap-2.5 md:gap-3">
+    <div class="flex shrink-0 items-center gap-2 md:gap-2.5">
+      <a
+        href={settings.instagramUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={ui.social.instagramAria}
+        class="flex h-8 w-8 md:h-9 md:w-9 items-center justify-center border border-outline-variant bg-surface/80 text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface"
+      >
+        <InstagramIcon class="h-3.5 w-3.5" />
+      </a>
+      <a
+        href={settings.tiktokUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={ui.social.tiktokAria}
+        class="flex h-8 w-8 md:h-9 md:w-9 items-center justify-center border border-outline-variant bg-surface/80 text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface"
+      >
+        <TikTokIcon class="h-3.5 w-3.5" />
+      </a>
       <div class="hidden lg:block">
         <BookingTrigger client:media="(min-width: 1024px)" variant="header" label={ui.nav.book} />
       </div>

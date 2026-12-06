@@ -62,6 +62,7 @@ export interface UiStrings {
   nav: {
     prices: string;
     barbers: string;
+    cuts: string;
     location: string;
     info: string;
     book: string;
@@ -89,6 +90,12 @@ export interface UiStrings {
     bookWith: (name: string) => string;
     viewPrices: string;
     teamLabel: string;
+    galleryLabel: string;
+    galleryOpen: (count: number) => string;
+    galleryDrawerTitle: (name: string) => string;
+    galleryPrev: string;
+    galleryNext: string;
+    galleryCloseAria: string;
   };
   location: {
     eyebrow: string;
@@ -117,6 +124,8 @@ export interface UiStrings {
     directAction: string;
     externalLabel: string;
     slotsCount: (n: number) => string;
+    bookButtonTitle: string;
+    heroAvailabilityLine: (totalSlots: number, nextLabel: string | null) => string;
     nextSlotPrefix: string;
     nextSlotShort: string;
     noSlots: string;
@@ -172,6 +181,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     nav: {
       prices: 'Preise',
       barbers: 'Barbers',
+      cuts: 'Cuts',
       location: 'Standort',
       info: 'Über uns',
       book: 'Termin',
@@ -199,6 +209,12 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       bookWith: (name) => `Bei ${name} buchen`,
       viewPrices: 'Zu den Preisen',
       teamLabel: 'Barbers',
+      galleryLabel: 'Galerie',
+      galleryOpen: (count) => `Galerie (${count})`,
+      galleryDrawerTitle: (name) => `${name} — Galerie`,
+      galleryPrev: 'Vorheriges Foto',
+      galleryNext: 'Nächstes Foto',
+      galleryCloseAria: 'Galerie schliessen',
     },
     location: {
       eyebrow: 'Studio & Zeiten',
@@ -228,6 +244,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       externalLabel: 'Direktbuchung',
       slotsCount: (n) =>
         n > 10 ? 'Über 10 freie Termine' : n === 1 ? '1 freier Termin' : `${n} freie Termine`,
+      bookButtonTitle: 'Termin buchen',
+      heroAvailabilityLine: (totalSlots, nextLabel) =>
+        totalSlots <= 0
+          ? 'Aktuell ausgebucht'
+          : `${totalSlots > 10 ? 'Über 10 verfügbar' : totalSlots === 1 ? '1 verfügbar' : `${totalSlots} verfügbar`}${nextLabel ? `, nächster am ${nextLabel}` : ''}`,
       nextSlotPrefix: 'Nächster Termin',
       nextSlotShort: 'Nächster',
       noSlots: 'Aktuell ausgebucht',
@@ -284,6 +305,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     nav: {
       prices: 'Prices',
       barbers: 'Barbers',
+      cuts: 'Cuts',
       location: 'Location',
       info: 'About',
       book: 'Book',
@@ -311,6 +333,12 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       bookWith: (name) => `Book with ${name}`,
       viewPrices: 'View prices',
       teamLabel: 'Barbers',
+      galleryLabel: 'Gallery',
+      galleryOpen: (count) => `Gallery (${count})`,
+      galleryDrawerTitle: (name) => `${name} — Gallery`,
+      galleryPrev: 'Previous photo',
+      galleryNext: 'Next photo',
+      galleryCloseAria: 'Close gallery',
     },
     location: {
       eyebrow: 'Studio & Hours',
@@ -340,6 +368,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       externalLabel: 'Direct booking',
       slotsCount: (n) =>
         n > 10 ? 'Over 10 open slots' : n === 1 ? '1 open slot' : `${n} open slots`,
+      bookButtonTitle: 'Book appointment',
+      heroAvailabilityLine: (totalSlots, nextLabel) =>
+        totalSlots <= 0
+          ? 'Fully booked'
+          : `${totalSlots > 10 ? 'Over 10 open' : totalSlots === 1 ? '1 open' : `${totalSlots} open`}${nextLabel ? `, next ${nextLabel}` : ''}`,
       nextSlotPrefix: 'Next slot',
       nextSlotShort: 'Next',
       noSlots: 'Fully booked',
@@ -395,6 +428,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     nav: {
       prices: 'Tarifs',
       barbers: 'Barbers',
+      cuts: 'Cuts',
       location: 'Accès',
       info: 'À propos',
       book: 'Réserver',
@@ -422,6 +456,12 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       bookWith: (name) => `Réserver avec ${name}`,
       viewPrices: 'Voir les tarifs',
       teamLabel: 'Barbers',
+      galleryLabel: 'Galerie',
+      galleryOpen: (count) => `Galerie (${count})`,
+      galleryDrawerTitle: (name) => `${name} — Galerie`,
+      galleryPrev: 'Photo précédente',
+      galleryNext: 'Photo suivante',
+      galleryCloseAria: 'Fermer la galerie',
     },
     location: {
       eyebrow: 'Studio & Horaires',
@@ -455,6 +495,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
           : n === 1
             ? '1 créneau libre'
             : `${n} créneaux libres`,
+      bookButtonTitle: 'Prendre rendez-vous',
+      heroAvailabilityLine: (totalSlots, nextLabel) =>
+        totalSlots <= 0
+          ? 'Complet'
+          : `${totalSlots > 10 ? 'Plus de 10 libres' : totalSlots === 1 ? '1 libre' : `${totalSlots} libres`}${nextLabel ? `, prochain ${nextLabel}` : ''}`,
       nextSlotPrefix: 'Prochain créneau',
       nextSlotShort: 'Prochain',
       noSlots: 'Complet',
@@ -511,6 +556,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     nav: {
       prices: 'Prezzi',
       barbers: 'Barbers',
+      cuts: 'Cuts',
       location: 'Posizione',
       info: 'Studio',
       book: 'Prenota',
@@ -538,6 +584,12 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       bookWith: (name) => `Prenota con ${name}`,
       viewPrices: 'Vedi i prezzi',
       teamLabel: 'Barbers',
+      galleryLabel: 'Galleria',
+      galleryOpen: (count) => `Galleria (${count})`,
+      galleryDrawerTitle: (name) => `${name} — Galleria`,
+      galleryPrev: 'Foto precedente',
+      galleryNext: 'Foto successiva',
+      galleryCloseAria: 'Chiudi galleria',
     },
     location: {
       eyebrow: 'Studio & Orari',
@@ -567,6 +619,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       externalLabel: 'Prenotazione diretta',
       slotsCount: (n) =>
         n > 10 ? 'Oltre 10 posti liberi' : n === 1 ? '1 posto libero' : `${n} posti liberi`,
+      bookButtonTitle: 'Prenota appuntamento',
+      heroAvailabilityLine: (totalSlots, nextLabel) =>
+        totalSlots <= 0
+          ? 'Tutto esaurito'
+          : `${totalSlots > 10 ? 'Oltre 10 liberi' : totalSlots === 1 ? '1 libero' : `${totalSlots} liberi`}${nextLabel ? `, prossimo ${nextLabel}` : ''}`,
       nextSlotPrefix: 'Prossimo slot',
       nextSlotShort: 'Prossimo',
       noSlots: 'Tutto esaurito',

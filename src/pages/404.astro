@@ -13,6 +13,7 @@ const locale = ['en', 'fr', 'it'].includes(pathSeg ?? '') ? normalizeLocale(path
 const data = await loadSiteData(locale, Astro.locals.emdash?.getPublicMediaUrl);
 const { settings, booking, barbers } = data;
 const inquiryTargets = collectInquiryServiceTargets(barbers);
+const barberAccents = Object.fromEntries(barbers.map((b) => [b.slug, b.chairAccent]));
 const ui = getUiStrings(locale);
 ---
 
@@ -56,6 +57,7 @@ const ui = getUiStrings(locale);
     contactEmail={settings.email}
     inquiryServiceIds={inquiryTargets.ids}
     inquiryServiceNames={inquiryTargets.names}
+    {barberAccents}
     drawerTitle={booking.title}
     paymentNote={booking.paymentNote}
     availabilityTitle={booking.availabilityTitle}
