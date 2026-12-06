@@ -2,7 +2,7 @@
 import { Image } from 'emdash/ui';
 import BarberGalleryTrigger from './BarberGalleryTrigger.svelte';
 import HeroBookingButton from './HeroBookingButton.svelte';
-import type { StudioSiteData } from '../lib/cms';
+import type { ChairAccent, StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
 
 interface Props {
@@ -13,7 +13,7 @@ const { data } = Astro.props;
 const { locale, barbers } = data;
 const ui = getUiStrings(locale);
 
-function chairSquareClass(accent: 'orange' | 'tangerine' | 'teal' | 'pink'): string {
+function chairSquareClass(accent: ChairAccent): string {
   if (accent === 'teal') return 'bg-chair-teal';
   if (accent === 'pink') return 'bg-chair-pink';
   return 'bg-chair-orange';
@@ -65,7 +65,7 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
     >
       {
         barbers.map((barber) => (
-          <article class="scroll-reveal group flex flex-col bg-surface">
+          <article class="scroll-reveal group flex min-w-0 flex-col bg-surface">
             <div
               class="media-fill aspect-[4/5] w-full overflow-hidden border-b border-outline-variant bg-surface-subtle"
               {...barber.edit?.portrait}
@@ -86,7 +86,7 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
               )}
             </div>
 
-            <div class="flex flex-1 flex-col p-6 md:p-8">
+            <div class="flex min-w-0 flex-1 flex-col p-6 md:p-8">
               <div>
                 <div class="flex items-center gap-3">
                   <span

@@ -11,6 +11,8 @@
     maxValue,
     loading = false,
     calendarLabel = 'Terminkalender',
+    prevLabel = 'Vorheriger Monat',
+    nextLabel = 'Nächster Monat',
   }: {
     value?: DateValue | undefined;
     placeholder?: DateValue | undefined;
@@ -20,6 +22,8 @@
     maxValue?: DateValue;
     loading?: boolean;
     calendarLabel?: string;
+    prevLabel?: string;
+    nextLabel?: string;
   } = $props();
 
   function isDateDisabled(date: DateValue): boolean {
@@ -47,6 +51,7 @@
     {#snippet children({ months, weekdays })}
       <CalendarPrimitive.Header class="mb-3 flex items-center justify-between gap-2">
         <CalendarPrimitive.PrevButton
+          aria-label={prevLabel}
           class="grid h-8 w-8 shrink-0 place-items-center rounded-none border border-outline-variant bg-surface text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface disabled:pointer-events-none disabled:opacity-30 cursor-pointer"
         >
           <svg
@@ -67,6 +72,7 @@
         />
 
         <CalendarPrimitive.NextButton
+          aria-label={nextLabel}
           class="grid h-8 w-8 shrink-0 place-items-center rounded-none border border-outline-variant bg-surface text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface disabled:pointer-events-none disabled:opacity-30 cursor-pointer"
         >
           <svg

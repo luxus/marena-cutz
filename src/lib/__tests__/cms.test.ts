@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import {
+  collectInquiryServiceTargets,
+  normalizeChairAccent,
+  resolveHeroImages,
+  stripLocalePrefix,
+  type InquiryTargetBarberInput,
+} from '../cms-helpers';
+
+describe('cms helpers', () => {
+  it('strips non-default locale prefixes from EmDash entry IDs', () => {
+    expect(stripLocalePrefix('angelo')).toBe('angelo');
+    expect(stripLocalePrefix('en/angelo')).toBe('angelo');
+    expect(stripLocalePrefix('fr/eros')).toBe('eros');
+    expect(stripLocalePrefix('it/angelo')).toBe('angelo');
+    expect(stripLocalePrefix('de/angelo')).toBe('angelo');
+  });
+
+  it('uses uploaded single hero_image for dark mode when no separate darkVariant is uploaded', () => {
+    const singleUpload = resolveHeroImages(
+      { id: 'img-1', src: 'https://cdn.example/custom-hero.jpg', alt: 'Custom Hero' },
+      'Marena Cutz',
+      'Fallback Alt'
+    );
+    expect(singleUpload.lightImage.src).toBe('https://cdn.example/custom-hero.jpg');
+    expect(singleUpload.darkImage.src).toBe('https://cdn.example/custom-hero.jpg');
+
+    const dualUpload = resolveHeroImages(
+      {
+        id: 'img-1',
+        src: 'https://cdn.example/light-hero.jpg',
+        darkVariant: { id: 'img-2', src: 'https://cdn.example/dark-hero.jpg', alt: 'Dark Hero' },
+      },
+      'Marena Cutz',
+      'Fallback Alt'
+    );
+    expect(dualUpload.lightImage.src).toBe('https://cdn.example/light-hero.jpg');
+    expect(dualUpload.darkImage.src).toBe('https://cdn.example/dark-hero.jpg');
+
+    const noUpload = resolveHeroImages(null, 'Marena Cutz', 'Fallback Alt');
+    expect(noUpload.lightImage.src).toBe('/images/about-salon-hero.png');
+    expect(noUpload.darkImage.src).toBe('/images/salon-hero-new.png');
+  });
+
+  it('scopes inquiry_on_empty service targets per barber without cross-barber leakage', () => {
+    const barbers: InquiryTargetBarberInput[] = [
+      {
+        slug: 'angelo',
+        services: [
+          {
+            serviceId: 'svc-angelo-perm',
+            name: 'Dauerwelle inkl. Haarschnitt',
+            price: '190 CHF',
+            inquiryOnEmpty: true,
+          },
+          { serviceId: 'svc-angelo-cut', name: 'Haarschnitt', price: '45 CHF' },
+        ],
+      },
+      {
+        slug: 'eros',
+        services: [
+          {
+            serviceId: 'svc-eros-perm',
+            name: 'Dauerwelle inkl. Haarschnitt',
+            price: '180 CHF',
+            inquiryOnEmpty: false,
+          },
+        ],
+      },
+    ];
+
+    const targets = collectInquiryServiceTargets(barbers);
+    expect(targets.byBarber.angelo.ids).toEqual(['svc-angelo-perm']);
+    expect(targets.byBarber.angelo.names).toEqual(['dauerwelle inkl. haarschnitt']);
+    expect(targets.byBarber.eros.ids).toEqual([]);
+    expect(targets.byBarber.eros.names).toEqual([]);
+  });
+
+  it('normalizes legacy tangerine accent safely', () => {
+    expect(normalizeChairAccent('tangerine', 'Angelo', 1)).toBe('teal');
+    expect(normalizeChairAccent('orange', 'Eros', 2)).toBe('orange');
+    expect(normalizeChairAccent('pink', 'Sean', 3)).toBe('pink');
+  });
+});

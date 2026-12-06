@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { BarberGalleryItem } from '../lib/cms';
+  import type { BarberGalleryItem, ChairAccent } from '../lib/cms';
   import { DEFAULT_LOCALE, getUiStrings, type SiteLocale } from '../lib/i18n';
   import { galleryDrawer } from '../lib/ui.svelte.js';
   import Drawer from './Drawer.svelte';
@@ -8,7 +8,7 @@
     slug: string;
     name: string;
     position: string;
-    chairAccent: 'orange' | 'tangerine' | 'teal' | 'pink';
+    chairAccent: ChairAccent;
     gallery: BarberGalleryItem[];
   }
 
@@ -38,13 +38,13 @@
   const safeIndex = $derived(photos.length > 0 ? activeIndex % photos.length : 0);
   const currentPhoto = $derived(photos[safeIndex] ?? null);
 
-  function chairSquareClass(accent: 'orange' | 'tangerine' | 'teal' | 'pink'): string {
+  function chairSquareClass(accent: ChairAccent): string {
     if (accent === 'teal') return 'bg-chair-teal';
     if (accent === 'pink') return 'bg-chair-pink';
     return 'bg-chair-orange';
   }
 
-  function chairBorderClass(accent: 'orange' | 'tangerine' | 'teal' | 'pink'): string {
+  function chairBorderClass(accent: ChairAccent): string {
     if (accent === 'teal') return 'border-chair-teal';
     if (accent === 'pink') return 'border-chair-pink';
     return 'border-chair-orange';
@@ -81,6 +81,8 @@
 
   function onWindowKeydown(e: KeyboardEvent) {
     if (!galleryDrawer.open) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       stepPhoto(-1);
@@ -115,7 +117,10 @@
                 ? 'border-on-surface bg-surface-subtle text-on-surface'
                 : 'border-outline-variant bg-surface text-on-surface-variant hover:border-on-surface hover:text-on-surface'}"
             >
-              <span class="h-2.5 w-2.5 shrink-0 {chairSquareClass(barber.chairAccent)}"></span>
+              <span
+                class="h-2.5 w-2.5 shrink-0 {chairSquareClass(barber.chairAccent)}"
+                aria-hidden="true"
+              ></span>
               <span class="truncate font-display text-sm font-bold uppercase tracking-tight">
                 {barber.name}
               </span>

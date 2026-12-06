@@ -42,7 +42,7 @@ const basePath = `/${slug}/`;
   siteName={settings.name}
   content={legal.pageEntry ? { collection: 'pages', id: legal.pageEntry.id, slug } : undefined}
 >
-  <Header {data} basePath={basePath} />
+  <Header {data} />
   <main
     id="main"
     class="min-h-[75vh] pt-28 pb-24 md:pt-36 md:pb-28 border-b border-outline-variant"
@@ -66,9 +66,7 @@ const basePath = `/${slug}/`;
       <div class="mt-8 border border-outline-variant bg-surface p-6 md:p-10">
         {
           legal.source === 'emdash' && legal.portableText ? (
-            <div {...legal.pageEntry?.edit?.content}>
-              <PortableText value={legal.portableText} />
-            </div>
+            <PortableText value={legal.portableText} />
           ) : slug === 'impressum' ? (
             <>
               <h2 class="!mt-0">{settings.name}</h2>
@@ -79,7 +77,7 @@ const basePath = `/${slug}/`;
                 <br />
                 {settings.zipCity}
                 <br />
-                Schweiz
+                {ui.legal.countrySwitzerland}
               </p>
               <p>
                 {ui.location.phoneLabel}: <a href={`tel:${settings.phone}`}>{settings.phone}</a>
@@ -99,7 +97,7 @@ const basePath = `/${slug}/`;
                 <br />
                 {settings.zipCity}
                 <br />
-                Schweiz
+                {ui.legal.countrySwitzerland}
               </p>
               <p>
                 {ui.location.emailLabel}: <a href={`mailto:${settings.email}`}>{settings.email}</a>
@@ -118,8 +116,7 @@ const basePath = `/${slug}/`;
     locale={locale}
     bookingUrl={settings.bookingUrl}
     contactEmail={settings.email}
-    inquiryServiceIds={inquiryTargets.ids}
-    inquiryServiceNames={inquiryTargets.names}
+    inquiryTargetsByBarber={inquiryTargets.byBarber}
     {barberAccents}
     drawerTitle={booking.title}
     paymentNote={booking.paymentNote}

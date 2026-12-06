@@ -13,6 +13,7 @@ const SUMMARY_TTL_MS = 60_000;
 const CATALOG_TTL_MS = 300_000;
 const AVAILABILITY_TTL_MS = 60_000;
 const PROXY_BYPASS_TTL_MS = 60_000;
+const PROXY_TIMEOUT_MS = 8_000;
 
 interface CacheEntry<T> {
   data: T;
@@ -46,29 +47,41 @@ export const bookingStore = $state<{
 let summaryFetchedLocale: string | null = null;
 let summaryExpiresAt = 0;
 let summaryInflight: Promise<BookingSummaryResponse | null> | null = null;
+let summarySeq = 0;
 
 let catalogFetchedLocale: string | null = null;
 let catalogExpiresAt = 0;
 let catalogInflight: Promise<BookingCatalogResponse | null> | null = null;
+let catalogSeq = 0;
 
-let proxyBypassUntil = 0;
+const proxyBypassUntil = new Map<string, number>();
 
 const availabilityCache = new Map<string, CacheEntry<BookingAvailabilityResponse>>();
 const availabilityInflight = new Map<string, Promise<BookingAvailabilityResponse>>();
 
 async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, { headers: { Accept: 'application/json' } });
-  if (!res.ok) {
-    throw new ProxyHttpError(res.status);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROXY_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new ProxyHttpError(res.status);
+    }
+    return (await res.json()) as T;
+  } finally {
+    clearTimeout(timer);
   }
-  return (await res.json()) as T;
 }
 
 async function fetchWithDirectFallback<T>(
+  endpointKey: 'summary' | 'catalog' | 'availability',
   proxyUrl: string,
   directFetcher: () => Promise<T>
 ): Promise<T> {
-  if (Date.now() < proxyBypassUntil) {
+  if (Date.now() < (proxyBypassUntil.get(endpointKey) ?? 0)) {
     return directFetcher();
   }
 
@@ -79,7 +92,7 @@ async function fetchWithDirectFallback<T>(
     if (!shouldFallback) {
       throw err;
     }
-    proxyBypassUntil = Date.now() + PROXY_BYPASS_TTL_MS;
+    proxyBypassUntil.set(endpointKey, Date.now() + PROXY_BYPASS_TTL_MS);
     return directFetcher();
   }
 }
@@ -95,30 +108,39 @@ export async function ensureSummary(
     return summaryInflight;
   }
 
+  const seq = ++summarySeq;
   summaryFetchedLocale = locale;
   bookingStore.summaryLoading = true;
   bookingStore.summaryError = false;
 
-  summaryInflight = fetchWithDirectFallback<BookingSummaryResponse>(
+  const inflight = fetchWithDirectFallback<BookingSummaryResponse>(
+    'summary',
     `/api/booking/summary?locale=${encodeURIComponent(locale)}`,
     () => fetchVcitaSummary(locale)
   )
     .then((data) => {
-      bookingStore.summary = data;
-      bookingStore.summaryError = false;
-      summaryExpiresAt = Date.now() + SUMMARY_TTL_MS;
+      if (seq === summarySeq) {
+        bookingStore.summary = data;
+        bookingStore.summaryError = false;
+        summaryExpiresAt = Date.now() + SUMMARY_TTL_MS;
+      }
       return data;
     })
     .catch(() => {
-      bookingStore.summaryError = true;
+      if (seq === summarySeq) {
+        bookingStore.summaryError = true;
+      }
       return null;
     })
     .finally(() => {
-      bookingStore.summaryLoading = false;
-      summaryInflight = null;
+      if (seq === summarySeq) {
+        bookingStore.summaryLoading = false;
+        summaryInflight = null;
+      }
     });
 
-  return summaryInflight;
+  summaryInflight = inflight;
+  return inflight;
 }
 
 export async function ensureCatalog(
@@ -132,30 +154,39 @@ export async function ensureCatalog(
     return catalogInflight;
   }
 
+  const seq = ++catalogSeq;
   catalogFetchedLocale = locale;
   bookingStore.catalogLoading = true;
   bookingStore.catalogError = false;
 
-  catalogInflight = fetchWithDirectFallback<BookingCatalogResponse>(
+  const inflight = fetchWithDirectFallback<BookingCatalogResponse>(
+    'catalog',
     `/api/booking/catalog?locale=${encodeURIComponent(locale)}`,
     () => fetchVcitaCatalog(locale)
   )
     .then((data) => {
-      bookingStore.catalog = data;
-      bookingStore.catalogError = false;
-      catalogExpiresAt = Date.now() + CATALOG_TTL_MS;
+      if (seq === catalogSeq) {
+        bookingStore.catalog = data;
+        bookingStore.catalogError = false;
+        catalogExpiresAt = Date.now() + CATALOG_TTL_MS;
+      }
       return data;
     })
     .catch(() => {
-      bookingStore.catalogError = true;
+      if (seq === catalogSeq) {
+        bookingStore.catalogError = true;
+      }
       return null;
     })
     .finally(() => {
-      bookingStore.catalogLoading = false;
-      catalogInflight = null;
+      if (seq === catalogSeq) {
+        bookingStore.catalogLoading = false;
+        catalogInflight = null;
+      }
     });
 
-  return catalogInflight;
+  catalogInflight = inflight;
+  return inflight;
 }
 
 export async function loadAvailability(
@@ -184,6 +215,7 @@ export async function loadAvailability(
   });
 
   const promise = fetchWithDirectFallback<BookingAvailabilityResponse>(
+    'availability',
     `/api/booking/availability?${params.toString()}`,
     () =>
       fetchVcitaAvailability({

@@ -7,8 +7,18 @@ export const prerender = false;
 
 const ID_PATTERN = /^[a-z0-9]{6,32}$/i;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_RANGE_DAYS = 62;
 
-export const GET: APIRoute = async ({ request, url }) => {
+function isValidIsoCalendarDate(iso: string): boolean {
+  if (!DATE_PATTERN.test(iso)) return false;
+  const [y, m, d] = iso.split('-').map(Number);
+  const parsed = new Date(Date.UTC(y, m - 1, d));
+  return (
+    parsed.getUTCFullYear() === y && parsed.getUTCMonth() === m - 1 && parsed.getUTCDate() === d
+  );
+}
+
+export const GET: APIRoute = async ({ request, url, locals }) => {
   const serviceId = url.searchParams.get('serviceId') ?? '';
   const staffId = url.searchParams.get('staffId') ?? '';
 
@@ -17,22 +27,36 @@ export const GET: APIRoute = async ({ request, url }) => {
   }
 
   const defaultRange = getZurichDateRange();
-  const startParam = url.searchParams.get('startDate');
-  const endParam = url.searchParams.get('endDate');
+  const rawStart = url.searchParams.get('startDate');
+  const rawEnd = url.searchParams.get('endDate');
 
   if (
-    (startParam && !DATE_PATTERN.test(startParam)) ||
-    (endParam && !DATE_PATTERN.test(endParam))
+    (rawStart !== null && !isValidIsoCalendarDate(rawStart)) ||
+    (rawEnd !== null && !isValidIsoCalendarDate(rawEnd))
   ) {
     return jsonResponse({ error: 'invalid_date_params' }, 400);
   }
 
-  const startDate = startParam ?? defaultRange.startDate;
-  const endDate = endParam ?? defaultRange.endDate;
+  const startDate = rawStart ?? defaultRange.startDate;
+  const endDate = rawEnd ?? defaultRange.endDate;
+  const diffDays =
+    (Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86_400_000;
+  if (diffDays < 0 || diffDays > MAX_RANGE_DAYS) {
+    return jsonResponse({ error: 'invalid_date_params' }, 400);
+  }
+
   const locale = normalizeLocale(url.searchParams.get('locale'));
+  const canonicalUrl = new URL(url.pathname, url.origin);
+  canonicalUrl.searchParams.set('serviceId', serviceId);
+  canonicalUrl.searchParams.set('staffId', staffId);
+  canonicalUrl.searchParams.set('startDate', startDate);
+  canonicalUrl.searchParams.set('endDate', endDate);
+  canonicalUrl.searchParams.set('locale', locale);
 
   return handleCachedJsonEndpoint({
     request,
+    cacheKeyUrl: canonicalUrl.toString(),
+    locals,
     routeName: 'availability',
     ttlSeconds: 60,
     staleSeconds: 180,

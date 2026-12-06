@@ -13,8 +13,8 @@ const homeHref = localePath(locale, '/');
 ---
 
 <nav
-  class="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-outline-variant bg-surface/95 backdrop-blur-md md:hidden"
-  aria-label={ui.nav.menuLabel}
+  class="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-outline-variant bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+  aria-label={ui.nav.mobileMenuLabel}
 >
   <a
     href={`${homeHref}#preise`}
@@ -69,7 +69,7 @@ const homeHref = localePath(locale, '/');
   </a>
 
   <BookingTrigger
-    client:media="(max-width: 767px)"
+    client:media="(max-width: 1023px)"
     variant="header"
     label={ui.nav.book}
     showArrow={false}

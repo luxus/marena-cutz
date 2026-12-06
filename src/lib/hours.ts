@@ -112,7 +112,7 @@ const STATUS_COPY: Record<SiteLocale, StatusCopy> = {
   },
 };
 
-function parseTimeRange(
+export function parseTimeRange(
   hoursStr: string
 ): { openMin: number; closeMin: number; openText: string; closeText: string } | null {
   const normalized = hoursStr.trim();
@@ -156,10 +156,12 @@ function getZurichTimeParts(now: Date): {
   const minutePart = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
 
   const normalizedHour = hourPart === 24 ? 0 : hourPart;
-  const idx = WEEKDAYS_DE.findIndex((d) => d.toLowerCase() === weekdayPart.toLowerCase());
+  const idx =
+    DAY_INDEX_BY_NAME[weekdayPart.trim().toLowerCase()] ??
+    WEEKDAYS_DE.findIndex((d) => d.toLowerCase() === weekdayPart.toLowerCase());
 
   return {
-    weekdayDe: weekdayPart,
+    weekdayDe: WEEKDAYS_DE[idx === -1 ? 0 : idx] ?? weekdayPart,
     weekdayIndex: idx === -1 ? 0 : idx,
     minutesOfDay: normalizedHour * 60 + minutePart,
   };

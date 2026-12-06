@@ -21,12 +21,12 @@ const { class: className = 'site-logo', alt, priority = false } = Astro.props;
   />
   <img
     src="/images/logo-light.webp"
-    alt=""
-    aria-hidden="true"
+    alt={alt}
     width="2676"
     height="448"
     class="brand-logo__img brand-logo__img--light"
     decoding="async"
-    loading="lazy"
+    fetchpriority={priority ? 'high' : undefined}
+    loading={priority ? 'eager' : 'lazy'}
   />
 </span>

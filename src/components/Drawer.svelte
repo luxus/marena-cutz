@@ -19,6 +19,7 @@
 
   let panel: HTMLDivElement | undefined = $state();
   let previouslyFocused: HTMLElement | null = null;
+  const headingId = `drawer-title-${Math.random().toString(36).slice(2, 9)}`;
 
   function close() {
     open = false;
@@ -28,7 +29,7 @@
     const selector =
       'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
     return Array.from(root.querySelectorAll<HTMLElement>(selector)).filter(
-      (el) => el.tabIndex !== -1 && !el.hasAttribute('disabled')
+      (el) => el.tabIndex !== -1 && !el.hasAttribute('disabled') && el.getClientRects().length > 0
     );
   }
 
@@ -68,6 +69,9 @@
   $effect(() => {
     if (!open) return;
 
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
@@ -79,6 +83,7 @@
 
     return () => {
       cancelAnimationFrame(id);
+      document.body.style.overflow = prevOverflow;
       if (previouslyFocused && document.contains(previouslyFocused)) {
         previouslyFocused.focus();
       }
@@ -113,7 +118,7 @@
       bind:this={panel}
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-labelledby={headingId}
       tabindex="-1"
       class="drawer-sheet pointer-events-auto w-full {maxWidthClass} rounded-none bg-surface text-on-surface shadow-2xl outline-none {fullScreenMobile
         ? 'flex flex-col h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[92dvh] overflow-hidden border-0 sm:border sm:border-outline-variant'
@@ -124,7 +129,10 @@
           ? 'shrink-0 px-4 py-3 sm:px-6 sm:py-4'
           : 'px-6 py-4'}"
       >
-        <h2 class="font-display text-lg font-bold uppercase tracking-tight text-on-surface">
+        <h2
+          id={headingId}
+          class="font-display text-lg font-bold uppercase tracking-tight text-on-surface"
+        >
           {title}
         </h2>
         <button

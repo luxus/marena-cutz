@@ -8,26 +8,33 @@ import {
   type PortableTextBlock,
 } from 'emdash';
 import type { Page } from '../../emdash-env';
+import {
+  collectInquiryServiceTargets,
+  inferChairAccent,
+  inferServiceFallbackImage,
+  isValidImageValue,
+  normalizeChairAccent,
+  resolveHeroImages,
+  resolveImage,
+  stripLocalePrefix,
+  type BarberGalleryItem,
+  type BarberServiceRow,
+  type ChairAccent,
+  type EmDashImageValue,
+  type InquiryTargets,
+  type ResolvedImageRef,
+} from './cms-helpers';
 import { DEFAULT_LOCALE, type SiteLocale } from './i18n';
 
-export interface EmDashImageValue {
-  id: string;
-  src?: string;
-  alt?: string;
-  caption?: string;
-  width?: number;
-  height?: number;
-  filename?: string;
-  mimeType?: string;
-  blurhash?: string;
-  dominantColor?: string;
-  focalX?: number;
-  focalY?: number;
-  provider?: string;
-  previewUrl?: string;
-  meta?: Record<string, unknown>;
-  darkVariant?: EmDashImageValue;
-}
+export {
+  collectInquiryServiceTargets,
+  type BarberGalleryItem,
+  type BarberServiceRow,
+  type ChairAccent,
+  type EmDashImageValue,
+  type InquiryTargets,
+  type ResolvedImageRef,
+};
 
 export interface OpeningHourRow {
   day: string;
@@ -39,35 +46,12 @@ export interface PaymentMethodRow {
   enabled?: boolean | null;
 }
 
-export interface BarberServiceRow {
-  serviceId?: string;
-  name: string;
-  canonicalName?: string;
-  duration?: string;
-  price: string;
-  featured?: boolean;
-  inquiryOnEmpty?: boolean;
-  imageUrl?: string;
-}
-
-export interface ResolvedImageRef {
-  src: string;
-  alt: string;
-  cmsImage: EmDashImageValue | null;
-}
-
-export interface BarberGalleryItem {
-  src: string;
-  alt: string;
-  caption?: string;
-}
-
 export interface StudioBarber {
   slug: string;
   staffId?: string;
   name: string;
   position: string;
-  chairAccent: 'orange' | 'tangerine' | 'teal' | 'pink';
+  chairAccent: ChairAccent;
   order: number;
   bio: string;
   image: ResolvedImageRef;
@@ -84,23 +68,6 @@ export interface StudioSocialPost {
   order: number;
   featured: boolean;
   edit?: EditProxy;
-}
-
-export function collectInquiryServiceTargets(barbers: readonly StudioBarber[]): {
-  ids: string[];
-  names: string[];
-} {
-  const ids = new Set<string>();
-  const names = new Set<string>();
-  for (const barber of barbers) {
-    for (const svc of barber.services) {
-      if (!svc.inquiryOnEmpty) continue;
-      if (svc.serviceId) ids.add(svc.serviceId);
-      if (svc.canonicalName) names.add(svc.canonicalName.trim().toLowerCase());
-      if (svc.name) names.add(svc.name.trim().toLowerCase());
-    }
-  }
-  return { ids: Array.from(ids), names: Array.from(names) };
 }
 
 export interface StudioSiteData {
@@ -131,7 +98,6 @@ export interface StudioSiteData {
     headline: string;
     subheadline: string;
     showSubheadline: boolean;
-    image: ResolvedImageRef;
     lightImage: ResolvedImageRef;
     darkImage: ResolvedImageRef;
   };
@@ -411,81 +377,6 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
   },
 };
 
-function isValidImageValue(val: EmDashImageValue | null | undefined): val is EmDashImageValue {
-  return Boolean(val && typeof val === 'object' && (val.src || val.id));
-}
-
-export function resolveImage(
-  cmsImage: EmDashImageValue | null | undefined,
-  fallbackSrc: string,
-  fallbackAlt: string,
-  getPublicMediaUrl?: (storageKey: string) => string
-): ResolvedImageRef {
-  if (isValidImageValue(cmsImage)) {
-    const storageKey =
-      typeof cmsImage.meta?.storageKey === 'string' ? cmsImage.meta.storageKey : undefined;
-    const resolvedSrc =
-      cmsImage.src ||
-      (storageKey && getPublicMediaUrl ? getPublicMediaUrl(storageKey) : undefined) ||
-      (cmsImage.id ? `/_emdash/api/media/file/${cmsImage.id}` : fallbackSrc);
-
-    return {
-      src: resolvedSrc || fallbackSrc,
-      alt: cmsImage.alt || fallbackAlt,
-      cmsImage,
-    };
-  }
-
-  return {
-    src: fallbackSrc,
-    alt: fallbackAlt,
-    cmsImage: null,
-  };
-}
-
-function inferChairAccent(name: string, order: number): 'orange' | 'tangerine' | 'teal' | 'pink' {
-  const lower = name.toLowerCase();
-  if (lower.includes('angelo')) return 'teal';
-  if (lower.includes('eros')) return 'orange';
-  const accents: Array<'orange' | 'teal' | 'pink'> = ['teal', 'orange', 'pink'];
-  return accents[Math.abs(order - 1) % accents.length] ?? 'teal';
-}
-
-function normalizeChairAccent(
-  raw: string | null | undefined,
-  name: string,
-  order: number
-): 'orange' | 'tangerine' | 'teal' | 'pink' {
-  if (raw === 'orange' || raw === 'teal' || raw === 'pink') return raw;
-  return inferChairAccent(name, order);
-}
-
-function inferServiceFallbackImage(canonicalName: string): string {
-  const lower = canonicalName.toLowerCase();
-  if (lower.includes('dauerwelle') || lower.includes('perm')) {
-    return '/images/instagram-dxbxnz7jefd-browser.jpg';
-  }
-  if (lower.includes('blond') || lower.includes('strähnen')) {
-    return '/images/tiktok-7573325880508927254.jpg';
-  }
-  if (lower.includes('bart') || lower.includes('beard')) {
-    return '/images/instagram-dxjdicbjld0-browser.jpg';
-  }
-  if (
-    lower.includes('15') ||
-    lower.includes('15j') ||
-    lower.includes('15 yrs') ||
-    lower.includes('15 ans') ||
-    lower.includes('15 anni')
-  ) {
-    return '/images/tiktok-7592735864283827478.jpg';
-  }
-  return '/images/tiktok-7559314663998278934.jpg';
-}
-
-const DARK_HERO_FALLBACK = '/images/salon-hero-new.png';
-const LIGHT_HERO_FALLBACK = '/images/about-salon-hero.png';
-
 const LEGACY_ABOUT_TEXTS = new Set([
   'Details machen den Unterschied. Jeder Cut sitzt: saubere Übergänge, klare Konturen und ein Look, der zu dir passt. Kein Zufall. Nur Qualität.',
   'Details make the difference. Every cut sits right: seamless fades, clean lines and a look tailored to you. No guesswork. Pure craft.',
@@ -543,21 +434,12 @@ export async function loadSiteData(
 ): Promise<StudioSiteData> {
   const tr = LOCAL_FALLBACK_TRANSLATIONS[locale];
 
-  const [settingsEntry, homeEntry, aboutEntry, bookingEntry, parkingEntry, localBarbersEntries] =
-    await Promise.all([
-      getEntry('settings', 'settings'),
-      getEntry('home', 'home'),
-      getEntry('about', 'about'),
-      getEntry('booking', 'booking'),
-      getEntry('parking', 'parking'),
-      getCollection('barbers'),
-    ]);
+  const [settingsEntry, localBarbersEntries] = await Promise.all([
+    getEntry('settings', 'settings'),
+    getCollection('barbers'),
+  ]);
 
   const localSettings = settingsEntry!.data;
-  const localHome = homeEntry!.data;
-  const localAbout = aboutEntry!.data;
-  const localBooking = bookingEntry!.data;
-  const localParking = parkingEntry!.data;
 
   const localBarberBySlug = new Map(
     localBarbersEntries
@@ -590,125 +472,124 @@ export async function loadSiteData(
     };
   }
 
-  const fallbackBarbers: StudioBarber[] = localBarbersEntries
-    .map((entry) => entry.data)
-    .filter((b) => b.enabled !== false)
-    .sort((a, b) => (a.order || 0) - (b.order || 0))
-    .map((b, idx) => {
-      const slug = b.name.toLowerCase().replace(/\s+/g, '-');
-      const fallbackGallery: BarberGalleryItem[] = (b.gallery || []).map((g) => ({
-        src: g.image,
-        alt: g.caption ? `${b.name} — ${g.caption}` : b.name,
-        caption: g.caption || undefined,
-      }));
-      return {
-        slug,
-        staffId: b.staffId,
-        name: b.name,
-        position: (tr?.barberPositions[b.position || 'Barber'] ?? b.position) || 'Barber',
-        chairAccent: inferChairAccent(b.name, b.order || idx + 1),
-        order: b.order || idx + 1,
-        bio: tr?.barberBios[slug] ?? b.about ?? '',
-        image: resolveImage(null, b.image || '/images/angelo.jpg', b.name, getPublicMediaUrl),
-        gallery: fallbackGallery,
-        services: (b.services || []).map((svc) => ({
-          serviceId: svc.serviceId,
-          name: tr?.serviceNames[svc.name] ?? svc.name,
-          canonicalName: svc.name,
-          duration: svc.duration ? (tr?.serviceDurations[svc.duration] ?? svc.duration) : '',
-          price: svc.price,
-          featured: svc.featured ?? false,
-          inquiryOnEmpty: Boolean(svc.inquiryOnEmpty),
-          imageUrl: svc.image || inferServiceFallbackImage(svc.name),
-        })),
-      };
-    });
+  const fallbackGalleryBySlug = new Map(
+    localBarbersEntries
+      .map((entry) => entry.data)
+      .filter((b) => b.enabled !== false)
+      .map((b) => [
+        b.name.toLowerCase().replace(/\s+/g, '-'),
+        (b.gallery || []).map((g) => ({
+          src: g.image,
+          alt: g.caption ? `${b.name} — ${g.caption}` : b.name,
+          caption: g.caption || undefined,
+        })) satisfies BarberGalleryItem[],
+      ])
+  );
 
-  const fallbackSocial: StudioSocialPost[] = (localHome.socialItems || []).map((item, idx) => ({
-    title: item.alt || `${item.platform} Cut`,
-    platform: item.platform === 'TikTok' ? 'TikTok' : 'Instagram',
-    permalink: item.permalink,
-    image: resolveImage(null, item.imageUrl, item.alt || `${item.platform} Cut`, getPublicMediaUrl),
-    order: idx + 1,
-    featured: item.featured ?? false,
-  }));
+  async function loadLocalContentCollections() {
+    const [homeEntry, aboutEntry, bookingEntry, parkingEntry] = await Promise.all([
+      getEntry('home', 'home'),
+      getEntry('about', 'about'),
+      getEntry('booking', 'booking'),
+      getEntry('parking', 'parking'),
+    ]);
+    return {
+      localHome: homeEntry!.data,
+      localAbout: aboutEntry!.data,
+      localBooking: bookingEntry!.data,
+      localParking: parkingEntry!.data,
+    };
+  }
+
+  function buildFallbackBarbers(): StudioBarber[] {
+    return localBarbersEntries
+      .map((entry) => entry.data)
+      .filter((b) => b.enabled !== false)
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+      .map((b, idx) => {
+        const slug = b.name.toLowerCase().replace(/\s+/g, '-');
+        return {
+          slug,
+          staffId: b.staffId,
+          name: b.name,
+          position: (tr?.barberPositions[b.position || 'Barber'] ?? b.position) || 'Barber',
+          chairAccent: inferChairAccent(b.name, b.order || idx + 1),
+          order: b.order || idx + 1,
+          bio: tr?.barberBios[slug] ?? b.about ?? '',
+          image: resolveImage(null, b.image || '/images/angelo.jpg', b.name, getPublicMediaUrl),
+          gallery: fallbackGalleryBySlug.get(slug) ?? [],
+          services: (b.services || []).map((svc) => ({
+            serviceId: svc.serviceId,
+            name: tr?.serviceNames[svc.name] ?? svc.name,
+            canonicalName: svc.name,
+            duration: svc.duration ? (tr?.serviceDurations[svc.duration] ?? svc.duration) : '',
+            price: svc.price,
+            featured: svc.featured ?? false,
+            inquiryOnEmpty: Boolean(svc.inquiryOnEmpty),
+            imageUrl: svc.image || inferServiceFallbackImage(svc.name),
+          })),
+        };
+      });
+  }
+
+  function buildFallbackSocial(
+    localHome: Awaited<ReturnType<typeof loadLocalContentCollections>>['localHome']
+  ): StudioSocialPost[] {
+    return (localHome.socialItems || []).map((item, idx) => ({
+      title: item.alt || `${item.platform} Cut`,
+      platform: item.platform === 'TikTok' ? 'TikTok' : 'Instagram',
+      permalink: item.permalink,
+      image: resolveImage(
+        null,
+        item.imageUrl,
+        item.alt || `${item.platform} Cut`,
+        getPublicMediaUrl
+      ),
+      order: idx + 1,
+      featured: item.featured ?? false,
+    }));
+  }
 
   const cacheHints: CacheHint[] = [];
 
   try {
     const queryLoc = locale;
-    const [
-      cmsSettingsRes,
-      configRes,
-      deConfigRes,
-      barbersRes,
-      deBarbersRes,
-      socialRes,
-      deSocialRes,
-    ] = await Promise.all([
+    const [cmsSettingsRes, configRes, initialBarbersRes, socialRes] = await Promise.all([
       getSiteSettingsWithCacheHint().catch(() => null),
       getEmDashEntry('site_config', 'main', { locale: queryLoc }).catch(() => null),
-      queryLoc !== DEFAULT_LOCALE
-        ? getEmDashEntry('site_config', 'main', { locale: DEFAULT_LOCALE }).catch(() => null)
-        : Promise.resolve(null),
       getEmDashCollection('barbers', { status: 'published', locale: queryLoc, limit: 20 }).catch(
         () => null
       ),
-      queryLoc !== DEFAULT_LOCALE
-        ? getEmDashCollection('barbers', {
-            status: 'published',
-            locale: DEFAULT_LOCALE,
-            limit: 20,
-          }).catch(() => null)
-        : Promise.resolve(null),
       getEmDashCollection('social_posts', {
         status: 'published',
-        locale: queryLoc,
+        locale: DEFAULT_LOCALE,
         limit: 24,
       }).catch(() => null),
-      queryLoc !== DEFAULT_LOCALE
-        ? getEmDashCollection('social_posts', {
-            status: 'published',
-            locale: DEFAULT_LOCALE,
-            limit: 24,
-          }).catch(() => null)
-        : Promise.resolve(null),
     ]);
+
+    let barbersRes = initialBarbersRes;
+    if ((barbersRes?.entries.length ?? 0) === 0 && queryLoc !== DEFAULT_LOCALE) {
+      barbersRes = await getEmDashCollection('barbers', {
+        status: 'published',
+        locale: DEFAULT_LOCALE,
+        limit: 20,
+      }).catch(() => null);
+    }
 
     if (cmsSettingsRes?.cacheHint) cacheHints.push(cmsSettingsRes.cacheHint);
     if (configRes?.cacheHint) cacheHints.push(configRes.cacheHint);
-    if (deConfigRes?.cacheHint) cacheHints.push(deConfigRes.cacheHint);
     if (barbersRes?.cacheHint) cacheHints.push(barbersRes.cacheHint);
-    if (deBarbersRes?.cacheHint) cacheHints.push(deBarbersRes.cacheHint);
     if (socialRes?.cacheHint) cacheHints.push(socialRes.cacheHint);
-    if (deSocialRes?.cacheHint) cacheHints.push(deSocialRes.cacheHint);
 
-    const cfg = configRes?.entry?.data ?? deConfigRes?.entry?.data;
-    const sharedCfg = deConfigRes?.entry?.data ?? configRes?.entry?.data;
+    const cfg = configRes?.entry?.data;
     const cmsSettings = cmsSettingsRes?.data;
 
-    const localizedBarbers = barbersRes?.entries ?? [];
-    const defaultBarbers = deBarbersRes?.entries ?? [];
-    const cmsBarbers = localizedBarbers.length > 0 ? localizedBarbers : defaultBarbers;
-
-    const localizedSocial = socialRes?.entries ?? [];
-    const defaultSocial = deSocialRes?.entries ?? [];
-    const cmsSocial = localizedSocial.length > 0 ? localizedSocial : defaultSocial;
-
+    const cmsBarbers = barbersRes?.entries ?? [];
+    const cmsSocial = socialRes?.entries ?? [];
     const hasCmsContent = Boolean(cfg || cmsBarbers.length > 0 || cmsSocial.length > 0);
 
-    const defaultBarberMediaBySlug = new Map(
-      defaultBarbers.map((b) => [
-        b.id,
-        {
-          portrait: b.data.portrait,
-          fallback: b.data.fallback_image,
-          gallery: (b.data as { gallery?: readonly RawGalleryEntry[] | null }).gallery,
-        },
-      ])
-    );
-
-    const fallbackGalleryBySlug = new Map(fallbackBarbers.map((b) => [b.slug, b.gallery] as const));
+    const needsLocalContent = !cfg || cmsBarbers.length === 0 || cmsSocial.length === 0;
+    const localContent = needsLocalContent ? await loadLocalContentCollections() : null;
 
     const barbers: StudioBarber[] =
       cmsBarbers.length > 0
@@ -717,51 +598,33 @@ export async function loadSiteData(
             .sort((a, b) => (a.data.sort_order ?? 99) - (b.data.sort_order ?? 99))
             .map((entry, idx) => {
               const d = entry.data;
+              const bareSlug = d.slug || stripLocalePrefix(entry.id);
               const order = d.sort_order ?? idx + 1;
-              const sharedMedia = defaultBarberMediaBySlug.get(entry.id);
-              const slugKey = d.name.toLowerCase().replace(/\s+/g, '-');
+              const nameSlug = d.name.toLowerCase().replace(/\s+/g, '-');
               const fallbackImg =
                 d.fallback_image ||
-                sharedMedia?.fallback ||
-                (slugKey.includes('eros') ? '/images/eros.jpg' : '/images/angelo.jpg');
-              const cmsStaffId = (d as { staff_id?: string | null }).staff_id;
-              const rawGallery =
-                (d as { gallery?: readonly RawGalleryEntry[] | null }).gallery ??
-                sharedMedia?.gallery;
+                (bareSlug.includes('eros') || nameSlug.includes('eros')
+                  ? '/images/eros.jpg'
+                  : '/images/angelo.jpg');
               const localGalleryFallback =
-                fallbackGalleryBySlug.get(entry.id) ?? fallbackGalleryBySlug.get(slugKey) ?? [];
+                fallbackGalleryBySlug.get(bareSlug) ?? fallbackGalleryBySlug.get(nameSlug) ?? [];
               return {
-                slug: entry.id,
-                staffId: cmsStaffId || localBarberBySlug.get(entry.id)?.staffId,
+                slug: bareSlug,
+                staffId: d.staff_id || localBarberBySlug.get(bareSlug)?.staffId,
                 name: d.name,
                 position: d.position || 'Barber',
                 chairAccent: normalizeChairAccent(d.chair_accent, d.name, order),
                 order,
                 bio: d.bio || '',
-                image: resolveImage(
-                  (d.portrait as EmDashImageValue | null | undefined) ??
-                    (sharedMedia?.portrait as EmDashImageValue | null | undefined),
-                  fallbackImg,
-                  d.name,
-                  getPublicMediaUrl
-                ),
+                image: resolveImage(d.portrait, fallbackImg, d.name, getPublicMediaUrl),
                 gallery: resolveBarberGallery(
-                  rawGallery,
+                  d.gallery,
                   localGalleryFallback,
                   d.name,
                   getPublicMediaUrl
                 ),
-                services: (d.services || []).map((svc) => {
-                  const rawSvc = svc as {
-                    name: string;
-                    duration?: string | null;
-                    price: string;
-                    featured?: boolean | null;
-                    service_id?: string | null;
-                    inquiry_on_empty?: boolean | null;
-                    image?: EmDashImageValue | string | null;
-                  };
-                  const synced = resolveSyncedServiceMeta(entry.id, rawSvc.name);
+                services: (d.services || []).map((rawSvc) => {
+                  const synced = resolveSyncedServiceMeta(bareSlug, rawSvc.name);
                   const fallbackServiceImg = inferServiceFallbackImage(synced.canonicalName);
                   const resolvedSvcImage =
                     typeof rawSvc.image === 'string'
@@ -789,15 +652,9 @@ export async function loadSiteData(
                 edit: entry.edit,
               };
             })
-        : fallbackBarbers;
+        : buildFallbackBarbers();
 
-    const defaultSocialMediaByOrder = new Map(
-      defaultSocial.map((s) => [
-        s.data.permalink,
-        { image: s.data.image, fallback: s.data.fallback_image },
-      ])
-    );
-
+    const fallbackSocialList = localContent ? buildFallbackSocial(localContent.localHome) : [];
     const socialPosts: StudioSocialPost[] =
       cmsSocial.length > 0
         ? cmsSocial
@@ -805,17 +662,14 @@ export async function loadSiteData(
             .sort((a, b) => (a.data.sort_order ?? 99) - (b.data.sort_order ?? 99))
             .map((entry, idx) => {
               const d = entry.data;
-              const sharedMedia = defaultSocialMediaByOrder.get(d.permalink);
               return {
                 title: d.title,
                 platform: d.platform === 'TikTok' ? 'TikTok' : 'Instagram',
                 permalink: d.permalink,
                 image: resolveImage(
-                  (d.image as EmDashImageValue | null | undefined) ??
-                    (sharedMedia?.image as EmDashImageValue | null | undefined),
+                  d.image,
                   d.fallback_image ||
-                    sharedMedia?.fallback ||
-                    fallbackSocial[idx]?.image.src ||
+                    fallbackSocialList[idx]?.image.src ||
                     '/images/instagram-dxjdicbjld0-browser.jpg',
                   d.title,
                   getPublicMediaUrl
@@ -825,43 +679,39 @@ export async function loadSiteData(
                 edit: entry.edit,
               };
             })
-        : fallbackSocial;
+        : fallbackSocialList;
 
-    const rawHeroImg = (cfg?.hero_image ?? sharedCfg?.hero_image) as
-      EmDashImageValue | null | undefined;
-    const rawHeroDark = rawHeroImg?.darkVariant ?? null;
-
-    const lightImage = resolveImage(
-      rawHeroImg,
-      LIGHT_HERO_FALLBACK,
-      `${localSettings.name} — Studio Bright View`,
+    const studioName = cfg?.title || cmsSettings?.title || localSettings.name;
+    const { lightImage, darkImage } = resolveHeroImages(
+      cfg?.hero_image,
+      studioName,
+      localSettings.ogImageAlt || `${studioName} Studio in Bülach`,
       getPublicMediaUrl
     );
-    const darkImage = resolveImage(
-      rawHeroDark,
-      DARK_HERO_FALLBACK,
-      localSettings.ogImageAlt || `${localSettings.name} Studio in Bülach`,
-      getPublicMediaUrl
-    );
+
+    const localHome = localContent?.localHome;
+    const localAbout = localContent?.localAbout;
+    const localBooking = localContent?.localBooking;
+    const localParking = localContent?.localParking;
 
     return {
       locale,
       source: hasCmsContent ? 'emdash' : 'local',
       cacheHints,
       siteConfigId: cfg?.id,
-      siteConfigEdit: configRes?.entry?.edit ?? deConfigRes?.entry?.edit,
+      siteConfigEdit: configRes?.entry?.edit,
       settings: {
-        name: cfg?.title || cmsSettings?.title || localSettings.name,
+        name: studioName,
         tagline: cfg?.tagline || tr?.tagline || cmsSettings?.tagline || localSettings.tagline,
-        owner: cfg?.owner || sharedCfg?.owner || localSettings.owner,
-        address: cfg?.address || sharedCfg?.address || localSettings.address,
-        zipCity: cfg?.zip_city || sharedCfg?.zip_city || localSettings.zipCity,
-        phone: cfg?.phone || sharedCfg?.phone || localSettings.phone,
-        email: cfg?.email || sharedCfg?.email || localSettings.email,
-        bookingUrl: cfg?.booking_url || sharedCfg?.booking_url || localSettings.bookingUrl,
-        instagramUrl: cfg?.instagram_url || sharedCfg?.instagram_url || localSettings.instagramUrl,
-        tiktokUrl: cfg?.tiktok_url || sharedCfg?.tiktok_url || localSettings.tiktokUrl,
-        mapsUrl: cfg?.maps_url || sharedCfg?.maps_url || localSettings.mapsUrl,
+        owner: cfg?.owner || localSettings.owner,
+        address: cfg?.address || localSettings.address,
+        zipCity: cfg?.zip_city || localSettings.zipCity,
+        phone: cfg?.phone || localSettings.phone,
+        email: cfg?.email || localSettings.email,
+        bookingUrl: cfg?.booking_url || localSettings.bookingUrl,
+        instagramUrl: cfg?.instagram_url || localSettings.instagramUrl,
+        tiktokUrl: cfg?.tiktok_url || localSettings.tiktokUrl,
+        mapsUrl: cfg?.maps_url || localSettings.mapsUrl,
         metaDescription: tr?.metaDescription ?? localSettings.metaDescription,
         ogDescription: tr?.metaDescription ?? localSettings.ogDescription,
         ogImageAlt: localSettings.ogImageAlt,
@@ -869,77 +719,81 @@ export async function loadSiteData(
       },
       hero: {
         eyebrow: cfg?.eyebrow || tr?.eyebrow || 'Bülach · Kasernenstrasse 4',
-        headline: cfg?.headline || tr?.headline || localHome.headline,
+        headline:
+          cfg?.headline || tr?.headline || localHome?.headline || 'Clean cuts. Sharp fades.',
         subheadline:
           cfg?.subheadline ||
           tr?.subheadline ||
           'Präzise Fades, klare Konturen, Dauerwellen und Styles — direkt im Studio in Bülach.',
-        showSubheadline: Boolean(
-          (cfg as { show_hero_subheadline?: boolean | null } | undefined)?.show_hero_subheadline ??
-          (sharedCfg as { show_hero_subheadline?: boolean | null } | undefined)
-            ?.show_hero_subheadline ??
-          localHome.showSubheadline ??
-          false
-        ),
-        image: darkImage,
+        showSubheadline: Boolean(cfg?.show_hero_subheadline ?? localHome?.showSubheadline ?? false),
         lightImage,
         darkImage,
       },
       about: {
-        title: cfg?.about_title || tr?.aboutTitle || localAbout.title,
+        title: cfg?.about_title || tr?.aboutTitle || localAbout?.title || 'Über uns',
         text:
           cfg?.about_text && !LEGACY_ABOUT_TEXTS.has(cfg.about_text.trim())
             ? cfg.about_text
-            : (tr?.aboutText ?? localAbout.text),
+            : (tr?.aboutText ?? localAbout?.text ?? ''),
         openingHours:
           cfg?.opening_hours && cfg.opening_hours.length > 0
             ? cfg.opening_hours
-            : (tr?.openingHours ?? localAbout.openingHours),
+            : (tr?.openingHours ?? localAbout?.openingHours ?? []),
         paymentMethods:
           cfg?.payment_methods && cfg.payment_methods.length > 0
             ? cfg.payment_methods
-            : (tr?.paymentMethods ?? localAbout.paymentMethods),
+            : (tr?.paymentMethods ?? localAbout?.paymentMethods ?? []),
       },
       booking: {
-        title: cfg?.booking_title || tr?.bookingTitle || localBooking.title,
+        title: cfg?.booking_title || tr?.bookingTitle || localBooking?.title || 'Termin buchen',
         paymentNote:
-          cfg?.booking_payment_note || tr?.bookingPaymentNote || localBooking.paymentNote,
+          cfg?.booking_payment_note || tr?.bookingPaymentNote || localBooking?.paymentNote || '',
         availabilityTitle:
           cfg?.booking_availability_title ||
           tr?.bookingAvailabilityTitle ||
-          localBooking.availabilityTitle,
+          localBooking?.availabilityTitle ||
+          '',
         availabilityText:
           cfg?.booking_availability_text ||
           tr?.bookingAvailabilityText ||
-          localBooking.availabilityText,
+          localBooking?.availabilityText ||
+          '',
         cancellationTitle:
           cfg?.booking_cancellation_title ||
           tr?.bookingCancellationTitle ||
-          localBooking.cancellationTitle,
+          localBooking?.cancellationTitle ||
+          '',
         cancellationText:
           cfg?.booking_cancellation_text ||
           tr?.bookingCancellationText ||
-          localBooking.cancellationText,
-        ctaLabel: cfg?.booking_cta_label || tr?.bookingCtaLabel || localBooking.ctaLabel,
+          localBooking?.cancellationText ||
+          '',
+        ctaLabel:
+          cfg?.booking_cta_label ||
+          tr?.bookingCtaLabel ||
+          localBooking?.ctaLabel ||
+          'Termin buchen',
         cancelLabel:
-          cfg?.booking_cancel_label || tr?.bookingCancelLabel || localBooking.cancelLabel,
+          cfg?.booking_cancel_label ||
+          tr?.bookingCancelLabel ||
+          localBooking?.cancelLabel ||
+          'Abbrechen',
       },
       parking: {
-        title: cfg?.parking_title || tr?.parkingTitle || localParking.title,
-        entrance: cfg?.parking_entrance || tr?.parkingEntrance || localParking.entrance,
-        parking: cfg?.parking_info || tr?.parkingInfo || localParking.parking,
-        transit: cfg?.parking_transit || tr?.parkingTransit || localParking.transit,
+        title: cfg?.parking_title || tr?.parkingTitle || localParking?.title || 'Anfahrt & Parken',
+        entrance: cfg?.parking_entrance || tr?.parkingEntrance || localParking?.entrance || '',
+        parking: cfg?.parking_info || tr?.parkingInfo || localParking?.parking || '',
+        transit: cfg?.parking_transit || tr?.parkingTransit || localParking?.transit || '',
         image: resolveImage(
-          (cfg?.parking_image ?? sharedCfg?.parking_image) as EmDashImageValue | null | undefined,
-          localParking.image || '/images/parkplatz.jpg',
+          cfg?.parking_image,
+          localParking?.image || '/images/parkplatz.jpg',
           'Parkplatz vor dem Gebäude an der Kasernenstrasse 4',
           getPublicMediaUrl
         ),
         mapImage: resolveImage(
-          (cfg?.location_map_image ?? sharedCfg?.location_map_image) as
-            EmDashImageValue | null | undefined,
+          cfg?.location_map_image,
           '/images/location-map.jpg',
-          `Standortkarte von ${localSettings.name} in Bülach`,
+          `Standortkarte von ${studioName} in Bülach`,
           getPublicMediaUrl
         ),
       },
@@ -947,15 +801,11 @@ export async function loadSiteData(
       socialPosts,
     };
   } catch {
-    const lightImage = resolveImage(
+    const { localHome, localAbout, localBooking, localParking } =
+      await loadLocalContentCollections();
+    const { lightImage, darkImage } = resolveHeroImages(
       null,
-      LIGHT_HERO_FALLBACK,
-      `${localSettings.name} — Studio Bright View`,
-      getPublicMediaUrl
-    );
-    const darkImage = resolveImage(
-      null,
-      DARK_HERO_FALLBACK,
+      localSettings.name,
       localSettings.ogImageAlt || `${localSettings.name} Studio in Bülach`,
       getPublicMediaUrl
     );
@@ -988,7 +838,6 @@ export async function loadSiteData(
           tr?.subheadline ??
           'Präzise Fades, klare Konturen, Dauerwellen und Styles — direkt im Studio in Bülach.',
         showSubheadline: Boolean(localHome.showSubheadline ?? false),
-        image: darkImage,
         lightImage,
         darkImage,
       },
@@ -1026,8 +875,8 @@ export async function loadSiteData(
           getPublicMediaUrl
         ),
       },
-      barbers: fallbackBarbers,
-      socialPosts: fallbackSocial,
+      barbers: buildFallbackBarbers(),
+      socialPosts: buildFallbackSocial(localHome),
     };
   }
 }
@@ -1037,32 +886,27 @@ export async function loadLegalPage(
   locale: SiteLocale = DEFAULT_LOCALE
 ): Promise<LegalPageData> {
   const tr = LOCAL_FALLBACK_TRANSLATIONS[locale];
-  const localEntry =
-    slug === 'impressum'
-      ? await getEntry('impressum', 'impressum')
-      : await getEntry('datenschutz', 'datenschutz');
 
   try {
-    let res = await getEmDashEntry('pages', slug, { locale }).catch(() => null);
-    if (!res?.entry && locale !== DEFAULT_LOCALE) {
-      res = await getEmDashEntry('pages', slug, { locale: DEFAULT_LOCALE }).catch(() => null);
-    }
-
+    const res = await getEmDashEntry('pages', slug, { locale }).catch(() => null);
     if (res?.entry) {
       return {
         locale,
         source: 'emdash',
-        title: res.entry.data.title || tr?.legalTitles[slug] || localEntry?.data.title || slug,
+        title: res.entry.data.title || tr?.legalTitles[slug] || slug,
         portableText: res.entry.data.content,
         pageEntry: {
           id: res.entry.data.id,
           data: res.entry.data,
           edit: res.entry.edit,
         },
-        localEntry,
         cacheHint: res.cacheHint,
       };
     }
+    const localEntry =
+      slug === 'impressum'
+        ? await getEntry('impressum', 'impressum')
+        : await getEntry('datenschutz', 'datenschutz');
     return {
       locale,
       source: 'local',
@@ -1071,6 +915,10 @@ export async function loadLegalPage(
       cacheHint: res?.cacheHint,
     };
   } catch {
+    const localEntry =
+      slug === 'impressum'
+        ? await getEntry('impressum', 'impressum')
+        : await getEntry('datenschutz', 'datenschutz');
     return {
       locale,
       source: 'local',

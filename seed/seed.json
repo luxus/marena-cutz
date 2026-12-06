@@ -20,6 +20,8 @@
       "slug": "site_config",
       "label": "Studio & Infos",
       "labelSingular": "Studio-Konfiguration",
+      "routable": true,
+      "urlPattern": "/",
       "supports": ["drafts", "revisions"],
       "fields": [
         { "slug": "title", "label": "Studio-Name", "type": "string", "required": true },
@@ -103,6 +105,7 @@
       "slug": "barbers",
       "label": "Barbers",
       "labelSingular": "Barber",
+      "routable": false,
       "supports": ["drafts", "revisions"],
       "fields": [
         {
@@ -179,6 +182,7 @@
       "slug": "social_posts",
       "label": "Cuts & Social",
       "labelSingular": "Social Post",
+      "routable": false,
       "supports": ["drafts"],
       "fields": [
         { "slug": "title", "label": "Titel / Alt-Text", "type": "string", "required": true },
@@ -217,6 +221,8 @@
       "slug": "pages",
       "label": "Seiten",
       "labelSingular": "Seite",
+      "routable": true,
+      "urlPattern": "/{slug}",
       "supports": ["drafts", "revisions", "seo"],
       "fields": [
         {

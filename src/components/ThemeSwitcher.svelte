@@ -42,11 +42,6 @@
       if (metaTheme) {
         metaTheme.setAttribute('content', newMode === 'dark' ? '#0b0b0c' : '#f5f4f0');
       }
-
-      const url = new URL(window.location.href);
-      url.searchParams.set('theme', theme);
-      url.searchParams.set('mode', newMode);
-      history.replaceState(null, '', url.toString());
     };
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

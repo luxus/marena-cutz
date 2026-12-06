@@ -67,11 +67,14 @@ export function initScrollReveals(): void {
     }
   });
 
-  // Safety net: after 1.2s reveal anything still hidden so content is never invisible
-  // (handles headless browsers, anchor-link arrivals, and very fast scrolls)
+  // Safety net: reveal elements already in/above the viewport if IntersectionObserver
+  // missed them (anchor-link arrivals, rapid scroll, or headless viewport quirks)
+  // without prematurely revealing lower sections before the user scrolls there.
   const safetyTid = setTimeout(() => {
     revealEls.forEach((el) => {
-      if (!el.classList.contains('in-view')) {
+      if (el.classList.contains('in-view')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 60) {
         el.classList.remove('reveal-prep');
         el.classList.add('in-view');
         observer.unobserve(el);

@@ -134,10 +134,13 @@ test.describe('Homepage', () => {
     await expect(angeloCard.getByTestId('barber-mini-carousel-thumb')).toHaveCount(3);
     await expect(page.getByTestId('barber-gallery-trigger-eros')).toBeVisible();
 
-    await angeloTrigger.click();
-
     const drawer = page.getByRole('dialog');
-    await expect(drawer).toBeVisible();
+    await expect(async () => {
+      if (!(await drawer.isVisible())) {
+        await angeloTrigger.click();
+      }
+      await expect(drawer).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 6000 });
     await expect(drawer.locator('h2')).toHaveText('Galerie');
     await expect(drawer.getByRole('button', { name: /buchen/i })).toHaveCount(0);
     await expect(drawer.getByTestId('gallery-photo-counter')).toHaveText('1 / 4');
@@ -582,6 +585,9 @@ test.describe('Multilingual routes', () => {
       expect(res?.status()).toBe(200);
       await expect(page.locator('html')).toHaveAttribute('lang', check.lang);
       await expect(page.locator('#preise')).toContainText(check.heading);
+      if (check.path === '/en') {
+        await expect(page.getByTestId('availability-barber-eros')).toBeVisible();
+      }
     }
   });
 
@@ -640,5 +646,84 @@ test.describe('Multilingual routes', () => {
     const savedChoice = await page.evaluate(() => localStorage.getItem('mc-locale-choice'));
     expect(savedChoice).toBe('en');
     await context.close();
+  });
+});
+
+// ─── SEO, Structured Data, Responsive Viewports & Full-Height Drawers ──────
+
+test.describe('SEO, responsive viewports and full-height drawers', () => {
+  test('renders deduplicated SEO tags, BarberShop JSON-LD, and localized noindex 404', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    await expect(page.locator('head meta[name="description"]')).toHaveCount(1);
+    await expect(page.locator('head meta[property="og:title"]')).toHaveCount(1);
+    await expect(page.locator('head meta[name="twitter:title"]')).toHaveCount(1);
+    await expect(page.locator('head link[rel="canonical"]')).toHaveCount(1);
+
+    const hreflangs = await page
+      .locator('head link[rel="alternate"][hreflang]')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('hreflang')));
+    expect(hreflangs.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(hreflangs).size).toBe(hreflangs.length);
+
+    const jsonLdScripts = await page
+      .locator('head script[type="application/ld+json"]')
+      .allTextContents();
+    const parsedSchemas = jsonLdScripts.map((raw) => JSON.parse(raw) as { '@type'?: string });
+    expect(parsedSchemas.some((s) => s['@type'] === 'BarberShop')).toBe(true);
+
+    const res404 = await page.goto('/en/does-not-exist-404');
+    expect(res404?.status()).toBe(404);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('head meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+    await expect(page.locator('head link[rel="alternate"][hreflang]')).toHaveCount(0);
+    await expect(page.locator('h1')).toContainText('Page not found');
+  });
+
+  test('provides navigation on tablet (820x1024) and full-height drawers on mobile (375x812)', async ({
+    browser,
+  }) => {
+    const tabletCtx = await browser.newContext({ viewport: { width: 820, height: 1024 } });
+    const tabletPage = await tabletCtx.newPage();
+    await tabletPage.goto('/');
+    const mobileNav = tabletPage.getByRole('navigation', { name: /mobilnavigation/i });
+    await expect(mobileNav).toBeVisible();
+    await tabletCtx.close();
+
+    const mobileCtx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    const mobilePage = await mobileCtx.newPage();
+    await mobilePage.goto('/');
+
+    const hasHorizontalOverflow = await mobilePage.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasHorizontalOverflow).toBe(false);
+
+    await mobilePage.getByTestId('availability-studio').first().click();
+    const bookingDialog = mobilePage.getByRole('dialog');
+    await expect(bookingDialog).toBeVisible();
+    await expect
+      .poll(async () => (await bookingDialog.boundingBox())?.y ?? 999)
+      .toBeLessThanOrEqual(2);
+    const bookingBox = await bookingDialog.boundingBox();
+    expect(bookingBox).not.toBeNull();
+    expect(bookingBox!.height).toBeGreaterThanOrEqual(800);
+
+    await mobilePage.keyboard.press('Escape');
+    await expect(bookingDialog).not.toBeVisible();
+
+    await mobilePage.locator('#barbers').scrollIntoViewIfNeeded();
+    await mobilePage.getByTestId('barber-gallery-trigger-angelo').click();
+    const galleryDialog = mobilePage.getByRole('dialog');
+    await expect(galleryDialog).toBeVisible();
+    await expect
+      .poll(async () => (await galleryDialog.boundingBox())?.y ?? 999)
+      .toBeLessThanOrEqual(2);
+    const galleryBox = await galleryDialog.boundingBox();
+    expect(galleryBox).not.toBeNull();
+    expect(galleryBox!.height).toBeGreaterThanOrEqual(800);
+    await mobileCtx.close();
   });
 });

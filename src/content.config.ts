@@ -104,12 +104,8 @@ const booking = defineCollection({
     paymentNote: z.string().optional().default(''),
     availabilityTitle: z.string().optional().default(''),
     availabilityText: z.string().optional().default(''),
-    walkInsTitle: z.string().optional().default(''),
-    walkInsText: z.string().optional().default(''),
     cancellationTitle: z.string().optional().default(''),
     cancellationText: z.string().optional().default(''),
-    latenessTitle: z.string().optional().default(''),
-    latenessText: z.string().optional().default(''),
     ctaLabel: z.string().optional().default(''),
     cancelLabel: z.string().optional().default(''),
   }),
@@ -124,13 +120,6 @@ const parking = defineCollection({
     parking: z.string().optional().default(''),
     transit: z.string().optional().default(''),
     mapsUrl: z.string().optional().default(''),
-  }),
-});
-
-const prices = defineCollection({
-  loader: glob({ pattern: 'prices.md', base: './src/content' }),
-  schema: z.object({
-    title: z.string().optional().default(''),
   }),
 });
 
@@ -157,7 +146,6 @@ export const collections = {
   about,
   booking,
   parking,
-  prices,
   impressum,
   datenschutz,
 };

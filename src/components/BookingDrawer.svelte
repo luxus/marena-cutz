@@ -16,16 +16,15 @@
     ensureSummary,
     loadAvailability,
   } from '../lib/booking-client.svelte';
+  import type { ChairAccent, InquiryTargets } from '../lib/cms';
   import { DEFAULT_LOCALE, getUiStrings, LOCALE_HTML_LANG, type SiteLocale } from '../lib/i18n';
   import { bookingDrawer } from '../lib/ui.svelte.js';
   import Drawer from './Drawer.svelte';
-  import { Calendar } from './ui/calendar';
 
   let {
     bookingUrl,
     contactEmail = 'marenacutz@gmail.com',
-    inquiryServiceIds = [],
-    inquiryServiceNames = [],
+    inquiryTargetsByBarber = {},
     barberAccents = {},
     locale = DEFAULT_LOCALE,
     drawerTitle = 'Wichtige Hinweise zur Terminbuchung',
@@ -40,9 +39,8 @@
   }: {
     bookingUrl: string;
     contactEmail?: string;
-    inquiryServiceIds?: string[];
-    inquiryServiceNames?: string[];
-    barberAccents?: Record<string, 'orange' | 'tangerine' | 'teal' | 'pink'>;
+    inquiryTargetsByBarber?: Record<string, InquiryTargets>;
+    barberAccents?: Record<string, ChairAccent>;
     locale?: SiteLocale;
     drawerTitle?: string;
     paymentNote?: string;
@@ -59,6 +57,7 @@
   const calendarLocale = $derived(LOCALE_HTML_LANG[locale] ?? 'de-CH');
 
   let policyAccepted = $state(false);
+  let initializingCatalog = $state(false);
   let selectedStaffId = $state<string | null>(null);
   let selectedServiceId = $state<string | null>(null);
   let availability = $state<BookingAvailabilityResponse | null>(null);
@@ -70,9 +69,17 @@
   let selectedTime = $state<string | null>(null);
   let pendingPreferredDate = $state<string | null>(null);
   let availabilitySeq = 0;
+  let openSeq = 0;
   let wasDrawerOpen = false;
+  let drawerRoot: HTMLDivElement | undefined = $state();
+  let calendarModulePromise = $state<Promise<
+    typeof import('./ui/calendar/Calendar.svelte')
+  > | null>(null);
 
-  const dateRange = $derived(getZurichDateRange());
+  const dateRange = $derived.by(() => {
+    void bookingDrawer.open;
+    return getZurichDateRange();
+  });
   const minCalendarDate = $derived(parseDate(dateRange.startDate));
   const maxCalendarDate = $derived(parseDate(dateRange.endDate));
 
@@ -106,14 +113,18 @@
   );
 
   const isInquiryEligible = $derived.by(() => {
-    if (!selectedService) return false;
-    if (inquiryServiceIds.includes(selectedService.id)) return true;
+    if (!selectedService || !selectedStaff) return false;
+    const barberKey = selectedStaff.slugHint.trim().toLowerCase();
+    const targets = inquiryTargetsByBarber[barberKey];
+    if (!targets) return false;
+    if (targets.ids.includes(selectedService.id)) return true;
     const normalized = selectedService.name.trim().toLowerCase();
-    return inquiryServiceNames.some((n) => n.trim().toLowerCase() === normalized);
+    return targets.names.some((n) => n.trim().toLowerCase() === normalized);
   });
 
   const showInquiryCta = $derived(
     !availabilityLoading &&
+      !availabilityError &&
       Boolean(availability) &&
       availability?.totalSlots === 0 &&
       isInquiryEligible
@@ -149,10 +160,7 @@
     return m === 0 ? `${h}h` : `${h}h ${m}m`;
   }
 
-  function resolveChairAccent(
-    slugHint: string,
-    displayName: string
-  ): 'orange' | 'tangerine' | 'teal' | 'pink' {
+  function resolveChairAccent(slugHint: string, displayName: string): ChairAccent {
     const key = slugHint.trim().toLowerCase();
     const explicit = barberAccents[key];
     if (explicit) return explicit;
@@ -167,6 +175,25 @@
     if (accent === 'teal') return 'bg-chair-teal';
     if (accent === 'pink') return 'bg-chair-pink';
     return 'bg-chair-orange';
+  }
+
+  function focusDialogStep() {
+    requestAnimationFrame(() => {
+      const dialog = drawerRoot?.closest('[role="dialog"]') as HTMLElement | null;
+      const focusTarget = dialog?.querySelector<HTMLElement>('button, select, a[href]') ?? dialog;
+      focusTarget?.focus();
+    });
+  }
+
+  function acceptPolicies() {
+    policyAccepted = true;
+    calendarModulePromise ??= import('./ui/calendar/Calendar.svelte');
+    focusDialogStep();
+  }
+
+  function backToPolicies() {
+    policyAccepted = false;
+    focusDialogStep();
   }
 
   function resolveInitialService(
@@ -212,6 +239,8 @@
     if (!wasDrawerOpen) {
       wasDrawerOpen = true;
       policyAccepted = false;
+      initializingCatalog = true;
+      const currentOpenSeq = ++openSeq;
 
       const requestedSlug = bookingDrawer.barberSlug?.trim().toLowerCase() ?? null;
       const requestedServiceId = bookingDrawer.serviceId ?? null;
@@ -219,41 +248,50 @@
       pendingPreferredDate = bookingDrawer.date ?? null;
 
       void ensureSummary(locale);
-      void ensureCatalog(locale).then((catalog) => {
-        if (!catalog || catalog.staff.length === 0) return;
+      void ensureCatalog(locale)
+        .then((catalog) => {
+          if (currentOpenSeq !== openSeq || !bookingDrawer.open) return;
+          if (!catalog || catalog.staff.length === 0) return;
 
-        const matched =
-          (requestedSlug ? catalog.staff.find((s) => s.slugHint === requestedSlug) : undefined) ??
-          catalog.staff[0];
+          const matched =
+            (requestedSlug ? catalog.staff.find((s) => s.slugHint === requestedSlug) : undefined) ??
+            catalog.staff[0];
 
-        selectedStaffId = matched.id;
-        const resolvedSvc = resolveInitialService(
-          matched.services,
-          requestedServiceId,
-          requestedServiceName
-        );
-        selectedServiceId = resolvedSvc?.id ?? null;
+          selectedStaffId = matched.id;
+          const resolvedSvc = resolveInitialService(
+            matched.services,
+            requestedServiceId,
+            requestedServiceName
+          );
+          selectedServiceId = resolvedSvc?.id ?? null;
 
-        if (
-          pendingPreferredDate &&
-          availability &&
-          availability.staffId === matched.id &&
-          availability.serviceId === (resolvedSvc?.id ?? null) &&
-          availability.days[pendingPreferredDate]
-        ) {
-          const parsed = parseDate(pendingPreferredDate);
-          calendarValue = parsed;
-          calendarPlaceholder = parsed;
-          selectedTime = availability.days[pendingPreferredDate]?.[0]?.time ?? null;
-          pendingPreferredDate = null;
-        }
-      });
+          if (
+            pendingPreferredDate &&
+            availability &&
+            availability.staffId === matched.id &&
+            availability.serviceId === (resolvedSvc?.id ?? null) &&
+            availability.days[pendingPreferredDate]
+          ) {
+            const parsed = parseDate(pendingPreferredDate);
+            calendarValue = parsed;
+            calendarPlaceholder = parsed;
+            selectedTime = availability.days[pendingPreferredDate]?.[0]?.time ?? null;
+            pendingPreferredDate = null;
+          }
+        })
+        .finally(() => {
+          if (currentOpenSeq === openSeq) {
+            initializingCatalog = false;
+          }
+        });
     }
   });
 
   // Preload/refresh availability whenever selected staff + service change while drawer is open.
   $effect(() => {
-    if (!bookingDrawer.open || !selectedStaff?.id || !selectedService?.id) return;
+    if (!bookingDrawer.open || initializingCatalog || !selectedStaff?.id || !selectedService?.id) {
+      return;
+    }
 
     const staffId = selectedStaff.id;
     const serviceId = selectedService.id;
@@ -317,10 +355,11 @@
   title={policyAccepted ? ui.booking.calendarDrawerTitle : drawerTitle}
   {closeAria}
   maxWidthClass={policyAccepted ? 'max-w-2xl' : 'max-w-lg'}
+  fullScreenMobile={true}
 >
   {#if !policyAccepted}
     <!-- Step 1: Termin-Richtlinien (Kalender lädt still im Hintergrund) -->
-    <div class="space-y-4">
+    <div bind:this={drawerRoot} class="flex flex-1 flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
       {#if paymentNote}
         <div class="flex items-center gap-3 border border-accent/40 bg-accent-soft px-4 py-3.5">
           <span class="h-2 w-2 bg-accent shrink-0" aria-hidden="true"></span>
@@ -346,10 +385,10 @@
         </div>
       {/if}
 
-      <div class="pt-2 flex flex-col gap-2.5">
+      <div class="mt-auto pt-2 flex flex-col gap-2.5">
         <button
           type="button"
-          onclick={() => (policyAccepted = true)}
+          onclick={acceptPolicies}
           class="btn-arch-primary w-full justify-between"
           data-testid="booking-accept-policies"
         >
@@ -368,8 +407,8 @@
     </div>
   {:else}
     <!-- Step 2: Interaktiver Kalender & Uhrzeiten -->
-    <div class="space-y-4">
-      {#if bookingStore.catalogError || availabilityError}
+    <div bind:this={drawerRoot} class="flex flex-1 flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
+      {#if bookingStore.catalogError}
         <div class="border border-error/50 bg-surface-subtle p-4 space-y-3">
           <p class="text-sm text-on-surface">{ui.booking.loadErrorLabel}</p>
         </div>
@@ -388,7 +427,7 @@
             </span>
             <button
               type="button"
-              onclick={() => (policyAccepted = false)}
+              onclick={backToPolicies}
               class="font-mono-num text-[10px] uppercase tracking-[0.1em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface shrink-0 cursor-pointer"
             >
               {ui.booking.backToPoliciesLabel}
@@ -469,7 +508,7 @@
               id="booking-service-select"
               value={selectedService?.id ?? ''}
               onchange={onServiceChange}
-              class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 font-mono-num text-xs text-on-surface outline-none focus:border-accent"
+              class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 font-mono-num text-xs text-on-surface focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             >
               {#each groupedServices as group (group.categoryName)}
                 <optgroup label={group.categoryName}>
@@ -491,16 +530,31 @@
             <span class="text-studio-kicker block text-on-surface-variant">
               {ui.booking.dateLabel}
             </span>
-            <Calendar
-              bind:value={calendarValue}
-              bind:placeholder={calendarPlaceholder}
-              locale={calendarLocale}
-              {availableDates}
-              minValue={minCalendarDate}
-              maxValue={maxCalendarDate}
-              loading={availabilityLoading}
-              calendarLabel={ui.booking.dateLabel}
-            />
+            {#if calendarModulePromise}
+              {#await calendarModulePromise}
+                <div class="border border-outline-variant bg-surface-subtle/40 p-6 text-center">
+                  <p
+                    class="font-mono-num text-xs uppercase tracking-[0.08em] text-on-surface-variant"
+                  >
+                    {ui.booking.loadingLabel}
+                  </p>
+                </div>
+              {:then mod}
+                {@const CalendarView = mod.default}
+                <CalendarView
+                  bind:value={calendarValue}
+                  bind:placeholder={calendarPlaceholder}
+                  locale={calendarLocale}
+                  {availableDates}
+                  minValue={minCalendarDate}
+                  maxValue={maxCalendarDate}
+                  loading={availabilityLoading}
+                  calendarLabel={ui.booking.dateLabel}
+                  prevLabel={ui.booking.prevMonthLabel}
+                  nextLabel={ui.booking.nextMonthLabel}
+                />
+              {/await}
+            {/if}
           </div>
 
           <div class="flex flex-col space-y-2">
@@ -515,26 +569,20 @@
                 >
                   {ui.booking.loadingLabel}
                 </p>
+              {:else if availabilityError}
+                <div class="border border-error/50 bg-surface p-3.5 text-xs text-on-surface">
+                  {ui.booking.loadErrorLabel}
+                </div>
               {:else if showInquiryCta}
-                <div class="flex h-full flex-col justify-between gap-4 py-2">
-                  <div class="space-y-2">
-                    <p
-                      class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface font-semibold"
-                    >
-                      {ui.booking.noSlots}
-                    </p>
-                    <p class="text-xs leading-relaxed text-on-surface-variant">
-                      {ui.booking.inquiryHint}
-                    </p>
-                  </div>
-                  <a
-                    href={inquiryMailtoUrl}
-                    class="btn-arch-secondary w-full justify-between !py-2.5 !px-3.5 !text-[11px]"
-                    data-testid="booking-inquiry-cta"
+                <div class="space-y-2 py-2">
+                  <p
+                    class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface font-semibold"
                   >
-                    <span>{ui.booking.inquiryButtonLabel}</span>
-                    <span aria-hidden="true">✉</span>
-                  </a>
+                    {ui.booking.noSlots}
+                  </p>
+                  <p class="text-xs leading-relaxed text-on-surface-variant">
+                    {ui.booking.inquiryHint}
+                  </p>
                 </div>
               {:else if !selectedIsoDate}
                 <p class="text-xs text-on-surface-variant py-6 text-center">
@@ -577,12 +625,12 @@
       {/if}
 
       <!-- Action Footer -->
-      <div class="pt-1 flex flex-col gap-2.5">
+      <div class="mt-auto pt-2 flex flex-col gap-2.5">
         {#if showInquiryCta}
           <a
             href={inquiryMailtoUrl}
             class="btn-arch-primary w-full justify-between"
-            data-testid="booking-inquiry-footer-cta"
+            data-testid="booking-inquiry-cta"
           >
             <span class="truncate">{ui.booking.inquiryButtonLabel}</span>
             <span aria-hidden="true" class="shrink-0">✉</span>
@@ -600,9 +648,7 @@
               class="flex w-full items-center justify-between gap-3 bg-accent px-5 py-3 font-mono-num text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-on-accent transition-colors group-hover:bg-primary group-hover:text-on-primary"
             >
               <span class="truncate">
-                {selectedStaff && selectedService && selectedIsoDate
-                  ? ui.booking.continueAtPortal
-                  : ctaLabel}
+                {ui.booking.continueAtPortal}
               </span>
               <span
                 aria-hidden="true"

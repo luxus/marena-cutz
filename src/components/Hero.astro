@@ -50,7 +50,7 @@ const pricesCtaText: Record<string, string> = {
         <Image
           image={hero.lightImage.cmsImage}
           darkVariant={hero.darkImage.cmsImage ?? hero.darkImage.src}
-          alt={hero.darkImage.alt}
+          alt={hero.lightImage.alt || hero.darkImage.alt}
           priority={true}
           class="hero-photo-reveal h-full w-full object-cover"
         />
@@ -66,8 +66,7 @@ const pricesCtaText: Record<string, string> = {
           <img
             src={hero.lightImage.src}
             alt={hero.lightImage.alt}
-            loading="eager"
-            fetchpriority="high"
+            loading="lazy"
             class="hero-photo-reveal hero-img--light h-full w-full object-cover"
           />
         </>

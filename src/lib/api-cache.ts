@@ -17,18 +17,28 @@ function getEdgeCache(): Cache | null {
   }
 }
 
+function getWaitUntil(locals: unknown): ((p: Promise<unknown>) => void) | null {
+  if (!locals || typeof locals !== 'object') return null;
+  const ctx = (locals as { runtime?: { ctx?: { waitUntil?: (p: Promise<unknown>) => void } } })
+    .runtime?.ctx;
+  return typeof ctx?.waitUntil === 'function' ? (p) => ctx.waitUntil!(p) : null;
+}
+
 export function jsonResponse(body: unknown, status: number, cacheControl = 'no-store'): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': cacheControl,
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 }
 
 export async function handleCachedJsonEndpoint<T>(opts: {
   request: Request;
+  cacheKeyUrl?: string;
+  locals?: unknown;
   routeName: string;
   ttlSeconds: number;
   staleSeconds: number;
@@ -36,7 +46,7 @@ export async function handleCachedJsonEndpoint<T>(opts: {
 }): Promise<Response> {
   const cacheControl = `public, max-age=${opts.ttlSeconds}, s-maxage=${opts.ttlSeconds}, stale-while-revalidate=${opts.staleSeconds}`;
   const edgeCache = getEdgeCache();
-  const cacheKey = new Request(opts.request.url, { method: 'GET' });
+  const cacheKey = new Request(opts.cacheKeyUrl ?? opts.request.url, { method: 'GET' });
 
   if (edgeCache) {
     const cached = await edgeCache.match(cacheKey);
@@ -49,7 +59,13 @@ export async function handleCachedJsonEndpoint<T>(opts: {
     const data = await opts.fetcher();
     const response = jsonResponse(data, 200, cacheControl);
     if (edgeCache) {
-      await edgeCache.put(cacheKey, response.clone()).catch(() => {});
+      const writePromise = edgeCache.put(cacheKey, response.clone()).catch(() => {});
+      const waitUntil = getWaitUntil(opts.locals);
+      if (waitUntil) {
+        waitUntil(writePromise);
+      } else {
+        await writePromise;
+      }
     }
     return response;
   } catch (error) {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { parkingDrawer } from '../lib/ui.svelte.js';
+  import { openParkingDrawer } from '../lib/ui.svelte.js';
 
   let {
     extraClass = '',
@@ -10,7 +10,7 @@
 <button
   type="button"
   aria-haspopup="dialog"
-  onclick={() => (parkingDrawer.open = true)}
+  onclick={openParkingDrawer}
   class="btn-arch-secondary {extraClass}"
 >
   <svg

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { BarberServiceRow } from '../lib/cms';
+  import type { BarberServiceRow, ChairAccent } from '../lib/cms';
   import { openBookingDrawer } from '../lib/ui.svelte.js';
 
   let {
@@ -17,7 +17,7 @@
     barberSlug: string;
     barberName: string;
     barberPosition?: string;
-    chairAccent?: 'orange' | 'tangerine' | 'teal' | 'pink';
+    chairAccent?: ChairAccent;
     bookActionLabel?: string;
     selectServiceHint?: string;
     services: BarberServiceRow[];
@@ -49,7 +49,7 @@
   }
 </script>
 
-<div class="relative overflow-hidden flex flex-col justify-between bg-surface p-6 md:p-8">
+<div class="relative min-w-0 overflow-hidden flex flex-col justify-between bg-surface p-6 md:p-8">
   <!-- Ambient background photo fade on service hover/focus -->
   <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
     {#each uniqueImages as imgUrl (imgUrl)}
@@ -108,7 +108,7 @@
         <button
           type="button"
           aria-haspopup="dialog"
-          aria-label={`${svc.name} (${barberName}) — ${bookActionLabel}`}
+          aria-label={`${svc.name}${svc.duration ? `, ${svc.duration}` : ''}, ${svc.price} (${barberName}) — ${bookActionLabel}`}
           onmouseenter={() => (activeImageUrl = svc.imageUrl ?? null)}
           onfocus={() => (activeImageUrl = svc.imageUrl ?? null)}
           onclick={() =>
@@ -117,7 +117,7 @@
               serviceId: svc.serviceId ?? null,
               serviceName: svc.canonicalName || svc.name,
             })}
-          class="group flex w-full items-baseline justify-between gap-4 py-3.5 px-2 -mx-2 rounded-none text-left transition-colors hover:bg-surface-subtle/50 cursor-pointer"
+          class="group flex w-full items-baseline justify-between gap-4 py-3.5 px-2 -mx-2 rounded-none text-left transition-colors hover:bg-surface-subtle/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
           data-testid={`service-link-${barberSlug}-${svc.serviceId ?? 'name'}`}
         >
           <span class="min-w-0">

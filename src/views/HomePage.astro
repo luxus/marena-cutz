@@ -72,13 +72,11 @@ const copy = closingCopy[locale] ?? closingCopy.de;
   description={settings.metaDescription}
   ogDescription={settings.ogDescription}
   ogImageAlt={settings.ogImageAlt}
-  twitterDescription={settings.twitterDescription}
   siteName={settings.name}
-  siteTagline={settings.tagline}
   content={siteConfigId ? { collection: 'site_config', id: siteConfigId, slug: 'main' } : undefined}
   siteData={data}
 >
-  <Header {data} basePath="/" />
+  <Header {data} />
 
   <main id="main">
     <Hero {data} />
@@ -131,8 +129,7 @@ const copy = closingCopy[locale] ?? closingCopy.de;
     locale={locale}
     bookingUrl={settings.bookingUrl}
     contactEmail={settings.email}
-    inquiryServiceIds={inquiryTargets.ids}
-    inquiryServiceNames={inquiryTargets.names}
+    inquiryTargetsByBarber={inquiryTargets.byBarber}
     {barberAccents}
     drawerTitle={booking.title}
     paymentNote={booking.paymentNote}

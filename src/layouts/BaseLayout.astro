@@ -4,8 +4,10 @@ import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from 'emdash/ui';
 import { createPublicPageContext } from 'emdash/page';
 import LocalePrompt from '../components/LocalePrompt.svelte';
 import type { StudioSiteData } from '../lib/cms';
+import { parseTimeRange } from '../lib/hours';
 import {
   DEFAULT_LOCALE,
+  getUiStrings,
   LOCALES,
   LOCALE_HTML_LANG,
   localePath,
@@ -18,9 +20,9 @@ interface Props {
   description?: string;
   ogDescription?: string;
   ogImageAlt?: string;
-  twitterDescription?: string;
   siteName?: string;
-  siteTagline?: string;
+  robots?: string;
+  is404?: boolean;
   content?: { collection: string; id: string; slug?: string | null };
   siteData?: StudioSiteData;
 }
@@ -31,17 +33,28 @@ const {
   description = 'Marena Cutz – Modern Barber in Bülach. Präzise Fades, Haarschnitte, Dauerwellen & Bartpflege.',
   ogDescription = description,
   ogImageAlt = 'Marena Cutz Studio in Bülach',
-  twitterDescription = description,
   siteName = 'Marena Cutz',
+  robots,
+  is404 = false,
   content,
+  siteData,
 } = Astro.props;
 
-const siteUrl = 'https://marenacutz.ch';
-const ogImage = `${siteUrl}/images/salon-hero-new.png`;
+const ui = getUiStrings(locale);
+const siteUrl = Astro.site?.origin ?? 'https://marenacutz.ch';
+const heroDarkSrc = siteData?.hero.darkImage.src;
+const ogImage = heroDarkSrc
+  ? heroDarkSrc.startsWith('http')
+    ? heroDarkSrc
+    : `${siteUrl}${heroDarkSrc}`
+  : `${siteUrl}/images/salon-hero-new.png`;
 const htmlLang = LOCALE_HTML_LANG[locale] ?? 'de-CH';
+const canonicalUrl = is404 ? undefined : `${siteUrl}${Astro.url.pathname}`;
 
 const rawPath = Astro.url.pathname;
 const cleanBasePath = rawPath.replace(/^\/(en|fr|it)(?=\/|$)/, '') || '/';
+const fontsHref =
+  'https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap';
 
 const ogLocaleMap: Record<SiteLocale, string> = {
   de: 'de_CH',
@@ -52,20 +65,83 @@ const ogLocaleMap: Record<SiteLocale, string> = {
 
 const pageCtx = createPublicPageContext({
   Astro,
-  kind: content ? 'content' : 'custom',
+  kind: content && !is404 ? 'content' : 'custom',
   pageType: 'website',
   title,
   pageTitle: title,
   description,
-  canonical: `${Astro.url.origin}${Astro.url.pathname}`,
+  canonical: canonicalUrl,
   image: ogImage,
-  content,
+  content: is404 ? undefined : content,
   seo: {
     ogDescription,
     ogImage,
+    robots,
   },
   siteName,
+  siteUrl,
 });
+
+const SCHEMA_WEEKDAYS = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+] as const;
+
+function formatMinutesHHMM(totalMinutes: number): string {
+  const h = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+  const m = String(totalMinutes % 60).padStart(2, '0');
+  return `${h}:${m}`;
+}
+
+const localBusinessJsonLd =
+  siteData && !is404
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BarberShop',
+        name: siteData.settings.name,
+        url: canonicalUrl ?? siteUrl,
+        image: ogImage,
+        telephone: siteData.settings.phone || undefined,
+        email: siteData.settings.email || undefined,
+        priceRange: 'CHF 20–120',
+        currenciesAccepted: 'CHF',
+        paymentAccepted:
+          siteData.about.paymentMethods
+            .filter((m) => m.enabled !== false)
+            .map((m) => m.name)
+            .join(', ') || 'Cash',
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: siteData.settings.address,
+          addressLocality: 'Bülach',
+          postalCode: '8180',
+          addressCountry: 'CH',
+        },
+        openingHoursSpecification: siteData.about.openingHours
+          .map((row, idx) => {
+            const parsed = parseTimeRange(row.hours);
+            const dayOfWeek = SCHEMA_WEEKDAYS[idx];
+            if (!parsed || !dayOfWeek) return null;
+            return {
+              '@type': 'OpeningHoursSpecification',
+              dayOfWeek: `https://schema.org/${dayOfWeek}`,
+              opens: formatMinutesHHMM(parsed.openMin),
+              closes: formatMinutesHHMM(parsed.closeMin),
+            };
+          })
+          .filter(Boolean),
+        sameAs: [
+          siteData.settings.instagramUrl,
+          siteData.settings.tiktokUrl,
+          siteData.settings.mapsUrl,
+        ].filter(Boolean),
+      }
+    : null;
 ---
 
 <!doctype html>
@@ -74,52 +150,69 @@ const pageCtx = createPublicPageContext({
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0b0c" />
 
     {
-      LOCALES.map((loc) => (
-        <link
-          rel="alternate"
-          hreflang={LOCALE_HTML_LANG[loc]}
-          href={`${Astro.url.origin}${localePath(loc, cleanBasePath)}`}
-        />
-      ))
+      !content && !is404 && (
+        <>
+          {LOCALES.map((loc) => (
+            <link
+              rel="alternate"
+              hreflang={LOCALE_HTML_LANG[loc]}
+              href={`${siteUrl}${localePath(loc, cleanBasePath)}`}
+            />
+          ))}
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={`${siteUrl}${localePath(DEFAULT_LOCALE, cleanBasePath)}`}
+          />
+        </>
+      )
     }
-    <link
-      rel="alternate"
-      hreflang="x-default"
-      href={`${Astro.url.origin}${localePath(DEFAULT_LOCALE, cleanBasePath)}`}
-    />
 
     <!-- Fonts: Archivo (Display) + DM Sans (Body) + IBM Plex Mono (Tabular Prices/Hours) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-    />
+    <link id="google-fonts-css" rel="stylesheet" href={fontsHref} media="print" />
+    <script is:inline>
+      (function () {
+        const el = document.getElementById('google-fonts-css');
+        if (!el) return;
+        if (el.sheet) {
+          el.media = 'all';
+        } else {
+          el.addEventListener(
+            'load',
+            function () {
+              el.media = 'all';
+            },
+            { once: true }
+          );
+        }
+      })();
+    </script>
+    <noscript><link rel="stylesheet" href={fontsHref} /></noscript>
 
-    <!-- Open Graph / Social -->
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={ogDescription} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={`${Astro.url.origin}${Astro.url.pathname}`} />
+    <!-- Supplementary OG tags not emitted by EmDashHead -->
     <meta property="og:locale" content={ogLocaleMap[locale] ?? 'de_CH'} />
-    <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content={ogImageAlt} />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={twitterDescription} />
-    <meta name="twitter:image" content={ogImage} />
 
     <!-- Favicon -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <EmDashHead page={pageCtx} />
+
+    {
+      localBusinessJsonLd && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(localBusinessJsonLd).replaceAll('<', '\\u003c')}
+        />
+      )
+    }
 
     <!-- Theme initialization (dark default; syncs .dark/.light + data-mode + cookie) -->
     <script is:inline>
@@ -156,7 +249,6 @@ const pageCtx = createPublicPageContext({
           root.dataset.mode = mode;
           root.classList.remove('light', 'dark');
           root.classList.add(mode);
-          root.classList.add('js');
 
           const metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) {
@@ -168,9 +260,13 @@ const pageCtx = createPublicPageContext({
   </head>
   <body class="bg-background text-on-surface selection:bg-accent selection:text-on-accent">
     <EmDashBodyStart page={pageCtx} />
-    <a href="#main" class="skip-link">Skip to content</a>
+    <a href="#main" class="skip-link">{ui.nav.skipToContent}</a>
     <slot />
-    <LocalePrompt client:idle currentLocale={locale} basePath={cleanBasePath} />
+    {
+      locale === DEFAULT_LOCALE && !is404 && (
+        <LocalePrompt client:idle currentLocale={locale} basePath={cleanBasePath} />
+      )
+    }
     <EmDashBodyEnd page={pageCtx} />
 
     <script>

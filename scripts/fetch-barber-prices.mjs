@@ -40,6 +40,7 @@ async function vcitaGet(pathname, params) {
   });
   const res = await fetch(`https://api2.vcita.com/platform/v1/${pathname}?${q}`, {
     headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) throw new Error(`vCita ${pathname}: HTTP ${res.status}`);
   const json = await res.json();
@@ -84,21 +85,41 @@ function mergeServices(existing, fetched) {
   const featuredItem = existing.find((s) => s.featured);
   const featuredId = featuredItem?.serviceId?.trim();
   const featuredName = featuredItem?.name?.trim();
+  const existingById = new Map(
+    existing.filter((s) => s.serviceId?.trim()).map((s) => [s.serviceId.trim(), s])
+  );
+  const existingByName = new Map(
+    existing.filter((s) => s.name?.trim()).map((s) => [s.name.trim(), s])
+  );
+
+  const hasFeaturedIdMatch = Boolean(
+    featuredId && fetched.some((svc) => svc.serviceId === featuredId)
+  );
+  const hasFeaturedNameMatch = Boolean(
+    featuredName && fetched.some((svc) => svc.name === featuredName)
+  );
+
   const inquiryIds = new Set(
-    existing.filter((s) => s.inquiryOnEmpty).map((s) => s.serviceId?.trim()).filter(Boolean)
+    existing
+      .filter((s) => s.inquiryOnEmpty)
+      .map((s) => s.serviceId?.trim())
+      .filter(Boolean)
   );
   const inquiryNames = new Set(
-    existing.filter((s) => s.inquiryOnEmpty).map((s) => s.name?.trim()).filter(Boolean)
+    existing
+      .filter((s) => s.inquiryOnEmpty)
+      .map((s) => s.name?.trim())
+      .filter(Boolean)
   );
 
   return fetched.map((svc, index) => {
-    const isFeatured = featuredId
+    const prev = existingById.get(svc.serviceId) ?? existingByName.get(svc.name);
+    const isFeatured = hasFeaturedIdMatch
       ? svc.serviceId === featuredId
-      : featuredName
+      : hasFeaturedNameMatch
         ? svc.name === featuredName
         : index === 0;
-    const isInquiryOnEmpty =
-      inquiryIds.has(svc.serviceId) || inquiryNames.has(svc.name);
+    const isInquiryOnEmpty = inquiryIds.has(svc.serviceId) || inquiryNames.has(svc.name);
     return {
       serviceId: svc.serviceId,
       name: svc.name,
@@ -106,6 +127,7 @@ function mergeServices(existing, fetched) {
       price: svc.price,
       ...(isFeatured ? { featured: true } : {}),
       ...(isInquiryOnEmpty ? { inquiryOnEmpty: true } : {}),
+      ...(prev?.image ? { image: prev.image } : {}),
     };
   });
 }

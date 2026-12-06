@@ -70,14 +70,22 @@
     }
     window.location.assign(localePath(target, basePath));
   }
+  function onWindowKeydown(e: KeyboardEvent) {
+    if (suggestedLocale && e.key === 'Escape') {
+      e.preventDefault();
+      stayGerman();
+    }
+  }
 </script>
+
+<svelte:window onkeydown={onWindowKeydown} />
 
 {#if suggestedLocale}
   {@const copy = PROMPT_COPY[suggestedLocale]}
   <aside
     aria-label={copy.title}
     data-testid="locale-prompt"
-    class="fixed bottom-16 md:bottom-5 right-4 left-4 sm:left-auto sm:max-w-md z-[60] border border-outline-variant bg-surface/95 backdrop-blur-md p-4 shadow-2xl"
+    class="fixed bottom-16 lg:bottom-5 right-4 left-4 sm:left-auto sm:max-w-md z-[60] border border-outline-variant bg-surface/95 backdrop-blur-md p-4 shadow-2xl"
   >
     <div class="flex items-start justify-between gap-3">
       <div class="space-y-1">
@@ -90,7 +98,7 @@
         type="button"
         onclick={stayGerman}
         aria-label={copy.closeAria}
-        class="grid h-7 w-7 shrink-0 place-items-center border border-outline-variant bg-surface-subtle text-on-surface-variant hover:border-on-surface hover:text-on-surface transition-colors cursor-pointer"
+        class="grid h-9 w-9 shrink-0 place-items-center border border-outline-variant bg-surface-subtle text-on-surface-variant hover:border-on-surface hover:text-on-surface transition-colors cursor-pointer"
       >
         <svg
           width="14"

@@ -42,38 +42,42 @@ jobs:
           git checkout -B chore/sync-barber-prices
           git add src/content/barbers
           git commit -m "chore: update barber services & prices from localsearch"
+          git fetch origin chore/sync-barber-prices || true
           git push --force-with-lease origin chore/sync-barber-prices
 
-          PR_BODY=$(cat <<EOF
-          Automatischer Abgleich mit der localsearch / vCita API (\`npm run fetch:barber-prices -- --write\`).
+          cat <<'EOF' > /tmp/pr-body.md
+          Automatischer Abgleich mit der localsearch / vCita API (`npm run fetch:barber-prices -- --write`).
 
           ### Änderungen
-          \`\`\`
-          ${DIFF_STAT}
-          \`\`\`
+          ```
+          EOF
+          printf '%s\n' "$DIFF_STAT" >> /tmp/pr-body.md
+          cat <<'EOF' >> /tmp/pr-body.md
+          ```
 
           <details>
           <summary>Diff anzeigen</summary>
 
-          \`\`\`diff
-          ${DIFF_PATCH}
-          \`\`\`
+          ```diff
+          EOF
+          printf '%s\n' "$DIFF_PATCH" >> /tmp/pr-body.md
+          cat <<'EOF' >> /tmp/pr-body.md
+          ```
 
           </details>
 
           ### Checkliste vor dem Merge
-          - [ ] EN / FR / IT Übersetzungen prüfen bzw. per LLM ergänzen (\`src/lib/cms.ts\` & \`seed/seed.json\`)
-          - [ ] Neue \`service_id\`s und Preise ggf. in EmDash CMS übernehmen
+          - [ ] EN / FR / IT Übersetzungen prüfen bzw. per LLM ergänzen (`src/lib/cms.ts` & `seed/seed.json`)
+          - [ ] Neue `service_id`s und Preise ggf. in EmDash CMS übernehmen
           EOF
-          )
 
           EXISTING_PR=$(gh pr list --head chore/sync-barber-prices --base "$BASE_BRANCH" --state open --json number --jq '.[0].number')
           if [ -n "$EXISTING_PR" ]; then
-            gh pr edit "$EXISTING_PR" --body "$PR_BODY"
+            gh pr edit "$EXISTING_PR" --body-file /tmp/pr-body.md
           else
             gh pr create \
               --base "$BASE_BRANCH" \
               --head chore/sync-barber-prices \
               --title "chore: update barber services & prices from localsearch" \
-              --body "$PR_BODY"
+              --body-file /tmp/pr-body.md
           fi

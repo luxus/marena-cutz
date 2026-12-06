@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { data } = Astro.props;
-const { locale, barbers, about, booking } = data;
+const { locale, barbers, about, booking, siteConfigEdit } = data;
 const ui = getUiStrings(locale);
 
 const enabledPayments = about.paymentMethods.filter((m) => m.enabled !== false);
@@ -31,7 +31,9 @@ const enabledPayments = about.paymentMethods.filter((m) => m.enabled !== false);
           class="inline-flex items-center gap-2 border border-accent/40 bg-accent-soft px-3.5 py-2 font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface"
         >
           <span class="h-2 w-2 bg-accent" aria-hidden="true"></span>
-          <span>{booking.paymentNote || 'Nur Barzahlung möglich'}</span>
+          <span {...siteConfigEdit?.booking_payment_note}
+            >{booking.paymentNote || 'Nur Barzahlung möglich'}</span
+          >
         </span>
       </div>
     </div>

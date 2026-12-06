@@ -4,7 +4,7 @@ export const VCITA_BUSINESS_ID = 'oezm3ma1ibdv58pj';
 export const VCITA_API_BASE = 'https://api2.vcita.com/platform/v1';
 export const LOCALSEARCH_PORTAL_BASE = 'https://one.localsearch.ch/portal/oezm3ma1ibdv58pj';
 export const SWISS_TIME_ZONE = 'Europe/Zurich';
-export const BOOKING_WINDOW_DAYS = 28;
+export const BOOKING_WINDOW_DAYS = 21;
 
 export interface BookingStaff {
   id: string;
@@ -239,7 +239,7 @@ export function normalizeAvailabilities(
     }
 
     if (normalized.length === 0) continue;
-    normalized.sort((a, b) => a.startTime.localeCompare(b.startTime));
+    normalized.sort((a, b) => Date.parse(a.startTime) - Date.parse(b.startTime));
     days[dateKey] = normalized;
     totalSlots += normalized.length;
 
@@ -380,7 +380,10 @@ export function buildInquiryMailto(opts: {
 }): string {
   const loc = opts.locale ?? DEFAULT_LOCALE;
   const copy = INQUIRY_MAILTO_COPY[loc] ?? INQUIRY_MAILTO_COPY.de;
-  const recipient = opts.email.trim() || 'marenacutz@gmail.com';
+  const rawRecipient = opts.email.trim().replace(/[\r\n?&]/g, '');
+  const recipient = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawRecipient)
+    ? rawRecipient
+    : 'marenacutz@gmail.com';
   const subjectParts = [copy.subjectPrefix];
   if (opts.serviceName) subjectParts.push(opts.serviceName);
   if (opts.barberName) subjectParts.push(opts.barberName);
@@ -399,7 +402,7 @@ export function buildInquiryMailto(opts: {
   ];
 
   return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-    lines.join('\n')
+    lines.join('\r\n')
   )}`;
 }
 
@@ -597,6 +600,7 @@ export async function fetchVcitaSummary(
   const barbers: BookingSummaryBarber[] = [];
   let totalSlots = 0;
   let earliest: BookingSummaryResponse['nextSlot'] = null;
+  let earliestMs = Infinity;
 
   for (const result of settled) {
     if (result.status !== 'fulfilled') continue;
@@ -604,18 +608,23 @@ export async function fetchVcitaSummary(
     barbers.push(entry);
     totalSlots += entry.totalSlots;
 
-    if (
-      entry.nextSlot &&
-      (!earliest || entry.nextSlot.startTime.localeCompare(earliest.startTime) < 0)
-    ) {
-      earliest = {
-        ...entry.nextSlot,
-        staffId: entry.staffId,
-        staffName: entry.displayName,
-        serviceId: entry.defaultServiceId,
-        serviceName: entry.defaultServiceName,
-      };
+    if (entry.nextSlot) {
+      const candidateMs = Date.parse(entry.nextSlot.startTime);
+      if (!earliest || candidateMs < earliestMs) {
+        earliestMs = candidateMs;
+        earliest = {
+          ...entry.nextSlot,
+          staffId: entry.staffId,
+          staffName: entry.displayName,
+          serviceId: entry.defaultServiceId,
+          serviceName: entry.defaultServiceName,
+        };
+      }
     }
+  }
+
+  if (catalog.staff.length > 0 && barbers.length === 0) {
+    throw new Error('All staff availability requests failed');
   }
 
   return {

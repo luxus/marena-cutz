@@ -48,9 +48,9 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # ─── Type-check (astro check) ─────────────────────────────────────────────
-  typecheck:
-    name: Type check (astro check)
+  # ─── Lint, Type-check & Worker Build ──────────────────────────────────────
+  build:
+    name: Lint, check & build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -61,6 +61,7 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run check
+      - run: npm run lint
+      - run: npm run build
 
-  # Deploy: Cloudflare Pages native GitHub integration (output: dist, Node 24).
+  # Deploy: Cloudflare Workers GitHub integration (wrangler.jsonc, Node 24).

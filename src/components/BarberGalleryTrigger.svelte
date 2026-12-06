@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { BarberGalleryItem } from '../lib/cms';
+  import type { BarberGalleryItem, ChairAccent } from '../lib/cms';
   import { openGalleryDrawer } from '../lib/ui.svelte.js';
 
   let {
@@ -11,7 +11,7 @@
   }: {
     barberSlug: string;
     barberName: string;
-    chairAccent?: 'orange' | 'tangerine' | 'teal' | 'pink';
+    chairAccent?: ChairAccent;
     items: BarberGalleryItem[];
     openLabel?: string;
   } = $props();
@@ -49,6 +49,13 @@
     }, 3500);
     return () => clearInterval(id);
   });
+  function handleFocusOut(event: FocusEvent) {
+    const current = event.currentTarget as HTMLElement | null;
+    const next = event.relatedTarget as Node | null;
+    if (current && (!next || !current.contains(next))) {
+      paused = false;
+    }
+  }
 </script>
 
 {#if items.length > 0}
@@ -59,7 +66,7 @@
     onmouseenter={() => (paused = true)}
     onmouseleave={() => (paused = false)}
     onfocusin={() => (paused = true)}
-    onfocusout={() => (paused = false)}
+    onfocusout={handleFocusOut}
   >
     <div class="flex shrink-0 items-center gap-1.5">
       {#each visibleItems as entry, slot (entry.index + '-' + entry.item.src)}

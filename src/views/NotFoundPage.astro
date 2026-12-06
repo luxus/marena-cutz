@@ -1,0 +1,77 @@
+---
+import BookingDrawer from '../components/BookingDrawer.svelte';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import StickyMobileNav from '../components/StickyMobileNav.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { collectInquiryServiceTargets, loadSiteData } from '../lib/cms';
+import { DEFAULT_LOCALE, getUiStrings, localePath, type SiteLocale } from '../lib/i18n';
+
+interface Props {
+  locale?: SiteLocale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+
+const data = await loadSiteData(locale, Astro.locals.emdash?.getPublicMediaUrl);
+const { settings, booking, barbers } = data;
+const inquiryTargets = collectInquiryServiceTargets(barbers);
+const barberAccents = Object.fromEntries(barbers.map((b) => [b.slug, b.chairAccent]));
+const ui = getUiStrings(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${ui.notFound.title} | ${settings.name}`}
+  description={ui.notFound.description}
+  ogDescription={ui.notFound.description}
+  siteName={settings.name}
+  robots="noindex, nofollow"
+  is404={true}
+>
+  <Header {data} />
+  <main
+    id="main"
+    class="min-h-[75dvh] pt-28 pb-20 md:pt-36 md:pb-28 border-b border-outline-variant"
+  >
+    <div class="mx-auto max-w-7xl px-4 md:px-6">
+      <div class="max-w-2xl space-y-6">
+        <p class="text-studio-kicker text-accent">{ui.notFound.code}</p>
+        <h1 class="text-studio-display text-5xl uppercase md:text-8xl text-on-surface">
+          {ui.notFound.title}.
+        </h1>
+        <p class="text-lg text-on-surface-variant">
+          {ui.notFound.description}
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href={localePath(locale, '/')} class="btn-arch-primary">
+            <span>{ui.notFound.backHome}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a href={`${localePath(locale, '/')}#preise`} class="btn-arch-secondary">
+            {ui.hero.scrollToPrices}
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <Footer {data} />
+  <StickyMobileNav locale={locale} />
+  <BookingDrawer
+    client:idle
+    locale={locale}
+    bookingUrl={settings.bookingUrl}
+    contactEmail={settings.email}
+    inquiryTargetsByBarber={inquiryTargets.byBarber}
+    {barberAccents}
+    drawerTitle={booking.title}
+    paymentNote={booking.paymentNote}
+    availabilityTitle={booking.availabilityTitle}
+    availabilityText={booking.availabilityText}
+    cancellationTitle={booking.cancellationTitle}
+    cancellationText={booking.cancellationText}
+    ctaLabel={booking.ctaLabel}
+    cancelLabel={booking.cancelLabel}
+    closeAria={ui.booking.closeAria}
+  />
+</BaseLayout>
