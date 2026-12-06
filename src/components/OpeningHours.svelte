@@ -34,9 +34,9 @@
   const todayLabel = $derived(TODAY_LABELS[locale] ?? 'Heute');
 </script>
 
-<div class="border border-outline-variant bg-surface p-6 md:p-8">
+<div class="h-full border border-outline-variant bg-surface p-5 md:p-6">
   <div
-    class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-5"
+    class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-4"
   >
     <div>
       <p class="text-studio-kicker text-on-surface-variant">{eyebrow}</p>
@@ -73,7 +73,7 @@
         lower.includes('ferm') ||
         lower.includes('chiuso')}
       <div
-        class="flex items-center justify-between gap-4 px-3 py-3 text-sm transition-colors"
+        class="flex items-center justify-between gap-4 px-3 py-2.5 text-sm transition-colors"
         class:bg-surface-subtle={isToday}
         class:border-l-2={isToday}
         class:border-l-accent={isToday}

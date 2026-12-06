@@ -1,7 +1,6 @@
 ---
 import { Image } from 'emdash/ui';
 import HeroBookingButton from './HeroBookingButton.svelte';
-import LiveStatus from './LiveStatus.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
 
@@ -10,7 +9,7 @@ interface Props {
 }
 
 const { data } = Astro.props;
-const { locale, hero, barbers, about, siteConfigEdit } = data;
+const { locale, hero, barbers, siteConfigEdit } = data;
 const ui = getUiStrings(locale);
 
 const headlineParts = hero.headline
@@ -41,7 +40,11 @@ const pricesCtaText: Record<string, string> = {
   class="relative flex min-h-[92svh] md:min-h-[100svh] flex-col justify-end overflow-hidden border-b border-outline-variant bg-background"
 >
   <!-- Full-bleed Dual Light/Dark Hero Photography -->
-  <div class="hero-frame absolute inset-0" {...siteConfigEdit?.hero_image}>
+  <div
+    class="hero-frame absolute inset-0 will-change-transform"
+    data-hero-parallax
+    {...siteConfigEdit?.hero_image}
+  >
     {
       hero.lightImage.cmsImage ? (
         <Image
@@ -49,7 +52,7 @@ const pricesCtaText: Record<string, string> = {
           darkVariant={hero.darkImage.cmsImage ?? hero.darkImage.src}
           alt={hero.darkImage.alt}
           priority={true}
-          class="h-full w-full object-cover"
+          class="hero-photo-reveal h-full w-full object-cover"
         />
       ) : (
         <>
@@ -58,14 +61,14 @@ const pricesCtaText: Record<string, string> = {
             alt={hero.darkImage.alt}
             loading="eager"
             fetchpriority="high"
-            class="hero-img--dark h-full w-full object-cover"
+            class="hero-photo-reveal hero-img--dark h-full w-full object-cover"
           />
           <img
             src={hero.lightImage.src}
             alt={hero.lightImage.alt}
             loading="eager"
             fetchpriority="high"
-            class="hero-img--light h-full w-full object-cover"
+            class="hero-photo-reveal hero-img--light h-full w-full object-cover"
           />
         </>
       )
@@ -83,24 +86,25 @@ const pricesCtaText: Record<string, string> = {
   </div>
 
   <!-- Anchored Editorial Lockup -->
-  <div class="hero-settle relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 pb-24 md:px-6 md:pb-14">
-    <div
-      class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/60 pb-3"
-    >
-      <div class="flex items-center gap-3">
-        <span class="text-studio-kicker text-accent" {...siteConfigEdit?.eyebrow}>
+  <div class="relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 pb-24 md:px-6 md:pb-14">
+    <div class="relative mb-5 flex flex-wrap items-center justify-between gap-3 pb-3">
+      <div class="hero-eyebrow-reveal flex items-center gap-3">
+        <a
+          href="#standort"
+          class="text-studio-kicker text-accent transition-opacity hover:opacity-80 underline-offset-4 hover:underline"
+          {...siteConfigEdit?.eyebrow}
+        >
           {hero.eyebrow}
-        </span>
+        </a>
         <span class="flex items-center gap-1" aria-hidden="true">
           <span class="h-1.5 w-4 bg-chair-teal"></span>
           <span class="h-1.5 w-4 bg-chair-pink"></span>
           <span class="h-1.5 w-4 bg-chair-orange"></span>
         </span>
       </div>
-
-      <div class="xl:hidden">
-        <LiveStatus client:load openingHours={about.openingHours} locale={locale} compact={true} />
-      </div>
+      <span
+        class="hero-rule-draw pointer-events-none absolute inset-x-0 bottom-0 h-px bg-outline-variant/60"
+        aria-hidden="true"></span>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
@@ -110,16 +114,30 @@ const pricesCtaText: Record<string, string> = {
           {...siteConfigEdit?.headline}
         >
           {
-            headlineParts.length > 1
-              ? headlineParts.map((line, i) => (
-                  <span class:list={['block', i === 1 ? 'text-chair-teal' : '']}>{line}</span>
-                ))
-              : hero.headline
+            headlineParts.length > 1 ? (
+              headlineParts.map((line, i) => (
+                <span class="block overflow-hidden pb-[0.06em]">
+                  <span
+                    class:list={[
+                      'hero-line-rise block',
+                      i === 0 ? 'hero-line-delay-1' : 'hero-line-delay-2',
+                      i === 1 ? 'text-chair-teal' : '',
+                    ]}
+                  >
+                    {line}
+                  </span>
+                </span>
+              ))
+            ) : (
+              <span class="block overflow-hidden pb-[0.06em]">
+                <span class="hero-line-rise hero-line-delay-1 block">{hero.headline}</span>
+              </span>
+            )
           }
         </h1>
       </div>
 
-      <div class="lg:col-span-4 flex flex-col gap-4">
+      <div class="hero-cta-reveal lg:col-span-4 flex flex-col gap-4">
         {
           hero.showSubheadline && hero.subheadline && (
             <p
@@ -142,3 +160,28 @@ const pricesCtaText: Record<string, string> = {
     </div>
   </div>
 </section>
+
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const heroPhoto = document.querySelector<HTMLElement>('[data-hero-parallax]');
+    if (heroPhoto) {
+      let ticking = false;
+      const updateParallax = () => {
+        ticking = false;
+        const offset = Math.min(Math.max(window.scrollY, 0) * 0.14, 120);
+        heroPhoto.style.transform = `translate3d(0, ${offset}px, 0)`;
+      };
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateParallax);
+          }
+        },
+        { passive: true }
+      );
+      updateParallax();
+    }
+  }
+</script>

@@ -8,6 +8,7 @@
     barberPosition = '',
     chairAccent = 'teal',
     bookActionLabel = 'Buchen',
+    selectServiceHint = 'Service auswählen zum Termin vereinbaren',
     services,
     nameEdit = undefined,
     positionEdit = undefined,
@@ -18,6 +19,7 @@
     barberPosition?: string;
     chairAccent?: 'orange' | 'tangerine' | 'teal' | 'pink';
     bookActionLabel?: string;
+    selectServiceHint?: string;
     services: BarberServiceRow[];
     nameEdit?: Record<string, unknown>;
     positionEdit?: Record<string, unknown>;
@@ -88,15 +90,12 @@
         </div>
       </div>
 
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onclick={() => openBookingDrawer({ barberSlug })}
-        class="inline-flex items-center gap-1.5 rounded-none border-b border-outline pb-0.5 font-mono-num text-[11px] uppercase tracking-[0.12em] text-on-surface transition-colors hover:border-accent hover:text-accent cursor-pointer"
+      <p
+        class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant"
+        data-testid="service-select-hint"
       >
-        <span>{bookActionLabel}</span>
-        <span aria-hidden="true">↗</span>
-      </button>
+        {selectServiceHint}
+      </p>
     </div>
 
     <div

@@ -43,15 +43,21 @@ const homeHref = localePath(locale, '/');
       aria-label={ui.nav.menuLabel}
       class="hidden items-center gap-5 xl:gap-7 font-mono-num text-[11px] font-medium uppercase tracking-[0.12em] text-on-surface/85 lg:flex"
     >
-      <a href={`${homeHref}#preise`} class="transition-colors hover:text-accent">{ui.nav.prices}</a>
-      <a href={`${homeHref}#barbers`} class="transition-colors hover:text-accent"
+      <a href={`${homeHref}#preise`} class="nav-arch-link transition-colors hover:text-accent"
+        >{ui.nav.prices}</a
+      >
+      <a href={`${homeHref}#barbers`} class="nav-arch-link transition-colors hover:text-accent"
         >{ui.nav.barbers}</a
       >
-      <a href={`${homeHref}#cuts`} class="transition-colors hover:text-accent">{ui.nav.cuts}</a>
-      <a href={`${homeHref}#standort`} class="transition-colors hover:text-accent"
+      <a href={`${homeHref}#cuts`} class="nav-arch-link transition-colors hover:text-accent"
+        >{ui.nav.cuts}</a
+      >
+      <a href={`${homeHref}#standort`} class="nav-arch-link transition-colors hover:text-accent"
         >{ui.nav.location}</a
       >
-      <a href={`${homeHref}#ueber`} class="transition-colors hover:text-accent">{ui.nav.info}</a>
+      <a href={`${homeHref}#ueber`} class="nav-arch-link transition-colors hover:text-accent"
+        >{ui.nav.info}</a
+      >
     </nav>
 
     <div class="flex shrink-0 items-center gap-2 md:gap-2.5">

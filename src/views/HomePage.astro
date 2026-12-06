@@ -1,12 +1,11 @@
 ---
-import AvailabilityBadge from '../components/AvailabilityBadge.svelte';
 import BarberGalleryDrawer from '../components/BarberGalleryDrawer.svelte';
 import Barbers from '../components/Barbers.astro';
 import BookingDrawer from '../components/BookingDrawer.svelte';
-import BookingTrigger from '../components/BookingTrigger.svelte';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import HeroBookingButton from '../components/HeroBookingButton.svelte';
 import ParkingDrawer from '../components/ParkingDrawer.svelte';
 import Prices from '../components/Prices.astro';
 import SocialMedia from '../components/SocialMedia.astro';
@@ -96,9 +95,12 @@ const copy = closingCopy[locale] ?? closingCopy.de;
         >
           <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
             <div class="lg:col-span-8">
-              <p class="text-studio-kicker text-accent">
+              <a
+                href="#standort"
+                class="text-studio-kicker inline-block text-accent transition-opacity hover:opacity-80 underline-offset-4 hover:underline"
+              >
                 {settings.address} · {settings.zipCity}
-              </p>
+              </a>
               <h2 class="text-studio-heading mt-3 text-4xl uppercase md:text-6xl text-on-surface">
                 {copy.headline}
               </h2>
@@ -107,17 +109,12 @@ const copy = closingCopy[locale] ?? closingCopy.de;
               </p>
             </div>
 
-            <div class="lg:col-span-4 flex flex-col gap-3 lg:items-end">
-              <AvailabilityBadge
+            <div class="lg:col-span-4 flex flex-col gap-3">
+              <HeroBookingButton
                 client:idle
                 locale={locale}
-                variant="compact"
-                extraClass="w-full lg:w-auto"
-              />
-              <BookingTrigger
-                client:visible
-                label={ui.nav.book}
-                extraClass="w-full lg:w-auto justify-between gap-6"
+                label={ui.booking.bookButtonTitle}
+                testId="closing-booking-cta"
               />
             </div>
           </div>

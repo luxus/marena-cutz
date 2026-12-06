@@ -7,9 +7,11 @@
   let {
     locale = DEFAULT_LOCALE,
     label = undefined,
+    testId = 'availability-studio',
   }: {
     locale?: SiteLocale;
     label?: string;
+    testId?: string;
   } = $props();
 
   const ui = $derived(getUiStrings(locale));
@@ -43,7 +45,7 @@
       date: summary?.nextSlot?.date ?? null,
     })}
   class="btn-arch-primary w-full flex-col !items-stretch !gap-1 !py-3 !px-5 text-left"
-  data-testid="availability-studio"
+  data-testid={testId}
 >
   <span class="flex w-full items-center justify-between gap-3">
     <span>{displayLabel}</span>

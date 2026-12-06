@@ -84,6 +84,7 @@ export interface UiStrings {
     servicesHeading: string;
     paymentsLabel: string;
     bookAction: string;
+    selectServiceHint: string;
     bookBarberAria: (name: string) => string;
   };
   barbers: {
@@ -203,6 +204,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       servicesHeading: 'Präzision & Preise',
       paymentsLabel: 'Zahlungsmittel',
       bookAction: 'Buchen',
+      selectServiceHint: 'Service auswählen zum Termin vereinbaren',
       bookBarberAria: (name) => `Termin bei ${name} buchen`,
     },
     barbers: {
@@ -327,6 +329,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       servicesHeading: 'Precision & Pricing',
       paymentsLabel: 'Accepted payments',
       bookAction: 'Book',
+      selectServiceHint: 'Select a service to book an appointment',
       bookBarberAria: (name) => `Book with ${name}`,
     },
     barbers: {
@@ -450,6 +453,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       servicesHeading: 'Précision & Tarifs',
       paymentsLabel: 'Paiements acceptés',
       bookAction: 'Réserver',
+      selectServiceHint: 'Choisissez une prestation pour réserver',
       bookBarberAria: (name) => `Réserver avec ${name}`,
     },
     barbers: {
@@ -578,6 +582,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       servicesHeading: 'Precisione & Prezzi',
       paymentsLabel: 'Metodi di pagamento',
       bookAction: 'Prenota',
+      selectServiceHint: 'Seleziona un servizio per prenotare',
       bookBarberAria: (name) => `Prenota con ${name}`,
     },
     barbers: {

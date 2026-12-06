@@ -51,6 +51,7 @@ const enabledPayments = about.paymentMethods.filter((m) => m.enabled !== false);
             barberPosition={barber.position}
             chairAccent={barber.chairAccent}
             bookActionLabel={ui.prices.bookAction}
+            selectServiceHint={ui.prices.selectServiceHint}
             services={barber.services}
             nameEdit={barber.edit?.name as Record<string, unknown> | undefined}
             positionEdit={barber.edit?.position as Record<string, unknown> | undefined}

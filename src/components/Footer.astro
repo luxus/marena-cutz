@@ -28,9 +28,12 @@ const year = new Date().getFullYear();
       >
         <Logo alt={`${settings.name} – ${settings.tagline}`} class="site-logo-footer" />
       </a>
-      <p class="font-mono-num text-xs text-on-surface-variant">
+      <a
+        href={`${localePath(locale, '/')}#standort`}
+        class="block font-mono-num text-xs text-on-surface-variant transition-colors hover:text-accent"
+      >
         {settings.address} · {settings.zipCity}
-      </p>
+      </a>
     </div>
 
     <p class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface-variant">

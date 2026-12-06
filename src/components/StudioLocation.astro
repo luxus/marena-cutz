@@ -5,6 +5,7 @@ import MapPinIcon from './MapPinIcon.astro';
 import OpeningHours from './OpeningHours.svelte';
 import ParkingTrigger from './ParkingTrigger.svelte';
 import PhoneIcon from './PhoneIcon.astro';
+import StudioTimeline, { type TimelineMilestone } from './ui/timeline/StudioTimeline.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
 
@@ -20,64 +21,122 @@ const locCopy: Record<
   string,
   {
     manifestoHeadline: string;
-    milestones: Array<{ period: string; label: string }>;
+    timelineEyebrow: string;
+    timelineHeading: string;
+    milestones: TimelineMilestone[];
     locationHeading: string;
-    entranceLabel: string;
-    parkingLabel: string;
-    transitLabel: string;
     mapsCta: string;
   }
 > = {
   de: {
     manifestoHeadline: 'Seit 2025 in Bülach.',
+    timelineEyebrow: 'Entstehung',
+    timelineHeading: 'Vom ersten Stuhl zum Team',
     milestones: [
-      { period: '2025', label: 'Studio-Eröffnung' },
-      { period: 'Herbst 2025', label: 'Erster Angestellter' },
-      { period: 'Sommer 2026', label: 'Verstärkung durch Eros' },
+      {
+        period: '2025',
+        title: 'Studio-Eröffnung',
+        description: 'Marena Cutz öffnet an der Kasernenstrasse 4 in Bülach mit dem ersten Stuhl.',
+        accent: 'teal',
+      },
+      {
+        period: 'Herbst 2025',
+        title: 'Erster Angestellter',
+        description: 'Das Studio wächst und holt den ersten Barber fest mit ins Team.',
+        accent: 'pink',
+      },
+      {
+        period: 'Sommer 2026',
+        title: 'Verstärkung durch Eros',
+        description:
+          'Mit Eros kommt frische Energie und moderne Schnitttechnik an den zweiten Stuhl.',
+        accent: 'orange',
+      },
     ],
     locationHeading: 'Standort & Anfahrt',
-    entranceLabel: 'Eingang',
-    parkingLabel: 'Parkplätze',
-    transitLabel: 'ÖV',
     mapsCta: 'In Google Maps öffnen',
   },
   en: {
     manifestoHeadline: 'In Bülach since 2025.',
+    timelineEyebrow: 'Story',
+    timelineHeading: 'From Chair One to Team',
     milestones: [
-      { period: '2025', label: 'Studio opened' },
-      { period: 'Autumn 2025', label: 'First employee' },
-      { period: 'Summer 2026', label: 'Joined by Eros' },
+      {
+        period: '2025',
+        title: 'Studio Opened',
+        description: 'Marena Cutz opens at Kasernenstrasse 4 in Bülach starting with one chair.',
+        accent: 'teal',
+      },
+      {
+        period: 'Autumn 2025',
+        title: 'First Employee',
+        description: 'Demand grows rapidly and the studio welcomes its first full-time barber.',
+        accent: 'pink',
+      },
+      {
+        period: 'Summer 2026',
+        title: 'Joined by Eros',
+        description: 'Eros joins the studio with fresh energy and contemporary fade craft.',
+        accent: 'orange',
+      },
     ],
     locationHeading: 'Location & Directions',
-    entranceLabel: 'Entrance',
-    parkingLabel: 'Parking',
-    transitLabel: 'Public Transit',
     mapsCta: 'Open in Google Maps',
   },
   fr: {
     manifestoHeadline: 'À Bülach depuis 2025.',
+    timelineEyebrow: 'Parcours',
+    timelineHeading: 'Du premier fauteuil à l’équipe',
     milestones: [
-      { period: '2025', label: 'Ouverture du studio' },
-      { period: 'Automne 2025', label: 'Premier collaborateur' },
-      { period: 'Été 2026', label: 'Renfort avec Eros' },
+      {
+        period: '2025',
+        title: 'Ouverture du studio',
+        description:
+          'Marena Cutz ouvre ses portes à Kasernenstrasse 4 à Bülach avec un premier fauteuil.',
+        accent: 'teal',
+      },
+      {
+        period: 'Automne 2025',
+        title: 'Premier collaborateur',
+        description: 'L’équipe s’agrandit avec l’arrivée du premier barber salarié.',
+        accent: 'pink',
+      },
+      {
+        period: 'Été 2026',
+        title: 'Renfort avec Eros',
+        description:
+          'Eros rejoint le studio pour apporter une nouvelle dynamique au deuxième fauteuil.',
+        accent: 'orange',
+      },
     ],
     locationHeading: 'Accès & Studio',
-    entranceLabel: 'Entrée',
-    parkingLabel: 'Parking',
-    transitLabel: 'Transports',
     mapsCta: 'Ouvrir dans Google Maps',
   },
   it: {
     manifestoHeadline: 'A Bülach dal 2025.',
+    timelineEyebrow: 'Storia',
+    timelineHeading: 'Dalla prima poltrona al team',
     milestones: [
-      { period: '2025', label: 'Apertura studio' },
-      { period: 'Autunno 2025', label: 'Primo collaboratore' },
-      { period: 'Estate 2026', label: 'Rinforzo con Eros' },
+      {
+        period: '2025',
+        title: 'Apertura studio',
+        description: 'Marena Cutz apre in Kasernenstrasse 4 a Bülach partendo da una poltrona.',
+        accent: 'teal',
+      },
+      {
+        period: 'Autunno 2025',
+        title: 'Primo collaboratore',
+        description: 'Lo studio cresce e accoglie il primo barber fisso nel team.',
+        accent: 'pink',
+      },
+      {
+        period: 'Estate 2026',
+        title: 'Rinforzo con Eros',
+        description: 'Eros entra in squadra portando energia fresca e tecnica moderna.',
+        accent: 'orange',
+      },
     ],
     locationHeading: 'Posizione & Indicazioni',
-    entranceLabel: 'Ingresso',
-    parkingLabel: 'Parcheggi',
-    transitLabel: 'Trasporti',
     mapsCta: 'Apri in Google Maps',
   },
 };
@@ -85,7 +144,7 @@ const locCopy: Record<
 const copy = locCopy[locale] ?? locCopy.de;
 ---
 
-<!-- Band 1: Über uns, Kontakt & Live-Öffnungszeiten -->
+<!-- Band 1: Über uns, Kontakt & Studio Timeline -->
 <section id="ueber" class="border-b border-outline-variant py-16 md:py-24">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
     <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
@@ -105,22 +164,6 @@ const copy = locCopy[locale] ?? locCopy.de;
         >
           {about.text}
         </p>
-
-        <dl
-          class="grid grid-cols-1 gap-px border border-outline-variant bg-outline-variant sm:grid-cols-3"
-          data-testid="about-milestones"
-        >
-          {
-            copy.milestones.map((item) => (
-              <div class="bg-surface px-4 py-3">
-                <dt class="font-mono-num text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
-                  {item.period}
-                </dt>
-                <dd class="mt-1 text-xs font-medium text-on-surface">{item.label}</dd>
-              </div>
-            ))
-          }
-        </dl>
 
         <div class="border border-outline-variant bg-surface">
           <div
@@ -153,6 +196,97 @@ const copy = locCopy[locale] ?? locCopy.de;
         </div>
       </div>
 
+      <div class="scroll-reveal lg:col-span-6">
+        <StudioTimeline
+          eyebrow={copy.timelineEyebrow}
+          heading={copy.timelineHeading}
+          items={copy.milestones}
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Band 2: Kompakter Standort mit Map-Links & Öffnungszeiten nebeneinander -->
+<section id="standort" class="border-b border-outline-variant py-12 md:py-16">
+  <div class="mx-auto max-w-7xl px-4 md:px-6">
+    <div class="scroll-reveal mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="text-studio-kicker text-accent">Bülach · Zürich Unterland</p>
+        <h2 class="text-studio-heading mt-2 text-3xl uppercase md:text-5xl text-on-surface">
+          {copy.locationHeading}
+        </h2>
+      </div>
+      <a
+        href={settings.mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-mono-num text-sm text-on-surface-variant transition-colors hover:text-accent"
+      >
+        {settings.address}, {settings.zipCity}
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+      <div
+        class="scroll-reveal lg:col-span-6 group relative flex min-h-[260px] sm:min-h-[300px] flex-col justify-between overflow-hidden border border-outline-variant bg-surface-subtle"
+        {...siteConfigEdit?.location_map_image}
+      >
+        <div class="media-fill absolute inset-0 overflow-hidden">
+          {
+            parking.mapImage.cmsImage ? (
+              <Image
+                image={parking.mapImage.cmsImage}
+                alt={ui.location.mapAlt}
+                class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            ) : (
+              <img
+                src={parking.mapImage.src}
+                alt={ui.location.mapAlt}
+                loading="lazy"
+                class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            )
+          }
+        </div>
+
+        <div
+          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface-ink/90 via-surface-ink/30 to-surface-ink/20"
+          aria-hidden="true"
+        >
+        </div>
+
+        <div class="relative z-10 p-3 sm:p-4">
+          <span
+            class="inline-flex items-center gap-2 border border-outline-variant bg-surface/92 px-3 py-1.5 font-mono-num text-[11px] uppercase tracking-[0.06em] text-on-surface backdrop-blur-sm"
+          >
+            <MapPinIcon class="h-3.5 w-3.5 text-accent" />
+            <span>{settings.address}, {settings.zipCity}</span>
+          </span>
+        </div>
+
+        <div
+          class="relative z-10 mt-auto grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 sm:p-4"
+          data-testid="location-map-actions"
+        >
+          <ParkingTrigger
+            client:idle
+            label={ui.location.parkingButton}
+            extraClass="w-full justify-center !py-2.5 !px-3.5 !text-[11px] bg-surface/92"
+          />
+          <a
+            href={settings.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-arch-primary w-full justify-between !py-2.5 !px-3.5 !text-[11px]"
+          >
+            <span>{copy.mapsCta}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
       <div id="oeffnungszeiten" class="scroll-reveal lg:col-span-6 scroll-mt-24">
         <OpeningHours
           client:load
@@ -161,118 +295,6 @@ const copy = locCopy[locale] ?? locCopy.de;
           eyebrow={ui.location.eyebrow}
           heading={ui.location.hoursLabel}
         />
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Band 2: Standort, Anfahrt & Parken -->
-<section id="standort" class="border-b border-outline-variant py-16 md:py-24">
-  <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <div
-      class="scroll-reveal mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
-    >
-      <div>
-        <p class="text-studio-kicker text-accent">Bülach · Zürich Unterland</p>
-        <h2 class="text-studio-heading mt-2 text-4xl uppercase md:text-6xl text-on-surface">
-          {copy.locationHeading}
-        </h2>
-      </div>
-      <p class="font-mono-num text-sm text-on-surface-variant">
-        {settings.address}, {settings.zipCity}
-      </p>
-    </div>
-
-    <div
-      class="scroll-reveal grid grid-cols-1 border border-outline-variant bg-surface lg:grid-cols-[1.35fr_1fr]"
-    >
-      <a
-        href={settings.mapsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={copy.mapsCta}
-        class="group relative block min-h-[280px] border-b border-outline-variant bg-surface-subtle lg:min-h-[420px] lg:border-b-0 lg:border-r"
-        {...siteConfigEdit?.location_map_image}
-      >
-        <div class="h-full w-full overflow-hidden">
-          {
-            parking.mapImage.cmsImage ? (
-              <Image
-                image={parking.mapImage.cmsImage}
-                alt={ui.location.mapAlt}
-                class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.02]"
-              />
-            ) : (
-              <img
-                src={parking.mapImage.src}
-                alt={ui.location.mapAlt}
-                loading="lazy"
-                class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.02]"
-              />
-            )
-          }
-        </div>
-
-        <div
-          class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t border-outline-variant bg-surface/92 px-4 py-3 text-on-surface backdrop-blur-sm"
-        >
-          <span
-            class="inline-flex items-center gap-2 font-mono-num text-xs uppercase tracking-[0.06em]"
-          >
-            <MapPinIcon class="h-3.5 w-3.5 text-accent" />
-            <span>{settings.address}, {settings.zipCity}</span>
-          </span>
-          <span class="font-mono-num text-xs font-semibold uppercase tracking-[0.1em] text-accent">
-            Route ↗
-          </span>
-        </div>
-      </a>
-
-      <div class="flex flex-col justify-between gap-6 p-6 md:p-8">
-        <div class="divide-y divide-outline-variant">
-          <div class="space-y-1.5 pb-4">
-            <h3 class="text-studio-kicker text-on-surface">{copy.entranceLabel}</h3>
-            <p
-              class="text-sm leading-relaxed text-on-surface-variant"
-              {...siteConfigEdit?.parking_entrance}
-            >
-              {parking.entrance}
-            </p>
-          </div>
-
-          <div class="space-y-1.5 py-4">
-            <h3 class="text-studio-kicker text-on-surface">{copy.parkingLabel}</h3>
-            <p
-              class="text-sm leading-relaxed text-on-surface-variant"
-              {...siteConfigEdit?.parking_info}
-            >
-              {parking.parking}
-            </p>
-          </div>
-
-          <div class="space-y-1.5 pt-4">
-            <h3 class="text-studio-kicker text-on-surface">{copy.transitLabel}</h3>
-            <p
-              class="text-sm leading-relaxed text-on-surface-variant"
-              {...siteConfigEdit?.parking_transit}
-            >
-              {parking.transit}
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-2.5 pt-2">
-          <a
-            href={settings.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-arch-primary w-full justify-between"
-          >
-            <span>{copy.mapsCta}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <ParkingTrigger client:visible label={parking.title} extraClass="w-full justify-center" />
-        </div>
       </div>
     </div>
   </div>

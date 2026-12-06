@@ -21,14 +21,15 @@ test.describe('Homepage', () => {
     const opacity = await headline.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
     expect(opacity).toBeGreaterThan(0.9);
 
-    // Hero subheadline is disabled by default, eyebrow is orange, 2nd headline line is teal, and buttons stack vertically
+    // Hero subheadline is disabled by default, eyebrow links to #standort in orange, 2nd headline line is teal, no LiveStatus pill in hero, and buttons stack vertically
     await expect(hero).not.toContainText('Präzise Fades, klare Konturen');
-    await expect(hero.locator('span', { hasText: 'Bülach · Kasernenstrasse 4' })).toHaveClass(
-      /text-accent/
-    );
-    await expect(hero.locator('h1 span', { hasText: 'Sharp Fades.' })).toHaveClass(
-      /text-chair-teal/
-    );
+    await expect(hero.locator('a[href$="#oeffnungszeiten"]')).toHaveCount(0);
+    await expect(
+      hero.locator('a[href="#standort"]', { hasText: 'Bülach · Kasernenstrasse 4' })
+    ).toHaveClass(/text-accent/);
+    await expect(
+      hero.locator('h1 span.text-chair-teal', { hasText: 'Sharp Fades.' })
+    ).toBeVisible();
     const heroTerminBox = await hero.getByTestId('availability-studio').boundingBox();
     const heroPreiseBox = await hero.getByRole('link', { name: /preise ab/i }).boundingBox();
     expect(heroTerminBox).not.toBeNull();
@@ -50,6 +51,9 @@ test.describe('Homepage', () => {
     await expect(page.locator('#oeffnungszeiten')).toBeVisible();
 
     await expect(page.locator('#preise')).toBeVisible();
+    await expect(page.locator('#preise [data-testid="service-select-hint"]').first()).toContainText(
+      'Service auswählen zum Termin vereinbaren'
+    );
     // Standalone CHF pill next to Nur Barzahlung möglich was removed
     await expect(
       page.locator('#preise > div > div').first().locator('span', { hasText: /^CHF$/ })
@@ -67,12 +71,26 @@ test.describe('Homepage', () => {
 
     await expect(page.locator('#barbers')).toBeVisible();
     await expect(page.locator('#ueber')).toBeVisible();
-    await expect(page.locator('#ueber')).toContainText('2025');
-    await expect(page.locator('#ueber')).toContainText('Herbst 2025');
-    await expect(page.locator('#ueber')).toContainText('Eros');
-    await expect(page.locator('#ueber')).toContainText('Sommer 2026');
-    await expect(page.locator('#standort')).toBeVisible();
+    const timeline = page.getByTestId('studio-timeline');
+    await expect(timeline).toBeVisible();
+    await expect(timeline).toContainText('2025');
+    await expect(timeline).toContainText('Herbst 2025');
+    await expect(timeline).toContainText('Eros');
+    await expect(timeline).toContainText('Sommer 2026');
+
+    const standort = page.locator('#standort');
+    await expect(standort).toBeVisible();
+    await expect(standort.locator('#oeffnungszeiten')).toBeVisible();
+    await expect(standort.getByRole('button', { name: /anfahrt & parken/i })).toBeVisible();
+    await expect(standort.getByRole('link', { name: /in google maps öffnen/i })).toBeVisible();
+
+    await expect(page.getByTestId('closing-booking-cta')).toBeVisible();
+    await expect(page.locator('#hero a[href="#standort"]')).toBeVisible();
+    await expect(
+      page.locator('main a[href="#standort"]', { hasText: 'Kasernenstrasse 4' }).last()
+    ).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
+    await expect(page.locator('footer a[href="/#standort"]')).toBeVisible();
 
     // Both Angelo and Eros services are visible upfront without tabs or collapsed accordions
     await expect(page.locator('#preise')).toContainText('Angelo');
