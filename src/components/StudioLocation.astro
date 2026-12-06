@@ -210,26 +210,16 @@ const copy = locCopy[locale] ?? locCopy.de;
 <!-- Band 2: Kompakter Standort mit Map-Links & Öffnungszeiten nebeneinander -->
 <section id="standort" class="border-b border-outline-variant py-12 md:py-16">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <div class="scroll-reveal mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-      <div>
-        <p class="text-studio-kicker text-accent">Bülach · Zürich Unterland</p>
-        <h2 class="text-studio-heading mt-2 text-3xl uppercase md:text-5xl text-on-surface">
-          {copy.locationHeading}
-        </h2>
-      </div>
-      <a
-        href={settings.mapsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-mono-num text-sm text-on-surface-variant transition-colors hover:text-accent"
-      >
-        {settings.address}, {settings.zipCity}
-      </a>
+    <div class="scroll-reveal mb-6">
+      <p class="text-studio-kicker text-accent">Bülach · Zürich Unterland</p>
+      <h2 class="text-studio-heading mt-2 text-3xl uppercase md:text-5xl text-on-surface">
+        {copy.locationHeading}
+      </h2>
     </div>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
       <div
-        class="scroll-reveal lg:col-span-6 group relative flex min-h-[260px] sm:min-h-[300px] flex-col justify-between overflow-hidden border border-outline-variant bg-surface-subtle"
+        class="scroll-reveal lg:col-span-6 group relative flex min-h-[380px] sm:min-h-[360px] lg:min-h-[320px] flex-col justify-between overflow-hidden border border-outline-variant bg-surface-subtle"
         {...siteConfigEdit?.location_map_image}
       >
         <div class="media-fill absolute inset-0 overflow-hidden">
@@ -258,31 +248,34 @@ const copy = locCopy[locale] ?? locCopy.de;
         </div>
 
         <div class="relative z-10 p-3 sm:p-4">
-          <span
-            class="inline-flex items-center gap-2 border border-outline-variant bg-surface/92 px-3 py-1.5 font-mono-num text-[11px] uppercase tracking-[0.06em] text-on-surface backdrop-blur-sm"
+          <a
+            href={settings.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 border border-outline-variant bg-surface/92 px-3 py-1.5 font-mono-num text-[11px] uppercase tracking-[0.06em] text-on-surface no-underline backdrop-blur-sm transition-colors hover:border-on-surface"
           >
             <MapPinIcon class="h-3.5 w-3.5 text-accent" />
             <span>{settings.address}, {settings.zipCity}</span>
-          </span>
+          </a>
         </div>
 
         <div
-          class="relative z-10 mt-auto grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 sm:p-4"
+          class="relative z-10 mt-auto grid grid-cols-1 sm:grid-cols-2 items-stretch gap-2 p-3 sm:p-4"
           data-testid="location-map-actions"
         >
           <ParkingTrigger
             client:idle
             label={ui.location.parkingButton}
-            extraClass="w-full justify-center !py-2.5 !px-3.5 !text-[11px] bg-surface/92"
+            extraClass="w-full h-11 justify-center !py-0 !px-3.5 !text-[10.5px] !tracking-[0.07em]"
           />
           <a
             href={settings.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="btn-arch-primary w-full justify-between !py-2.5 !px-3.5 !text-[11px]"
+            class="btn-arch-primary w-full h-11 justify-between !py-0 !px-3.5 !text-[10.5px] !tracking-[0.07em]"
           >
-            <span>{copy.mapsCta}</span>
-            <span aria-hidden="true">↗</span>
+            <span class="truncate">{copy.mapsCta}</span>
+            <span aria-hidden="true" class="shrink-0">↗</span>
           </a>
         </div>
       </div>

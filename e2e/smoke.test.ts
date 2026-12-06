@@ -85,8 +85,28 @@ test.describe('Homepage', () => {
     const standort = page.locator('#standort');
     await expect(standort).toBeVisible();
     await expect(standort.locator('#oeffnungszeiten')).toBeVisible();
-    await expect(standort.getByRole('button', { name: /anfahrt & parken/i })).toBeVisible();
-    await expect(standort.getByRole('link', { name: /in google maps öffnen/i })).toBeVisible();
+    // Section header no longer repeats Kasernenstrasse 4 (only appears once inside the map badge)
+    await expect(standort.locator('h2').locator('..').getByText('Kasernenstrasse 4')).toHaveCount(
+      0
+    );
+
+    const parkingBtn = standort.getByRole('button', { name: /hinweise: anreise & parken/i });
+    const mapsLink = standort.getByRole('link', { name: /in google maps öffnen/i });
+    await expect(parkingBtn).toBeVisible();
+    await expect(mapsLink).toBeVisible();
+
+    const parkingBox = await parkingBtn.boundingBox();
+    const mapsBox = await mapsLink.boundingBox();
+    expect(parkingBox).not.toBeNull();
+    expect(mapsBox).not.toBeNull();
+    expect(Math.abs(parkingBox!.height - mapsBox!.height)).toBeLessThanOrEqual(1);
+
+    await parkingBtn.hover();
+    const hoverColors = await parkingBtn.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { bg: cs.backgroundColor, color: cs.color };
+    });
+    expect(hoverColors.bg).not.toBe(hoverColors.color);
 
     await expect(page.getByTestId('closing-booking-cta')).toBeVisible();
     await expect(page.locator('#hero a[href="#standort"]')).toBeVisible();
@@ -150,7 +170,7 @@ test.describe('Booking and parking drawers', () => {
   test('parking drawer opens and closes cleanly', async ({ page }) => {
     await page.goto('/');
 
-    const trigger = page.getByRole('button', { name: /anfahrt & parken/i });
+    const trigger = page.getByRole('button', { name: /hinweise: anreise & parken/i });
     await trigger.scrollIntoViewIfNeeded();
     await expect(trigger).toBeVisible();
     await trigger.click();

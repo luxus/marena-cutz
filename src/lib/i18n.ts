@@ -224,7 +224,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     location: {
       eyebrow: 'Studio & Zeiten',
       hoursLabel: 'Öffnungszeiten',
-      parkingButton: 'Anfahrt & Parken',
+      parkingButton: 'Hinweise: Anreise & Parken',
       routeButton: 'Route öffnen',
       ownerLabel: 'Inhaber',
       contactLabel: 'Kontakt',
@@ -353,7 +353,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     location: {
       eyebrow: 'Studio & Hours',
       hoursLabel: 'Opening Hours',
-      parkingButton: 'Directions & Parking',
+      parkingButton: 'Arrival & Parking Info',
       routeButton: 'Open directions',
       ownerLabel: 'Owner',
       contactLabel: 'Contact',
@@ -480,7 +480,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     location: {
       eyebrow: 'Studio & Horaires',
       hoursLabel: "Horaires d'ouverture",
-      parkingButton: 'Accès & Parking',
+      parkingButton: 'Infos accès & parking',
       routeButton: "Ouvrir l'itinéraire",
       ownerLabel: 'Propriétaire',
       contactLabel: 'Contact',
@@ -613,7 +613,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     location: {
       eyebrow: 'Studio & Orari',
       hoursLabel: 'Orari di apertura',
-      parkingButton: 'Indicazioni & Parcheggio',
+      parkingButton: 'Info arrivo & parcheggio',
       routeButton: 'Apri percorso',
       ownerLabel: 'Titolare',
       contactLabel: 'Contatti',
