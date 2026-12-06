@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Download social carousel thumbnails from permalinks in src/content/home.md.
+ * Download social carousel thumbnails from permalinks in seed/seed.json.
  * Run: npm run fetch:social-thumbs
  */
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const homePath = path.join(root, 'src/content/home.md');
+const seedPath = path.join(root, 'seed/seed.json');
 const imagesDir = path.join(root, 'public/images');
 
 function slugFromUrl(url) {
@@ -58,15 +58,16 @@ async function downloadImage(imageUrl, dest) {
   fs.writeFileSync(dest, buf);
 }
 
-function parsePermalinks(markdown) {
-  return [...markdown.matchAll(/permalink:\s*'([^']+)'/g)].map((m) => m[1]);
+function parsePermalinks(seedJson) {
+  const posts = JSON.parse(seedJson)?.content?.social_posts ?? [];
+  return [...new Set(posts.map((post) => post?.data?.permalink).filter(Boolean))];
 }
 
 async function main() {
-  const md = fs.readFileSync(homePath, 'utf8');
-  const urls = parsePermalinks(md);
+  const rawSeed = fs.readFileSync(seedPath, 'utf8');
+  const urls = parsePermalinks(rawSeed);
   if (!urls.length) {
-    console.log('No permalinks found in home.md');
+    console.log('No permalinks found in seed/seed.json');
     return;
   }
 

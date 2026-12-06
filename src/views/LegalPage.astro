@@ -1,5 +1,4 @@
 ---
-import { render } from 'astro:content';
 import { PortableText } from 'emdash/ui';
 import BookingDrawer from '../components/BookingDrawer.svelte';
 import Footer from '../components/Footer.astro';
@@ -30,8 +29,6 @@ if (Astro.cache?.enabled) {
 const { settings, booking, barbers } = data;
 const inquiryTargets = collectInquiryServiceTargets(barbers);
 const barberAccents = Object.fromEntries(barbers.map((b) => [b.slug, b.chairAccent]));
-const renderedLocal = legal.localEntry ? await render(legal.localEntry) : null;
-const LocalContent = renderedLocal?.Content;
 const basePath = `/${slug}/`;
 ---
 
@@ -83,8 +80,6 @@ const basePath = `/${slug}/`;
               <br />
               {ui.location.emailLabel}: <a href={`mailto:${settings.email}`}>{settings.email}</a>
             </p>
-            {LocalContent && <LocalContent />}
-            <p>{settings.owner}</p>
           </>
         ) : (
           <>
@@ -101,7 +96,6 @@ const basePath = `/${slug}/`;
             <p>
               {ui.location.emailLabel}: <a href={`mailto:${settings.email}`}>{settings.email}</a>
             </p>
-            {LocalContent && <LocalContent />}
           </>
         )}
       </div>

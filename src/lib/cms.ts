@@ -1,4 +1,4 @@
-import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import {
   getEmDashCollection,
   getEmDashEntry,
@@ -139,8 +139,134 @@ export interface LegalPageData {
     data: Page;
     edit: EditProxy;
   };
-  localEntry?: CollectionEntry<'impressum'> | CollectionEntry<'datenschutz'>;
   cacheHint?: CacheHint;
+}
+
+const DEFAULT_SITE_DEFAULTS = {
+  name: 'Marena Cutz',
+  tagline: 'Modern Barber',
+  owner: 'Angelo Marena',
+  address: 'Kasernenstrasse 4',
+  zipCity: '8180 Bülach',
+  phone: '+41799104725',
+  email: 'marenacutz@gmail.com',
+  bookingUrl:
+    'https://one.localsearch.ch/site/marenacutz/online-scheduling?utm_source=ig&utm_medium=social&utm_content=link_in_bio',
+  instagramUrl: 'https://www.instagram.com/marenacutz/',
+  tiktokUrl: 'https://www.tiktok.com/@marenacutz',
+  mapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Marena+Cutz+Kasernenstrasse+4+8180+Bülach',
+  metaDescription:
+    'Marena Cutz – Barber in Bülach. Haarschnitte, Fades & Bartpflege. Jetzt Termin online buchen.',
+  ogDescription:
+    'Marena Cutz – Modern Barber in Bülach. Präzise Schnitte, saubere Fades und Bartpflege. Termin online buchen.',
+  ogImageAlt: 'Modern interior of Marena Cutz barber shop in Bülach with clean styling stations',
+  twitterDescription:
+    'Marena Cutz – Barber in Bülach. Clean Cuts, Sharp Fades. Termin online buchen.',
+  headline: 'Clean cuts. Sharp fades.',
+  aboutTitle: 'Über uns',
+  aboutText:
+    'Marena Cutz öffnete 2025 an der Kasernenstrasse 4 in Bülach seine Türen — gestartet mit einem Stuhl und dem Anspruch, jeden Cut sauber auf den Punkt zu bringen. Bereits im Herbst 2025 stiess der erste Angestellte zum Studio, und im Sommer 2026 folgte mit Eros die nächste Verstärkung fürs Team.',
+  openingHours: [
+    { day: 'Montag', hours: 'Geschlossen' },
+    { day: 'Dienstag', hours: '09:00–19:00' },
+    { day: 'Mittwoch', hours: '09:00–19:00' },
+    { day: 'Donnerstag', hours: '09:00–19:00' },
+    { day: 'Freitag', hours: '09:00–19:00' },
+    { day: 'Samstag', hours: '09:00–16:00' },
+    { day: 'Sonntag', hours: 'Geschlossen' },
+  ] satisfies OpeningHourRow[],
+  paymentMethods: [
+    { name: 'TWINT', enabled: false },
+    { name: 'Bar', enabled: true },
+  ] satisfies PaymentMethodRow[],
+  bookingTitle: 'Wichtige Hinweise zur Terminbuchung',
+  bookingPaymentNote: 'Nur Barzahlung möglich',
+  bookingAvailabilityTitle: 'Termine & Walk-ins',
+  bookingAvailabilityText:
+    'Alle Termine sind online direkt buchbar — 3 Wochen im Voraus, jederzeit einsehbar. Walk-ins sind leider nur sehr begrenzt möglich, daher empfehlen wir dringend eine Terminbuchung.',
+  bookingCancellationTitle: 'Terminvereinbarungen',
+  bookingCancellationText:
+    'Bei Nicht-Erscheinen oder Verspätung von mehr als 10 Minuten wird der Termin in Rechnung gestellt. Bitte sage Termine mindestens 24 Stunden im Voraus ab, damit andere Kunden nachrücken können.',
+  bookingCtaLabel: 'Ich habe verstanden — Termin buchen',
+  bookingCancelLabel: 'Abbrechen',
+  parkingTitle: 'Hinweise zur Anfahrt & Parken',
+  parkingEntrance:
+    'Der Eingang befindet sich direkt an der Kasernenstrasse 4. Das Klingelschild trägt den Namen Marena Cutz.',
+  parkingInfo:
+    'Direkt vor dem Gebäude stehen 3 kostenlose Kurzparkplätze zur Verfügung. Weitere kostenpflichtige Parkplätze sind in der direkten Umgebung verfügbar.',
+  parkingTransit: 'Bahnhof Bülach — ca. 10 Minuten zu Fuss.',
+};
+
+const DEFAULT_SOCIAL_POSTS: ReadonlyArray<{
+  title: string;
+  platform: 'Instagram' | 'TikTok';
+  permalink: string;
+  fallbackImage: string;
+  order: number;
+  featured: boolean;
+}> = [
+  {
+    title: 'Clean Crop Fade — Instagram Cut',
+    platform: 'Instagram',
+    permalink: 'https://www.instagram.com/p/DXjDIcbjLd0/',
+    fallbackImage: '/images/instagram-dxjdicbjld0-browser.jpg',
+    order: 1,
+    featured: true,
+  },
+  {
+    title: 'Sharp Taper Fade — TikTok Clip',
+    platform: 'TikTok',
+    permalink: 'https://www.tiktok.com/@marenacutz/video/7559314663998278934',
+    fallbackImage: '/images/tiktok-7559314663998278934.jpg',
+    order: 2,
+    featured: false,
+  },
+  {
+    title: 'Textured Cut & Styling — Instagram Reel',
+    platform: 'Instagram',
+    permalink: 'https://www.instagram.com/reel/DXw-HmiMrPk/',
+    fallbackImage: '/images/instagram-dxwhmimrpk-browser.jpg',
+    order: 3,
+    featured: false,
+  },
+  {
+    title: 'Blonde Strähnen & Taper — TikTok Clip',
+    platform: 'TikTok',
+    permalink: 'https://www.tiktok.com/@marenacutz/video/7573325880508927254',
+    fallbackImage: '/images/tiktok-7573325880508927254.jpg',
+    order: 4,
+    featured: false,
+  },
+  {
+    title: 'Dauerwelle Inspiration — Instagram Reel',
+    platform: 'Instagram',
+    permalink: 'https://www.instagram.com/reel/DXBxNZ7jEFD/',
+    fallbackImage: '/images/instagram-dxbxnz7jefd-browser.jpg',
+    order: 5,
+    featured: false,
+  },
+  {
+    title: 'Textured Flow & Scissor Cut — TikTok Clip',
+    platform: 'TikTok',
+    permalink: 'https://www.tiktok.com/@marenacutz/video/7592735864283827478',
+    fallbackImage: '/images/tiktok-7592735864283827478.jpg',
+    order: 6,
+    featured: false,
+  },
+];
+
+function buildDefaultSocialPosts(
+  getPublicMediaUrl?: (storageKey: string) => string
+): StudioSocialPost[] {
+  return DEFAULT_SOCIAL_POSTS.map((item) => ({
+    title: item.title,
+    platform: item.platform,
+    permalink: item.permalink,
+    image: resolveImage(null, item.fallbackImage, item.title, getPublicMediaUrl),
+    order: item.order,
+    featured: item.featured,
+  }));
 }
 
 interface LocalFallbackCopy {
@@ -434,12 +560,7 @@ export async function loadSiteData(
 ): Promise<StudioSiteData> {
   const tr = LOCAL_FALLBACK_TRANSLATIONS[locale];
 
-  const [settingsEntry, localBarbersEntries] = await Promise.all([
-    getEntry('settings', 'settings'),
-    getCollection('barbers'),
-  ]);
-
-  const localSettings = settingsEntry!.data;
+  const localBarbersEntries = await getCollection('barbers');
 
   const localBarberBySlug = new Map(
     localBarbersEntries
@@ -486,21 +607,6 @@ export async function loadSiteData(
       ])
   );
 
-  async function loadLocalContentCollections() {
-    const [homeEntry, aboutEntry, bookingEntry, parkingEntry] = await Promise.all([
-      getEntry('home', 'home'),
-      getEntry('about', 'about'),
-      getEntry('booking', 'booking'),
-      getEntry('parking', 'parking'),
-    ]);
-    return {
-      localHome: homeEntry!.data,
-      localAbout: aboutEntry!.data,
-      localBooking: bookingEntry!.data,
-      localParking: parkingEntry!.data,
-    };
-  }
-
   function buildFallbackBarbers(): StudioBarber[] {
     return localBarbersEntries
       .map((entry) => entry.data)
@@ -530,24 +636,6 @@ export async function loadSiteData(
           })),
         };
       });
-  }
-
-  function buildFallbackSocial(
-    localHome: Awaited<ReturnType<typeof loadLocalContentCollections>>['localHome']
-  ): StudioSocialPost[] {
-    return (localHome.socialItems || []).map((item, idx) => ({
-      title: item.alt || `${item.platform} Cut`,
-      platform: item.platform === 'TikTok' ? 'TikTok' : 'Instagram',
-      permalink: item.permalink,
-      image: resolveImage(
-        null,
-        item.imageUrl,
-        item.alt || `${item.platform} Cut`,
-        getPublicMediaUrl
-      ),
-      order: idx + 1,
-      featured: item.featured ?? false,
-    }));
   }
 
   const cacheHints: CacheHint[] = [];
@@ -587,9 +675,6 @@ export async function loadSiteData(
     const cmsBarbers = barbersRes?.entries ?? [];
     const cmsSocial = socialRes?.entries ?? [];
     const hasCmsContent = Boolean(cfg || cmsBarbers.length > 0 || cmsSocial.length > 0);
-
-    const needsLocalContent = !cfg || cmsBarbers.length === 0 || cmsSocial.length === 0;
-    const localContent = needsLocalContent ? await loadLocalContentCollections() : null;
 
     const barbers: StudioBarber[] =
       cmsBarbers.length > 0
@@ -654,7 +739,6 @@ export async function loadSiteData(
             })
         : buildFallbackBarbers();
 
-    const fallbackSocialList = localContent ? buildFallbackSocial(localContent.localHome) : [];
     const socialPosts: StudioSocialPost[] =
       cmsSocial.length > 0
         ? cmsSocial
@@ -669,7 +753,7 @@ export async function loadSiteData(
                 image: resolveImage(
                   d.image,
                   d.fallback_image ||
-                    fallbackSocialList[idx]?.image.src ||
+                    DEFAULT_SOCIAL_POSTS[idx]?.fallbackImage ||
                     '/images/instagram-dxjdicbjld0-browser.jpg',
                   d.title,
                   getPublicMediaUrl
@@ -679,20 +763,15 @@ export async function loadSiteData(
                 edit: entry.edit,
               };
             })
-        : fallbackSocialList;
+        : buildDefaultSocialPosts(getPublicMediaUrl);
 
-    const studioName = cfg?.title || cmsSettings?.title || localSettings.name;
+    const studioName = cfg?.title || cmsSettings?.title || DEFAULT_SITE_DEFAULTS.name;
     const { lightImage, darkImage } = resolveHeroImages(
       cfg?.hero_image,
       studioName,
-      localSettings.ogImageAlt || `${studioName} Studio in Bülach`,
+      DEFAULT_SITE_DEFAULTS.ogImageAlt || `${studioName} Studio in Bülach`,
       getPublicMediaUrl
     );
-
-    const localHome = localContent?.localHome;
-    const localAbout = localContent?.localAbout;
-    const localBooking = localContent?.localBooking;
-    const localParking = localContent?.localParking;
 
     return {
       locale,
@@ -702,91 +781,86 @@ export async function loadSiteData(
       siteConfigEdit: configRes?.entry?.edit,
       settings: {
         name: studioName,
-        tagline: cfg?.tagline || tr?.tagline || cmsSettings?.tagline || localSettings.tagline,
-        owner: cfg?.owner || localSettings.owner,
-        address: cfg?.address || localSettings.address,
-        zipCity: cfg?.zip_city || localSettings.zipCity,
-        phone: cfg?.phone || localSettings.phone,
-        email: cfg?.email || localSettings.email,
-        bookingUrl: cfg?.booking_url || localSettings.bookingUrl,
-        instagramUrl: cfg?.instagram_url || localSettings.instagramUrl,
-        tiktokUrl: cfg?.tiktok_url || localSettings.tiktokUrl,
-        mapsUrl: cfg?.maps_url || localSettings.mapsUrl,
-        metaDescription: tr?.metaDescription ?? localSettings.metaDescription,
-        ogDescription: tr?.metaDescription ?? localSettings.ogDescription,
-        ogImageAlt: localSettings.ogImageAlt,
-        twitterDescription: tr?.metaDescription ?? localSettings.twitterDescription,
+        tagline:
+          cfg?.tagline || tr?.tagline || cmsSettings?.tagline || DEFAULT_SITE_DEFAULTS.tagline,
+        owner: cfg?.owner || DEFAULT_SITE_DEFAULTS.owner,
+        address: cfg?.address || DEFAULT_SITE_DEFAULTS.address,
+        zipCity: cfg?.zip_city || DEFAULT_SITE_DEFAULTS.zipCity,
+        phone: cfg?.phone || DEFAULT_SITE_DEFAULTS.phone,
+        email: cfg?.email || DEFAULT_SITE_DEFAULTS.email,
+        bookingUrl: cfg?.booking_url || DEFAULT_SITE_DEFAULTS.bookingUrl,
+        instagramUrl: cfg?.instagram_url || DEFAULT_SITE_DEFAULTS.instagramUrl,
+        tiktokUrl: cfg?.tiktok_url || DEFAULT_SITE_DEFAULTS.tiktokUrl,
+        mapsUrl: cfg?.maps_url || DEFAULT_SITE_DEFAULTS.mapsUrl,
+        metaDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.metaDescription,
+        ogDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.ogDescription,
+        ogImageAlt: DEFAULT_SITE_DEFAULTS.ogImageAlt,
+        twitterDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.twitterDescription,
       },
       hero: {
         eyebrow: cfg?.eyebrow || tr?.eyebrow || 'Bülach · Kasernenstrasse 4',
-        headline:
-          cfg?.headline || tr?.headline || localHome?.headline || 'Clean cuts. Sharp fades.',
+        headline: cfg?.headline || tr?.headline || DEFAULT_SITE_DEFAULTS.headline,
         subheadline:
           cfg?.subheadline ||
           tr?.subheadline ||
           'Präzise Fades, klare Konturen, Dauerwellen und Styles — direkt im Studio in Bülach.',
-        showSubheadline: Boolean(cfg?.show_hero_subheadline ?? localHome?.showSubheadline ?? false),
+        showSubheadline: Boolean(cfg?.show_hero_subheadline ?? false),
         lightImage,
         darkImage,
       },
       about: {
-        title: cfg?.about_title || tr?.aboutTitle || localAbout?.title || 'Über uns',
+        title: cfg?.about_title || tr?.aboutTitle || DEFAULT_SITE_DEFAULTS.aboutTitle,
         text:
           cfg?.about_text && !LEGACY_ABOUT_TEXTS.has(cfg.about_text.trim())
             ? cfg.about_text
-            : (tr?.aboutText ?? localAbout?.text ?? ''),
+            : (tr?.aboutText ?? DEFAULT_SITE_DEFAULTS.aboutText),
         openingHours:
           cfg?.opening_hours && cfg.opening_hours.length > 0
             ? cfg.opening_hours
-            : (tr?.openingHours ?? localAbout?.openingHours ?? []),
+            : (tr?.openingHours ?? DEFAULT_SITE_DEFAULTS.openingHours),
         paymentMethods:
           cfg?.payment_methods && cfg.payment_methods.length > 0
             ? cfg.payment_methods
-            : (tr?.paymentMethods ?? localAbout?.paymentMethods ?? []),
+            : (tr?.paymentMethods ?? DEFAULT_SITE_DEFAULTS.paymentMethods),
       },
       booking: {
-        title: cfg?.booking_title || tr?.bookingTitle || localBooking?.title || 'Termin buchen',
+        title: cfg?.booking_title || tr?.bookingTitle || DEFAULT_SITE_DEFAULTS.bookingTitle,
         paymentNote:
-          cfg?.booking_payment_note || tr?.bookingPaymentNote || localBooking?.paymentNote || '',
+          cfg?.booking_payment_note ||
+          tr?.bookingPaymentNote ||
+          DEFAULT_SITE_DEFAULTS.bookingPaymentNote,
         availabilityTitle:
           cfg?.booking_availability_title ||
           tr?.bookingAvailabilityTitle ||
-          localBooking?.availabilityTitle ||
-          '',
+          DEFAULT_SITE_DEFAULTS.bookingAvailabilityTitle,
         availabilityText:
           cfg?.booking_availability_text ||
           tr?.bookingAvailabilityText ||
-          localBooking?.availabilityText ||
-          '',
+          DEFAULT_SITE_DEFAULTS.bookingAvailabilityText,
         cancellationTitle:
           cfg?.booking_cancellation_title ||
           tr?.bookingCancellationTitle ||
-          localBooking?.cancellationTitle ||
-          '',
+          DEFAULT_SITE_DEFAULTS.bookingCancellationTitle,
         cancellationText:
           cfg?.booking_cancellation_text ||
           tr?.bookingCancellationText ||
-          localBooking?.cancellationText ||
-          '',
+          DEFAULT_SITE_DEFAULTS.bookingCancellationText,
         ctaLabel:
-          cfg?.booking_cta_label ||
-          tr?.bookingCtaLabel ||
-          localBooking?.ctaLabel ||
-          'Termin buchen',
+          cfg?.booking_cta_label || tr?.bookingCtaLabel || DEFAULT_SITE_DEFAULTS.bookingCtaLabel,
         cancelLabel:
           cfg?.booking_cancel_label ||
           tr?.bookingCancelLabel ||
-          localBooking?.cancelLabel ||
-          'Abbrechen',
+          DEFAULT_SITE_DEFAULTS.bookingCancelLabel,
       },
       parking: {
-        title: cfg?.parking_title || tr?.parkingTitle || localParking?.title || 'Anfahrt & Parken',
-        entrance: cfg?.parking_entrance || tr?.parkingEntrance || localParking?.entrance || '',
-        parking: cfg?.parking_info || tr?.parkingInfo || localParking?.parking || '',
-        transit: cfg?.parking_transit || tr?.parkingTransit || localParking?.transit || '',
+        title: cfg?.parking_title || tr?.parkingTitle || DEFAULT_SITE_DEFAULTS.parkingTitle,
+        entrance:
+          cfg?.parking_entrance || tr?.parkingEntrance || DEFAULT_SITE_DEFAULTS.parkingEntrance,
+        parking: cfg?.parking_info || tr?.parkingInfo || DEFAULT_SITE_DEFAULTS.parkingInfo,
+        transit: cfg?.parking_transit || tr?.parkingTransit || DEFAULT_SITE_DEFAULTS.parkingTransit,
         image: resolveImage(
           cfg?.parking_image,
-          localParking?.image || '/images/parkplatz.jpg',
+          '/images/parkplatz.jpg',
           'Parkplatz vor dem Gebäude an der Kasernenstrasse 4',
           getPublicMediaUrl
         ),
@@ -801,12 +875,10 @@ export async function loadSiteData(
       socialPosts,
     };
   } catch {
-    const { localHome, localAbout, localBooking, localParking } =
-      await loadLocalContentCollections();
     const { lightImage, darkImage } = resolveHeroImages(
       null,
-      localSettings.name,
-      localSettings.ogImageAlt || `${localSettings.name} Studio in Bülach`,
+      DEFAULT_SITE_DEFAULTS.name,
+      DEFAULT_SITE_DEFAULTS.ogImageAlt || `${DEFAULT_SITE_DEFAULTS.name} Studio in Bülach`,
       getPublicMediaUrl
     );
 
@@ -815,68 +887,72 @@ export async function loadSiteData(
       source: 'local',
       cacheHints: [],
       settings: {
-        name: localSettings.name,
-        tagline: tr?.tagline ?? localSettings.tagline,
-        owner: localSettings.owner,
-        address: localSettings.address,
-        zipCity: localSettings.zipCity,
-        phone: localSettings.phone,
-        email: localSettings.email,
-        bookingUrl: localSettings.bookingUrl,
-        instagramUrl: localSettings.instagramUrl,
-        tiktokUrl: localSettings.tiktokUrl,
-        mapsUrl: localSettings.mapsUrl,
-        metaDescription: tr?.metaDescription ?? localSettings.metaDescription,
-        ogDescription: tr?.metaDescription ?? localSettings.ogDescription,
-        ogImageAlt: localSettings.ogImageAlt,
-        twitterDescription: tr?.metaDescription ?? localSettings.twitterDescription,
+        name: DEFAULT_SITE_DEFAULTS.name,
+        tagline: tr?.tagline ?? DEFAULT_SITE_DEFAULTS.tagline,
+        owner: DEFAULT_SITE_DEFAULTS.owner,
+        address: DEFAULT_SITE_DEFAULTS.address,
+        zipCity: DEFAULT_SITE_DEFAULTS.zipCity,
+        phone: DEFAULT_SITE_DEFAULTS.phone,
+        email: DEFAULT_SITE_DEFAULTS.email,
+        bookingUrl: DEFAULT_SITE_DEFAULTS.bookingUrl,
+        instagramUrl: DEFAULT_SITE_DEFAULTS.instagramUrl,
+        tiktokUrl: DEFAULT_SITE_DEFAULTS.tiktokUrl,
+        mapsUrl: DEFAULT_SITE_DEFAULTS.mapsUrl,
+        metaDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.metaDescription,
+        ogDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.ogDescription,
+        ogImageAlt: DEFAULT_SITE_DEFAULTS.ogImageAlt,
+        twitterDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.twitterDescription,
       },
       hero: {
         eyebrow: tr?.eyebrow ?? 'Bülach · Kasernenstrasse 4',
-        headline: tr?.headline ?? localHome.headline,
+        headline: tr?.headline ?? DEFAULT_SITE_DEFAULTS.headline,
         subheadline:
           tr?.subheadline ??
           'Präzise Fades, klare Konturen, Dauerwellen und Styles — direkt im Studio in Bülach.',
-        showSubheadline: Boolean(localHome.showSubheadline ?? false),
+        showSubheadline: false,
         lightImage,
         darkImage,
       },
       about: {
-        title: tr?.aboutTitle ?? localAbout.title,
-        text: tr?.aboutText ?? localAbout.text,
-        openingHours: tr?.openingHours ?? localAbout.openingHours,
-        paymentMethods: tr?.paymentMethods ?? localAbout.paymentMethods,
+        title: tr?.aboutTitle ?? DEFAULT_SITE_DEFAULTS.aboutTitle,
+        text: tr?.aboutText ?? DEFAULT_SITE_DEFAULTS.aboutText,
+        openingHours: tr?.openingHours ?? DEFAULT_SITE_DEFAULTS.openingHours,
+        paymentMethods: tr?.paymentMethods ?? DEFAULT_SITE_DEFAULTS.paymentMethods,
       },
       booking: {
-        title: tr?.bookingTitle ?? localBooking.title,
-        paymentNote: tr?.bookingPaymentNote ?? localBooking.paymentNote,
-        availabilityTitle: tr?.bookingAvailabilityTitle ?? localBooking.availabilityTitle,
-        availabilityText: tr?.bookingAvailabilityText ?? localBooking.availabilityText,
-        cancellationTitle: tr?.bookingCancellationTitle ?? localBooking.cancellationTitle,
-        cancellationText: tr?.bookingCancellationText ?? localBooking.cancellationText,
-        ctaLabel: tr?.bookingCtaLabel ?? localBooking.ctaLabel,
-        cancelLabel: tr?.bookingCancelLabel ?? localBooking.cancelLabel,
+        title: tr?.bookingTitle ?? DEFAULT_SITE_DEFAULTS.bookingTitle,
+        paymentNote: tr?.bookingPaymentNote ?? DEFAULT_SITE_DEFAULTS.bookingPaymentNote,
+        availabilityTitle:
+          tr?.bookingAvailabilityTitle ?? DEFAULT_SITE_DEFAULTS.bookingAvailabilityTitle,
+        availabilityText:
+          tr?.bookingAvailabilityText ?? DEFAULT_SITE_DEFAULTS.bookingAvailabilityText,
+        cancellationTitle:
+          tr?.bookingCancellationTitle ?? DEFAULT_SITE_DEFAULTS.bookingCancellationTitle,
+        cancellationText:
+          tr?.bookingCancellationText ?? DEFAULT_SITE_DEFAULTS.bookingCancellationText,
+        ctaLabel: tr?.bookingCtaLabel ?? DEFAULT_SITE_DEFAULTS.bookingCtaLabel,
+        cancelLabel: tr?.bookingCancelLabel ?? DEFAULT_SITE_DEFAULTS.bookingCancelLabel,
       },
       parking: {
-        title: tr?.parkingTitle ?? localParking.title,
-        entrance: tr?.parkingEntrance ?? localParking.entrance,
-        parking: tr?.parkingInfo ?? localParking.parking,
-        transit: tr?.parkingTransit ?? localParking.transit,
+        title: tr?.parkingTitle ?? DEFAULT_SITE_DEFAULTS.parkingTitle,
+        entrance: tr?.parkingEntrance ?? DEFAULT_SITE_DEFAULTS.parkingEntrance,
+        parking: tr?.parkingInfo ?? DEFAULT_SITE_DEFAULTS.parkingInfo,
+        transit: tr?.parkingTransit ?? DEFAULT_SITE_DEFAULTS.parkingTransit,
         image: resolveImage(
           null,
-          localParking.image || '/images/parkplatz.jpg',
+          '/images/parkplatz.jpg',
           'Parkplatz vor dem Gebäude an der Kasernenstrasse 4',
           getPublicMediaUrl
         ),
         mapImage: resolveImage(
           null,
           '/images/location-map.jpg',
-          `Standortkarte von ${localSettings.name} in Bülach`,
+          `Standortkarte von ${DEFAULT_SITE_DEFAULTS.name} in Bülach`,
           getPublicMediaUrl
         ),
       },
       barbers: buildFallbackBarbers(),
-      socialPosts: buildFallbackSocial(localHome),
+      socialPosts: buildDefaultSocialPosts(getPublicMediaUrl),
     };
   }
 }
@@ -886,14 +962,19 @@ export async function loadLegalPage(
   locale: SiteLocale = DEFAULT_LOCALE
 ): Promise<LegalPageData> {
   const tr = LOCAL_FALLBACK_TRANSLATIONS[locale];
+  const fallbackTitle =
+    tr?.legalTitles[slug] || (slug === 'impressum' ? 'Impressum' : 'Datenschutz');
 
   try {
-    const res = await getEmDashEntry('pages', slug, { locale }).catch(() => null);
+    let res = await getEmDashEntry('pages', slug, { locale }).catch(() => null);
+    if (!res?.entry && locale !== DEFAULT_LOCALE) {
+      res = await getEmDashEntry('pages', slug, { locale: DEFAULT_LOCALE }).catch(() => null);
+    }
     if (res?.entry) {
       return {
         locale,
         source: 'emdash',
-        title: res.entry.data.title || tr?.legalTitles[slug] || slug,
+        title: res.entry.data.title || fallbackTitle,
         portableText: res.entry.data.content,
         pageEntry: {
           id: res.entry.data.id,
@@ -903,27 +984,17 @@ export async function loadLegalPage(
         cacheHint: res.cacheHint,
       };
     }
-    const localEntry =
-      slug === 'impressum'
-        ? await getEntry('impressum', 'impressum')
-        : await getEntry('datenschutz', 'datenschutz');
     return {
       locale,
       source: 'local',
-      title: tr?.legalTitles[slug] || localEntry?.data.title || slug,
-      localEntry,
+      title: fallbackTitle,
       cacheHint: res?.cacheHint,
     };
   } catch {
-    const localEntry =
-      slug === 'impressum'
-        ? await getEntry('impressum', 'impressum')
-        : await getEntry('datenschutz', 'datenschutz');
     return {
       locale,
       source: 'local',
-      title: tr?.legalTitles[slug] || localEntry?.data.title || slug,
-      localEntry,
+      title: fallbackTitle,
     };
   }
 }
