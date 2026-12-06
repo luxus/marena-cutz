@@ -77,10 +77,10 @@
     </span>
   </span>
 
-  {#if totalSlots !== null}
-    <span
-      class="flex w-full items-center gap-2 border-t border-outline-variant bg-surface/95 px-5 py-2.5 text-[11px] leading-snug"
-    >
+  <span
+    class="flex w-full items-center gap-2 border-t border-outline-variant bg-surface/95 px-5 py-2.5 text-[11px] leading-snug"
+  >
+    {#if totalSlots !== null}
       <span
         class="h-2 w-2 shrink-0 {totalSlots > 0 ? 'bg-chair-teal' : 'bg-outline'}"
         data-testid="availability-teal-square"
@@ -102,6 +102,25 @@
           <span class="text-on-surface-variant">{ui.booking.noSlots}</span>
         {/if}
       </span>
-    </span>
-  {/if}
+    {:else if bookingStore.summaryError}
+      <span class="h-2 w-2 shrink-0 bg-outline" aria-hidden="true"></span>
+      <span
+        class="min-w-0 truncate font-sans font-medium normal-case tracking-normal text-on-surface-variant"
+      >
+        {ui.booking.windowNote}
+      </span>
+    {:else}
+      <span
+        class="h-2 w-2 shrink-0 bg-chair-teal animate-pulse motion-reduce:animate-none"
+        data-testid="availability-teal-square"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="min-w-0 truncate font-sans font-medium normal-case tracking-normal text-on-surface-variant animate-pulse motion-reduce:animate-none"
+        data-testid="hero-availability-loading"
+      >
+        {ui.booking.searchingNextSlot}
+      </span>
+    {/if}
+  </span>
 </button>

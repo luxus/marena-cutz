@@ -50,10 +50,7 @@ test.describe('Homepage', () => {
     await expect(page.locator('header')).toBeVisible();
     await expect(page.locator('header a[href*="instagram.com"]')).toHaveCount(1);
     await expect(page.locator('header a[href*="tiktok.com"]')).toHaveCount(1);
-    await expect(page.locator('header a[href$="#oeffnungszeiten"]').first()).toHaveAttribute(
-      'href',
-      '/#oeffnungszeiten'
-    );
+    await expect(page.locator('header a[href$="#oeffnungszeiten"]')).toHaveCount(0);
     await expect(page.locator('#oeffnungszeiten')).toBeVisible();
 
     await expect(page.locator('#preise')).toBeVisible();
@@ -76,6 +73,7 @@ test.describe('Homepage', () => {
     }
 
     await expect(page.locator('#barbers')).toBeVisible();
+    await expect(page.locator('#barbers a[href="#preise"]')).toHaveCount(0);
     await expect(page.locator('#ueber')).toBeVisible();
     const timeline = page.getByTestId('studio-timeline');
     await expect(timeline).toBeVisible();
@@ -175,8 +173,14 @@ test.describe('Booking and parking drawers', () => {
     const [f2y, f2m, f2d] = futureDate2.split('-');
     const expectedSelectDate = `${f2m}${f2d}${f2y}`;
 
-    await page.route('**/api/booking/summary*', (route) =>
-      route.fulfill({
+    let releaseSummary!: () => void;
+    const summaryGate = new Promise<void>((resolve) => {
+      releaseSummary = resolve;
+    });
+
+    await page.route('**/api/booking/summary*', async (route) => {
+      await summaryGate;
+      await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
@@ -221,8 +225,8 @@ test.describe('Booking and parking drawers', () => {
             },
           ],
         }),
-      })
-    );
+      });
+    });
 
     await page.route('**/api/booking/catalog*', (route) =>
       route.fulfill({
@@ -384,9 +388,18 @@ test.describe('Booking and parking drawers', () => {
 
     const heroBadge = page.getByTestId('availability-studio').first();
     await expect(heroBadge).toBeVisible();
+    await expect(heroBadge.getByTestId('hero-availability-loading')).toContainText(
+      'Suche nach dem nächsten Termin'
+    );
+    const loadingHeight = (await heroBadge.boundingBox())?.height ?? 0;
+
+    releaseSummary();
+
     await expect(heroBadge).toContainText('Termin buchen');
     await expect(heroBadge).toContainText('Über 10 verfügbar');
     await expect(heroBadge).toContainText('13:30');
+    const loadedHeight = (await heroBadge.boundingBox())?.height ?? 0;
+    expect(Math.abs(loadedHeight - loadingHeight)).toBeLessThanOrEqual(1);
     await expect(heroBadge.getByTestId('availability-teal-square')).toHaveClass(/bg-chair-teal/);
     const heroLineHeightRatio = await heroBadge
       .getByTestId('hero-availability-line')
@@ -427,6 +440,8 @@ test.describe('Booking and parking drawers', () => {
 
     await expect(drawer.locator('h2')).toContainText('Termin wählen');
     await expect(drawer).not.toContainText('Nur Barzahlung möglich');
+    await expect(drawer).not.toContainText('freie Termine');
+    await expect(drawer).not.toContainText('Über 10 freie Termine');
     await expect(drawer.getByTestId('drawer-barber-angelo')).toContainText('13:30');
     await expect(drawer.getByTestId('drawer-barber-eros')).toContainText('09:00');
     await expect(

@@ -486,49 +486,6 @@
           </div>
         {/if}
 
-        <!-- Live stats strip for selected Barber + Service -->
-        <div
-          class="flex flex-wrap items-center justify-between gap-2 border border-outline-variant bg-surface-subtle/40 px-3.5 py-2.5"
-        >
-          {#if availabilityLoading}
-            <span
-              class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface-variant"
-            >
-              {ui.booking.loadingLabel}
-            </span>
-          {:else if availability}
-            <span
-              class="inline-flex items-center gap-2 font-mono-num text-[11px] uppercase tracking-[0.08em]"
-            >
-              <span
-                class="h-2 w-2 shrink-0 {availability.totalSlots > 0
-                  ? 'bg-status-open'
-                  : 'bg-outline'}"
-                aria-hidden="true"
-              ></span>
-              <span class="font-semibold text-on-surface">
-                {availability.totalSlots > 0
-                  ? ui.booking.slotsCount(availability.totalSlots)
-                  : ui.booking.noSlots}
-              </span>
-            </span>
-            {#if availability.nextSlot}
-              <span
-                class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface-variant"
-              >
-                {ui.booking.nextSlotPrefix}:
-                <span class="font-semibold text-accent">
-                  {formatNextSlotLabel(
-                    availability.nextSlot.date,
-                    availability.nextSlot.time,
-                    locale
-                  )}
-                </span>
-              </span>
-            {/if}
-          {/if}
-        </div>
-
         <!-- shadcn-svelte Calendar + Time slots -->
         <div class="grid gap-4 md:grid-cols-[minmax(0,280px)_1fr]">
           <div class="space-y-2">

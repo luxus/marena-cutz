@@ -127,6 +127,7 @@ export interface UiStrings {
     slotsCount: (n: number) => string;
     availabilityCountShort: (n: number) => string;
     nextSlotInlineJoin: string;
+    searchingNextSlot: string;
     bookButtonTitle: string;
     heroAvailabilityLine: (totalSlots: number, nextLabel: string | null) => string;
     nextSlotPrefix: string;
@@ -251,6 +252,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       availabilityCountShort: (n) =>
         n > 10 ? 'Über 10 verfügbar' : n === 1 ? '1 verfügbar' : `${n} verfügbar`,
       nextSlotInlineJoin: ', nächster am ',
+      searchingNextSlot: 'Suche nach dem nächsten Termin…',
       bookButtonTitle: 'Termin buchen',
       heroAvailabilityLine: (totalSlots, nextLabel) =>
         totalSlots <= 0
@@ -378,6 +380,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
         n > 10 ? 'Over 10 open slots' : n === 1 ? '1 open slot' : `${n} open slots`,
       availabilityCountShort: (n) => (n > 10 ? 'Over 10 open' : n === 1 ? '1 open' : `${n} open`),
       nextSlotInlineJoin: ', next ',
+      searchingNextSlot: 'Searching for next slot…',
       bookButtonTitle: 'Book appointment',
       heroAvailabilityLine: (totalSlots, nextLabel) =>
         totalSlots <= 0
@@ -509,6 +512,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       availabilityCountShort: (n) =>
         n > 10 ? 'Plus de 10 libres' : n === 1 ? '1 libre' : `${n} libres`,
       nextSlotInlineJoin: ', prochain ',
+      searchingNextSlot: 'Recherche du prochain créneau…',
       bookButtonTitle: 'Prendre rendez-vous',
       heroAvailabilityLine: (totalSlots, nextLabel) =>
         totalSlots <= 0
@@ -637,6 +641,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       availabilityCountShort: (n) =>
         n > 10 ? 'Oltre 10 liberi' : n === 1 ? '1 libero' : `${n} liberi`,
       nextSlotInlineJoin: ', prossimo ',
+      searchingNextSlot: 'Ricerca del prossimo appuntamento…',
       bookButtonTitle: 'Prenota appuntamento',
       heroAvailabilityLine: (totalSlots, nextLabel) =>
         totalSlots <= 0

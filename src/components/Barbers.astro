@@ -131,19 +131,13 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
                 )}
               </div>
 
-              <div class="mt-6 flex flex-col gap-3 border-t border-outline-variant pt-5">
+              <div class="mt-6 border-t border-outline-variant pt-5">
                 <HeroBookingButton
                   client:idle
                   locale={locale}
                   barberSlug={barber.slug}
                   label={ui.barbers.bookWith(barber.name)}
                 />
-                <a
-                  href="#preise"
-                  class="self-end font-mono-num text-[11px] uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-on-surface"
-                >
-                  {ui.barbers.viewPrices} →
-                </a>
               </div>
             </div>
           </article>

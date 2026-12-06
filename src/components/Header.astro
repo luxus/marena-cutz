@@ -1,7 +1,6 @@
 ---
 import BookingTrigger from './BookingTrigger.svelte';
 import InstagramIcon from './InstagramIcon.astro';
-import LiveStatus from './LiveStatus.svelte';
 import Logo from './Logo.astro';
 import TikTokIcon from './TikTokIcon.astro';
 import type { StudioSiteData } from '../lib/cms';
@@ -13,7 +12,7 @@ interface Props {
 }
 
 const { data } = Astro.props;
-const { locale, settings, about } = data;
+const { locale, settings } = data;
 const ui = getUiStrings(locale);
 const homeHref = localePath(locale, '/');
 ---
@@ -33,10 +32,6 @@ const homeHref = localePath(locale, '/');
       >
         <Logo alt={`${settings.name} – ${settings.tagline}`} class="site-logo" priority />
       </a>
-
-      <div class="hidden xl:block border-l border-outline-variant pl-4">
-        <LiveStatus client:load openingHours={about.openingHours} locale={locale} />
-      </div>
     </div>
 
     <nav

@@ -456,7 +456,7 @@ function normalizeChairAccent(
   name: string,
   order: number
 ): 'orange' | 'tangerine' | 'teal' | 'pink' {
-  if (raw === 'orange' || raw === 'tangerine' || raw === 'teal' || raw === 'pink') return raw;
+  if (raw === 'orange' || raw === 'teal' || raw === 'pink') return raw;
   return inferChairAccent(name, order);
 }
 
