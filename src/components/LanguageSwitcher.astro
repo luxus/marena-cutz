@@ -22,34 +22,32 @@ const ui = getUiStrings(locale);
   aria-label={ui.nav.languageAria}
   class="inline-flex items-center font-mono-num text-[11px] tracking-[0.12em]"
 >
-  {
-    LOCALES.map((loc, idx) => {
-      const active = loc === locale;
-      return (
-        <>
-          {idx > 0 && (
-            <span class="px-1 text-outline select-none" aria-hidden="true">
-              /
-            </span>
-          )}
-          <a
-            href={localePath(loc, basePath)}
-            data-locale-choice={loc}
-            aria-label={LOCALE_NAMES[loc]}
-            aria-current={active ? 'page' : undefined}
-            class:list={[
-              'py-0.5 transition-colors uppercase',
-              active
-                ? 'border-b border-accent font-semibold text-on-surface'
-                : 'text-on-surface-variant hover:text-on-surface',
-            ]}
-          >
-            {LOCALE_LABELS[loc]}
-          </a>
-        </>
-      );
-    })
-  }
+  {LOCALES.map((loc, idx) => {
+    const active = loc === locale;
+    return (
+      <>
+        {idx > 0 && (
+          <span class="px-1 text-outline select-none" aria-hidden="true">
+            /
+          </span>
+        )}
+        <a
+          href={localePath(loc, basePath)}
+          data-locale-choice={loc}
+          aria-label={LOCALE_NAMES[loc]}
+          aria-current={active ? 'page' : undefined}
+          class:list={[
+            'py-0.5 transition-colors uppercase',
+            active
+              ? 'border-b border-accent font-semibold text-on-surface'
+              : 'text-on-surface-variant hover:text-on-surface',
+          ]}
+        >
+          {LOCALE_LABELS[loc]}
+        </a>
+      </>
+    );
+  })}
 </nav>
 
 <script>

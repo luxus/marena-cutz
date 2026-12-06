@@ -43,9 +43,7 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
 
 <section id="barbers" class="border-b border-outline-variant py-16 md:py-24">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <div
-      class="scroll-reveal mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
-    >
+    <div class="scroll-reveal mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div>
         <p class="text-studio-kicker text-accent">{ui.barbers.teamLabel}</p>
         <h2 class="text-studio-heading mt-2 text-4xl uppercase md:text-6xl text-on-surface">
@@ -63,88 +61,86 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
         barbers.length > 1 ? 'md:grid-cols-2' : 'grid-cols-1',
       ]}
     >
-      {
-        barbers.map((barber) => (
-          <article class="scroll-reveal group flex min-w-0 flex-col bg-surface">
-            <div
-              class="media-fill aspect-[4/5] w-full overflow-hidden border-b border-outline-variant bg-surface-subtle"
-              {...barber.edit?.portrait}
-            >
-              {barber.image.cmsImage ? (
-                <Image
-                  image={barber.image.cmsImage}
-                  alt={barber.image.alt}
-                  class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+      {barbers.map((barber) => (
+        <article class="scroll-reveal group flex min-w-0 flex-col bg-surface">
+          <div
+            class="media-fill aspect-[4/5] w-full overflow-hidden border-b border-outline-variant bg-surface-subtle"
+            {...barber.edit?.portrait}
+          >
+            {barber.image.cmsImage ? (
+              <Image
+                image={barber.image.cmsImage}
+                alt={barber.image.alt}
+                class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            ) : (
+              <img
+                src={barber.image.src}
+                alt={barber.image.alt}
+                loading="lazy"
+                class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            )}
+          </div>
+
+          <div class="flex min-w-0 flex-1 flex-col p-6 md:p-8">
+            <div>
+              <div class="flex items-center gap-3">
+                <span
+                  class:list={['h-2.5 w-2.5 shrink-0', chairSquareClass(barber.chairAccent)]}
+                  aria-hidden="true"
                 />
-              ) : (
-                <img
-                  src={barber.image.src}
-                  alt={barber.image.alt}
-                  loading="lazy"
-                  class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-                />
+                <h3
+                  class="font-display text-3xl font-extrabold uppercase tracking-tight text-on-surface"
+                  {...barber.edit?.name}
+                >
+                  {barber.name}
+                </h3>
+              </div>
+
+              {barber.position && (
+                <p
+                  class="text-studio-kicker mt-1.5 text-on-surface-variant"
+                  {...barber.edit?.position}
+                >
+                  {barber.position}
+                </p>
+              )}
+
+              {barber.bio && (
+                <p
+                  class="mt-4 text-sm leading-relaxed text-on-surface-variant md:text-base"
+                  {...barber.edit?.bio}
+                >
+                  {barber.bio}
+                </p>
               )}
             </div>
 
-            <div class="flex min-w-0 flex-1 flex-col p-6 md:p-8">
-              <div>
-                <div class="flex items-center gap-3">
-                  <span
-                    class:list={['h-2.5 w-2.5 shrink-0', chairSquareClass(barber.chairAccent)]}
-                    aria-hidden="true"
-                  />
-                  <h3
-                    class="font-display text-3xl font-extrabold uppercase tracking-tight text-on-surface"
-                    {...barber.edit?.name}
-                  >
-                    {barber.name}
-                  </h3>
-                </div>
-
-                {barber.position && (
-                  <p
-                    class="text-studio-kicker mt-1.5 text-on-surface-variant"
-                    {...barber.edit?.position}
-                  >
-                    {barber.position}
-                  </p>
-                )}
-
-                {barber.bio && (
-                  <p
-                    class="mt-4 text-sm leading-relaxed text-on-surface-variant md:text-base"
-                    {...barber.edit?.bio}
-                  >
-                    {barber.bio}
-                  </p>
-                )}
-              </div>
-
-              <div class="mt-auto pt-6">
-                <div class="border-t border-outline-variant pt-5 flex flex-col gap-3.5">
-                  {barber.gallery.length > 0 && (
-                    <BarberGalleryTrigger
-                      client:idle
-                      barberSlug={barber.slug}
-                      barberName={barber.name}
-                      chairAccent={barber.chairAccent}
-                      items={barber.gallery}
-                      openLabel={ui.barbers.galleryOpen(barber.gallery.length)}
-                    />
-                  )}
-
-                  <HeroBookingButton
+            <div class="mt-auto pt-6">
+              <div class="border-t border-outline-variant pt-5 flex flex-col gap-3.5">
+                {barber.gallery.length > 0 && (
+                  <BarberGalleryTrigger
                     client:idle
-                    locale={locale}
                     barberSlug={barber.slug}
-                    label={ui.barbers.bookWith(barber.name)}
+                    barberName={barber.name}
+                    chairAccent={barber.chairAccent}
+                    items={barber.gallery}
+                    openLabel={ui.barbers.galleryOpen(barber.gallery.length)}
                   />
-                </div>
+                )}
+
+                <HeroBookingButton
+                  client:idle
+                  locale={locale}
+                  barberSlug={barber.slug}
+                  label={ui.barbers.bookWith(barber.name)}
+                />
               </div>
             </div>
-          </article>
-        ))
-      }
+          </div>
+        </article>
+      ))}
     </div>
   </div>
 </section>

@@ -45,43 +45,39 @@ const pricesCtaText: Record<string, string> = {
     data-hero-parallax
     {...siteConfigEdit?.hero_image}
   >
-    {
-      hero.lightImage.cmsImage ? (
-        <Image
-          image={hero.lightImage.cmsImage}
-          darkVariant={hero.darkImage.cmsImage ?? hero.darkImage.src}
-          alt={hero.lightImage.alt || hero.darkImage.alt}
-          priority={true}
-          class="hero-photo-reveal h-full w-full object-cover"
+    {hero.lightImage.cmsImage ? (
+      <Image
+        image={hero.lightImage.cmsImage}
+        darkVariant={hero.darkImage.cmsImage ?? hero.darkImage.src}
+        alt={hero.lightImage.alt || hero.darkImage.alt}
+        priority={true}
+        class="hero-photo-reveal h-full w-full object-cover"
+      />
+    ) : (
+      <>
+        <img
+          src={hero.darkImage.src}
+          alt={hero.darkImage.alt}
+          loading="eager"
+          fetchpriority="high"
+          class="hero-photo-reveal hero-img--dark h-full w-full object-cover"
         />
-      ) : (
-        <>
-          <img
-            src={hero.darkImage.src}
-            alt={hero.darkImage.alt}
-            loading="eager"
-            fetchpriority="high"
-            class="hero-photo-reveal hero-img--dark h-full w-full object-cover"
-          />
-          <img
-            src={hero.lightImage.src}
-            alt={hero.lightImage.alt}
-            loading="lazy"
-            class="hero-photo-reveal hero-img--light h-full w-full object-cover"
-          />
-        </>
-      )
-    }
+        <img
+          src={hero.lightImage.src}
+          alt={hero.lightImage.alt}
+          loading="lazy"
+          class="hero-photo-reveal hero-img--light h-full w-full object-cover"
+        />
+      </>
+    )}
     <div
       class="hero-scrim-top pointer-events-none absolute inset-x-0 top-0 h-32 md:h-40"
       aria-hidden="true"
-    >
-    </div>
+    ></div>
     <div
       class="hero-scrim-bottom pointer-events-none absolute inset-x-0 bottom-0 h-[72%] md:h-[52%]"
       aria-hidden="true"
-    >
-    </div>
+    ></div>
   </div>
 
   <!-- Anchored Editorial Lockup -->
@@ -92,33 +88,32 @@ const pricesCtaText: Record<string, string> = {
           class="text-studio-display text-[clamp(2.75rem,8vw,6.25rem)] uppercase text-on-surface"
           {...siteConfigEdit?.headline}
         >
-          {
-            headlineParts.length > 1 ? (
-              headlineParts.map((line, i) => (
-                <span class="block overflow-hidden pb-[0.06em]">
-                  <span
-                    class:list={[
-                      'hero-line-rise block',
-                      i === 0 ? 'hero-line-delay-1' : 'hero-line-delay-2',
-                      i === 1 ? 'text-chair-teal' : '',
-                    ]}
-                  >
-                    {line}
-                  </span>
-                </span>
-              ))
-            ) : (
+          {headlineParts.length > 1 ? (
+            headlineParts.map((line, i) => (
               <span class="block overflow-hidden pb-[0.06em]">
-                <span class="hero-line-rise hero-line-delay-1 block">{hero.headline}</span>
+                <span
+                  class:list={[
+                    'hero-line-rise block',
+                    i === 0 ? 'hero-line-delay-1' : 'hero-line-delay-2',
+                    i === 1 ? 'text-chair-teal' : '',
+                  ]}
+                >
+                  {line}
+                </span>
               </span>
-            )
-          }
+            ))
+          ) : (
+            <span class="block overflow-hidden pb-[0.06em]">
+              <span class="hero-line-rise hero-line-delay-1 block">{hero.headline}</span>
+            </span>
+          )}
         </h1>
 
         <div class="relative mt-5 pt-3.5">
           <span
             class="hero-rule-draw pointer-events-none absolute inset-x-0 top-0 h-px bg-outline-variant/70"
-            aria-hidden="true"></span>
+            aria-hidden="true"
+          ></span>
           <div class="hero-eyebrow-reveal flex flex-wrap items-center gap-3">
             <a
               href="#standort"
@@ -137,16 +132,14 @@ const pricesCtaText: Record<string, string> = {
       </div>
 
       <div class="hero-cta-reveal lg:col-span-4 flex flex-col gap-4">
-        {
-          hero.showSubheadline && hero.subheadline && (
-            <p
-              class="text-sm leading-relaxed text-on-surface/90 md:text-base"
-              {...siteConfigEdit?.subheadline}
-            >
-              {hero.subheadline}
-            </p>
-          )
-        }
+        {hero.showSubheadline && hero.subheadline && (
+          <p
+            class="text-sm leading-relaxed text-on-surface/90 md:text-base"
+            {...siteConfigEdit?.subheadline}
+          >
+            {hero.subheadline}
+          </p>
+        )}
 
         <div class="flex flex-col gap-2.5">
           <HeroBookingButton client:idle locale={locale} label={ui.booking.bookButtonTitle} />

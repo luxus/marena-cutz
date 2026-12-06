@@ -152,24 +152,22 @@ const localBusinessJsonLd =
     <title>{title}</title>
     <meta name="theme-color" content="#0b0b0c" />
 
-    {
-      !content && !is404 && (
-        <>
-          {LOCALES.map((loc) => (
-            <link
-              rel="alternate"
-              hreflang={LOCALE_HTML_LANG[loc]}
-              href={`${siteUrl}${localePath(loc, cleanBasePath)}`}
-            />
-          ))}
+    {!content && !is404 && (
+      <>
+        {LOCALES.map((loc) => (
           <link
             rel="alternate"
-            hreflang="x-default"
-            href={`${siteUrl}${localePath(DEFAULT_LOCALE, cleanBasePath)}`}
+            hreflang={LOCALE_HTML_LANG[loc]}
+            href={`${siteUrl}${localePath(loc, cleanBasePath)}`}
           />
-        </>
-      )
-    }
+        ))}
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={`${siteUrl}${localePath(DEFAULT_LOCALE, cleanBasePath)}`}
+        />
+      </>
+    )}
 
     <!-- Fonts: Archivo (Display) + DM Sans (Body) + IBM Plex Mono (Tabular Prices/Hours) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -192,7 +190,9 @@ const localBusinessJsonLd =
         }
       })();
     </script>
-    <noscript><link rel="stylesheet" href={fontsHref} /></noscript>
+    <noscript>
+      <link rel="stylesheet" href={fontsHref} />
+    </noscript>
 
     <!-- Supplementary OG tags not emitted by EmDashHead -->
     <meta property="og:locale" content={ogLocaleMap[locale] ?? 'de_CH'} />
@@ -204,15 +204,13 @@ const localBusinessJsonLd =
 
     <EmDashHead page={pageCtx} />
 
-    {
-      localBusinessJsonLd && (
-        <script
-          is:inline
-          type="application/ld+json"
-          set:html={JSON.stringify(localBusinessJsonLd).replaceAll('<', '\\u003c')}
-        />
-      )
-    }
+    {localBusinessJsonLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(localBusinessJsonLd).replaceAll('<', '\\u003c')}
+      />
+    )}
 
     <!-- Theme initialization (dark default; syncs .dark/.light + data-mode + cookie) -->
     <script is:inline>
@@ -260,13 +258,13 @@ const localBusinessJsonLd =
   </head>
   <body class="bg-background text-on-surface selection:bg-accent selection:text-on-accent">
     <EmDashBodyStart page={pageCtx} />
-    <a href="#main" class="skip-link">{ui.nav.skipToContent}</a>
+    <a href="#main" class="skip-link">
+      {ui.nav.skipToContent}
+    </a>
     <slot />
-    {
-      locale === DEFAULT_LOCALE && !is404 && (
-        <LocalePrompt client:idle currentLocale={locale} basePath={cleanBasePath} />
-      )
-    }
+    {locale === DEFAULT_LOCALE && !is404 && (
+      <LocalePrompt client:idle currentLocale={locale} basePath={cleanBasePath} />
+    )}
     <EmDashBodyEnd page={pageCtx} />
 
     <script>

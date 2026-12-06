@@ -166,18 +166,14 @@ const copy = locCopy[locale] ?? locCopy.de;
         </p>
 
         <div class="border border-outline-variant bg-surface">
-          <div
-            class="flex items-center justify-between gap-4 border-b border-outline-variant px-5 py-3.5"
-          >
+          <div class="flex items-center justify-between gap-4 border-b border-outline-variant px-5 py-3.5">
             <span class="text-studio-kicker text-on-surface-variant">{ui.location.ownerLabel}</span>
             <span class="font-semibold text-on-surface" {...siteConfigEdit?.owner}>
               {settings.owner}
             </span>
           </div>
 
-          <div
-            class="grid divide-y divide-outline-variant sm:grid-cols-2 sm:divide-x sm:divide-y-0"
-          >
+          <div class="grid divide-y divide-outline-variant sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             <a
               href={`tel:${settings.phone}`}
               class="flex items-center gap-3 px-5 py-3.5 text-sm font-medium text-on-surface transition-colors hover:bg-surface-subtle"
@@ -225,29 +221,26 @@ const copy = locCopy[locale] ?? locCopy.de;
         {...siteConfigEdit?.location_map_image}
       >
         <div class="media-fill absolute inset-0 overflow-hidden">
-          {
-            parking.mapImage.cmsImage ? (
-              <Image
-                image={parking.mapImage.cmsImage}
-                alt={ui.location.mapAlt}
-                class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-            ) : (
-              <img
-                src={parking.mapImage.src}
-                alt={ui.location.mapAlt}
-                loading="lazy"
-                class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-            )
-          }
+          {parking.mapImage.cmsImage ? (
+            <Image
+              image={parking.mapImage.cmsImage}
+              alt={ui.location.mapAlt}
+              class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <img
+              src={parking.mapImage.src}
+              alt={ui.location.mapAlt}
+              loading="lazy"
+              class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          )}
         </div>
 
         <div
           class="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface-ink/90 via-surface-ink/30 to-surface-ink/20"
           aria-hidden="true"
-        >
-        </div>
+        ></div>
 
         <div class="relative z-10 p-3 sm:p-4">
           <a
@@ -257,7 +250,9 @@ const copy = locCopy[locale] ?? locCopy.de;
             class="inline-flex items-center gap-2 border border-outline-variant bg-surface/92 px-3 py-1.5 font-mono-num text-[11px] uppercase tracking-[0.06em] text-on-surface no-underline backdrop-blur-sm transition-colors hover:border-on-surface"
           >
             <MapPinIcon class="h-3.5 w-3.5 text-accent" />
-            <span {...siteConfigEdit?.address}>{settings.address}, {settings.zipCity}</span>
+            <span {...siteConfigEdit?.address}>
+              {settings.address}, {settings.zipCity}
+            </span>
           </a>
         </div>
 
@@ -277,7 +272,9 @@ const copy = locCopy[locale] ?? locCopy.de;
             class="btn-arch-primary w-full h-11 justify-between !py-0 !px-3.5 !text-[10.5px] !tracking-[0.07em]"
           >
             <span class="truncate">{copy.mapsCta}</span>
-            <span aria-hidden="true" class="shrink-0">↗</span>
+            <span aria-hidden="true" class="shrink-0">
+              ↗
+            </span>
           </a>
         </div>
       </div>

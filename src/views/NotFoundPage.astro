@@ -40,9 +40,7 @@ const ui = getUiStrings(locale);
         <h1 class="text-studio-display text-5xl uppercase md:text-8xl text-on-surface">
           {ui.notFound.title}.
         </h1>
-        <p class="text-lg text-on-surface-variant">
-          {ui.notFound.description}
-        </p>
+        <p class="text-lg text-on-surface-variant">{ui.notFound.description}</p>
         <div class="flex flex-wrap gap-3 pt-2">
           <a href={localePath(locale, '/')} class="btn-arch-primary">
             <span>{ui.notFound.backHome}</span>

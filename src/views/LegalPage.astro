@@ -64,48 +64,46 @@ const basePath = `/${slug}/`;
       </h1>
 
       <div class="mt-8 border border-outline-variant bg-surface p-6 md:p-10">
-        {
-          legal.source === 'emdash' && legal.portableText ? (
-            <PortableText value={legal.portableText} />
-          ) : slug === 'impressum' ? (
-            <>
-              <h2 class="!mt-0">{settings.name}</h2>
-              <p>
-                {settings.owner}
-                <br />
-                {settings.address}
-                <br />
-                {settings.zipCity}
-                <br />
-                {ui.legal.countrySwitzerland}
-              </p>
-              <p>
-                {ui.location.phoneLabel}: <a href={`tel:${settings.phone}`}>{settings.phone}</a>
-                <br />
-                {ui.location.emailLabel}: <a href={`mailto:${settings.email}`}>{settings.email}</a>
-              </p>
-              {LocalContent && <LocalContent />}
-              <p>{settings.owner}</p>
-            </>
-          ) : (
-            <>
-              <h2 class="!mt-0">{ui.location.contactLabel}</h2>
-              <p>
-                {settings.name}
-                <br />
-                {settings.address}
-                <br />
-                {settings.zipCity}
-                <br />
-                {ui.legal.countrySwitzerland}
-              </p>
-              <p>
-                {ui.location.emailLabel}: <a href={`mailto:${settings.email}`}>{settings.email}</a>
-              </p>
-              {LocalContent && <LocalContent />}
-            </>
-          )
-        }
+        {legal.source === 'emdash' && legal.portableText ? (
+          <PortableText value={legal.portableText} />
+        ) : slug === 'impressum' ? (
+          <>
+            <h2 class="!mt-0">{settings.name}</h2>
+            <p>
+              {settings.owner}
+              <br />
+              {settings.address}
+              <br />
+              {settings.zipCity}
+              <br />
+              {ui.legal.countrySwitzerland}
+            </p>
+            <p>
+              {ui.location.phoneLabel}: <a href={`tel:${settings.phone}`}>{settings.phone}</a>
+              <br />
+              {ui.location.emailLabel}: <a href={`mailto:${settings.email}`}>{settings.email}</a>
+            </p>
+            {LocalContent && <LocalContent />}
+            <p>{settings.owner}</p>
+          </>
+        ) : (
+          <>
+            <h2 class="!mt-0">{ui.location.contactLabel}</h2>
+            <p>
+              {settings.name}
+              <br />
+              {settings.address}
+              <br />
+              {settings.zipCity}
+              <br />
+              {ui.legal.countrySwitzerland}
+            </p>
+            <p>
+              {ui.location.emailLabel}: <a href={`mailto:${settings.email}`}>{settings.email}</a>
+            </p>
+            {LocalContent && <LocalContent />}
+          </>
+        )}
       </div>
     </article>
   </main>
