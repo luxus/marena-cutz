@@ -137,10 +137,9 @@
     })
   );
 
-  const selectedSummaryText = $derived.by(() => {
-    if (!selectedIsoDate) return ui.booking.pickTimePrompt;
-    const dateLabel = formatNextSlotLabel(selectedIsoDate, selectedTime ?? '', locale);
-    return selectedService ? `${selectedService.name} · ${dateLabel}` : dateLabel;
+  const selectedDateTimeText = $derived.by(() => {
+    if (!selectedIsoDate) return '';
+    return formatNextSlotLabel(selectedIsoDate, selectedTime ?? '', locale);
   });
 
   function formatDurationShort(minutes: number): string {
@@ -594,15 +593,44 @@
             target="_blank"
             rel="noopener noreferrer"
             onclick={() => (bookingDrawer.open = false)}
-            class="btn-arch-primary w-full justify-between"
+            class="group flex w-full flex-col overflow-hidden rounded-none border border-accent bg-surface text-left transition-colors hover:border-on-surface"
             data-testid="booking-portal-cta"
           >
-            <span class="truncate">
-              {selectedStaff && selectedService && selectedIsoDate
-                ? `${ui.booking.continueAtPortal} (${selectedSummaryText})`
-                : ctaLabel}
+            <span
+              class="flex w-full items-center justify-between gap-3 bg-accent px-5 py-3 font-mono-num text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-on-accent transition-colors group-hover:bg-primary group-hover:text-on-primary"
+            >
+              <span class="truncate">
+                {selectedStaff && selectedService && selectedIsoDate
+                  ? ui.booking.continueAtPortal
+                  : ctaLabel}
+              </span>
+              <span
+                aria-hidden="true"
+                class="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              >
+                ↗
+              </span>
             </span>
-            <span aria-hidden="true" class="shrink-0">↗</span>
+
+            {#if selectedStaff && selectedService && selectedIsoDate}
+              <span
+                class="flex w-full items-center justify-between gap-2 border-t border-outline-variant bg-surface/95 px-5 py-2 text-[11px] leading-snug"
+              >
+                <span class="flex items-center gap-2 min-w-0">
+                  <span
+                    class="h-2 w-2 shrink-0 {getChairSquareClass(
+                      selectedStaff.slugHint,
+                      selectedStaff.displayName
+                    )}"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="truncate font-semibold text-on-surface">{selectedService.name}</span>
+                </span>
+                <span class="shrink-0 font-mono-num font-semibold text-accent">
+                  {selectedDateTimeText}
+                </span>
+              </span>
+            {/if}
           </a>
 
           {#if selectedIsoDate && selectedStaff && selectedService}

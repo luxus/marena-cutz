@@ -474,6 +474,9 @@ test.describe('Booking and parking drawers', () => {
 
     await drawer.getByRole('button', { name: /10:30/ }).click();
     const portalLink = drawer.getByTestId('booking-portal-cta');
+    await expect(portalLink).toContainText('Weiter zu localsearch');
+    await expect(portalLink).toContainText('Haarschnitt');
+    await expect(portalLink).toContainText('10:30');
     await expect(portalLink).toHaveAttribute(
       'href',
       new RegExp(
