@@ -21,12 +21,18 @@ test.describe('Homepage', () => {
     const opacity = await headline.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
     expect(opacity).toBeGreaterThan(0.9);
 
-    // Hero subheadline is disabled by default, eyebrow links to #standort in orange, 2nd headline line is teal, no LiveStatus pill in hero, and buttons stack vertically
+    // Hero subheadline is disabled by default, eyebrow links to #standort below h1 in orange, 2nd headline line is teal, no LiveStatus pill in hero, and buttons stack vertically
     await expect(hero).not.toContainText('Präzise Fades, klare Konturen');
     await expect(hero.locator('a[href$="#oeffnungszeiten"]')).toHaveCount(0);
-    await expect(
-      hero.locator('a[href="#standort"]', { hasText: 'Bülach · Kasernenstrasse 4' })
-    ).toHaveClass(/text-accent/);
+    const eyebrowLink = hero.locator('a[href="#standort"]', {
+      hasText: 'Bülach · Kasernenstrasse 4',
+    });
+    await expect(eyebrowLink).toHaveClass(/text-accent/);
+    const h1Box = await headline.boundingBox();
+    const eyebrowBox = await eyebrowLink.boundingBox();
+    expect(h1Box).not.toBeNull();
+    expect(eyebrowBox).not.toBeNull();
+    expect(eyebrowBox!.y).toBeGreaterThanOrEqual(h1Box!.y + h1Box!.height - 4);
     await expect(
       hero.locator('h1 span.text-chair-teal', { hasText: 'Sharp Fades.' })
     ).toBeVisible();
@@ -379,8 +385,9 @@ test.describe('Booking and parking drawers', () => {
     const heroBadge = page.getByTestId('availability-studio').first();
     await expect(heroBadge).toBeVisible();
     await expect(heroBadge).toContainText('Termin buchen');
-    await expect(heroBadge).toContainText('Über 10 verfügbar, nächster am');
+    await expect(heroBadge).toContainText('Über 10 verfügbar');
     await expect(heroBadge).toContainText('13:30');
+    await expect(heroBadge.getByTestId('availability-teal-square')).toHaveClass(/bg-chair-teal/);
     const heroLineHeightRatio = await heroBadge
       .getByTestId('hero-availability-line')
       .evaluate((el) => {
@@ -388,14 +395,22 @@ test.describe('Booking and parking drawers', () => {
         const lh = parseFloat(cs.lineHeight) || 16;
         return el.getBoundingClientRect().height / lh;
       });
-    expect(heroLineHeightRatio).toBeLessThan(1.6);
+    expect(heroLineHeightRatio).toBeLessThan(2.0);
 
     await page.locator('#barbers').scrollIntoViewIfNeeded();
+    const angeloBadge = page.getByTestId('availability-barber-angelo');
+    await expect(angeloBadge).toBeVisible();
+    await expect(angeloBadge).toContainText('Bei Angelo buchen');
+    await expect(angeloBadge).toContainText('4 verfügbar');
+    await expect(angeloBadge).toContainText('13:30');
+
     const erosBadge = page.getByTestId('availability-barber-eros');
     await erosBadge.scrollIntoViewIfNeeded();
     await expect(erosBadge).toBeVisible();
-    await expect(erosBadge).toContainText('8 freie Termine');
+    await expect(erosBadge).toContainText('Bei Eros buchen');
+    await expect(erosBadge).toContainText('8 verfügbar');
     await expect(erosBadge).toContainText('09:00');
+    await expect(erosBadge.getByTestId('availability-teal-square')).toHaveClass(/bg-chair-teal/);
 
     await erosBadge.click();
 

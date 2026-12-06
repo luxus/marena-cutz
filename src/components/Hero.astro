@@ -87,26 +87,6 @@ const pricesCtaText: Record<string, string> = {
 
   <!-- Anchored Editorial Lockup -->
   <div class="relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 pb-24 md:px-6 md:pb-14">
-    <div class="relative mb-5 flex flex-wrap items-center justify-between gap-3 pb-3">
-      <div class="hero-eyebrow-reveal flex items-center gap-3">
-        <a
-          href="#standort"
-          class="text-studio-kicker text-accent transition-opacity hover:opacity-80 underline-offset-4 hover:underline"
-          {...siteConfigEdit?.eyebrow}
-        >
-          {hero.eyebrow}
-        </a>
-        <span class="flex items-center gap-1" aria-hidden="true">
-          <span class="h-1.5 w-4 bg-chair-teal"></span>
-          <span class="h-1.5 w-4 bg-chair-pink"></span>
-          <span class="h-1.5 w-4 bg-chair-orange"></span>
-        </span>
-      </div>
-      <span
-        class="hero-rule-draw pointer-events-none absolute inset-x-0 bottom-0 h-px bg-outline-variant/60"
-        aria-hidden="true"></span>
-    </div>
-
     <div class="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
       <div class="lg:col-span-8">
         <h1
@@ -135,6 +115,26 @@ const pricesCtaText: Record<string, string> = {
             )
           }
         </h1>
+
+        <div class="relative mt-5 pt-3.5">
+          <span
+            class="hero-rule-draw pointer-events-none absolute inset-x-0 top-0 h-px bg-outline-variant/70"
+            aria-hidden="true"></span>
+          <div class="hero-eyebrow-reveal flex flex-wrap items-center gap-3">
+            <a
+              href="#standort"
+              class="text-studio-kicker text-accent transition-opacity hover:opacity-80 underline-offset-4 hover:underline"
+              {...siteConfigEdit?.eyebrow}
+            >
+              {hero.eyebrow}
+            </a>
+            <span class="flex items-center gap-1" aria-hidden="true">
+              <span class="h-1.5 w-4 bg-chair-teal"></span>
+              <span class="h-1.5 w-4 bg-chair-pink"></span>
+              <span class="h-1.5 w-4 bg-chair-orange"></span>
+            </span>
+          </div>
+        </div>
       </div>
 
       <div class="hero-cta-reveal lg:col-span-4 flex flex-col gap-4">

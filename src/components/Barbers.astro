@@ -1,8 +1,7 @@
 ---
 import { Image } from 'emdash/ui';
-import AvailabilityBadge from './AvailabilityBadge.svelte';
 import BarberGalleryTrigger from './BarberGalleryTrigger.svelte';
-import BookingTrigger from './BookingTrigger.svelte';
+import HeroBookingButton from './HeroBookingButton.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
 
@@ -120,13 +119,6 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
                   </p>
                 )}
 
-                <AvailabilityBadge
-                  client:idle
-                  locale={locale}
-                  barberSlug={barber.slug}
-                  variant="barber"
-                />
-
                 {barber.gallery.length > 0 && (
                   <BarberGalleryTrigger
                     client:idle
@@ -139,16 +131,16 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
                 )}
               </div>
 
-              <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-5">
-                <BookingTrigger
-                  client:visible
-                  size="sm"
+              <div class="mt-6 flex flex-col gap-3 border-t border-outline-variant pt-5">
+                <HeroBookingButton
+                  client:idle
+                  locale={locale}
                   barberSlug={barber.slug}
                   label={ui.barbers.bookWith(barber.name)}
                 />
                 <a
                   href="#preise"
-                  class="font-mono-num text-[11px] uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-on-surface"
+                  class="self-end font-mono-num text-[11px] uppercase tracking-[0.12em] text-on-surface-variant transition-colors hover:text-on-surface"
                 >
                   {ui.barbers.viewPrices} →
                 </a>

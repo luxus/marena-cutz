@@ -125,6 +125,8 @@ export interface UiStrings {
     directAction: string;
     externalLabel: string;
     slotsCount: (n: number) => string;
+    availabilityCountShort: (n: number) => string;
+    nextSlotInlineJoin: string;
     bookButtonTitle: string;
     heroAvailabilityLine: (totalSlots: number, nextLabel: string | null) => string;
     nextSlotPrefix: string;
@@ -246,6 +248,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       externalLabel: 'Direktbuchung',
       slotsCount: (n) =>
         n > 10 ? 'Über 10 freie Termine' : n === 1 ? '1 freier Termin' : `${n} freie Termine`,
+      availabilityCountShort: (n) =>
+        n > 10 ? 'Über 10 verfügbar' : n === 1 ? '1 verfügbar' : `${n} verfügbar`,
+      nextSlotInlineJoin: ', nächster am ',
       bookButtonTitle: 'Termin buchen',
       heroAvailabilityLine: (totalSlots, nextLabel) =>
         totalSlots <= 0
@@ -371,6 +376,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       externalLabel: 'Direct booking',
       slotsCount: (n) =>
         n > 10 ? 'Over 10 open slots' : n === 1 ? '1 open slot' : `${n} open slots`,
+      availabilityCountShort: (n) => (n > 10 ? 'Over 10 open' : n === 1 ? '1 open' : `${n} open`),
+      nextSlotInlineJoin: ', next ',
       bookButtonTitle: 'Book appointment',
       heroAvailabilityLine: (totalSlots, nextLabel) =>
         totalSlots <= 0
@@ -499,6 +506,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
           : n === 1
             ? '1 créneau libre'
             : `${n} créneaux libres`,
+      availabilityCountShort: (n) =>
+        n > 10 ? 'Plus de 10 libres' : n === 1 ? '1 libre' : `${n} libres`,
+      nextSlotInlineJoin: ', prochain ',
       bookButtonTitle: 'Prendre rendez-vous',
       heroAvailabilityLine: (totalSlots, nextLabel) =>
         totalSlots <= 0
@@ -624,6 +634,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       externalLabel: 'Prenotazione diretta',
       slotsCount: (n) =>
         n > 10 ? 'Oltre 10 posti liberi' : n === 1 ? '1 posto libero' : `${n} posti liberi`,
+      availabilityCountShort: (n) =>
+        n > 10 ? 'Oltre 10 liberi' : n === 1 ? '1 libero' : `${n} liberi`,
+      nextSlotInlineJoin: ', prossimo ',
       bookButtonTitle: 'Prenota appuntamento',
       heroAvailabilityLine: (totalSlots, nextLabel) =>
         totalSlots <= 0

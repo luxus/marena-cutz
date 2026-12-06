@@ -6,10 +6,12 @@
 
   let {
     locale = DEFAULT_LOCALE,
+    barberSlug = null,
     label = undefined,
-    testId = 'availability-studio',
+    testId = undefined,
   }: {
     locale?: SiteLocale;
+    barberSlug?: string | null;
     label?: string;
     testId?: string;
   } = $props();
@@ -22,17 +24,33 @@
   });
 
   const summary = $derived(bookingStore.summary);
+  const normalizedSlug = $derived(barberSlug?.trim().toLowerCase() ?? null);
+
+  const barberSummary = $derived(
+    normalizedSlug ? (summary?.barbers.find((b) => b.slugHint === normalizedSlug) ?? null) : null
+  );
+
+  const totalSlots = $derived(
+    normalizedSlug ? (barberSummary?.totalSlots ?? null) : (summary?.totalSlots ?? null)
+  );
+
+  const nextSlot = $derived(
+    normalizedSlug ? (barberSummary?.nextSlot ?? null) : (summary?.nextSlot ?? null)
+  );
 
   const nextLabel = $derived(
-    summary?.nextSlot
-      ? formatNextSlotLabel(summary.nextSlot.date, summary.nextSlot.time, locale)
-      : null
+    nextSlot ? formatNextSlotLabel(nextSlot.date, nextSlot.time, locale) : null
   );
 
   const targetSlug = $derived(
-    summary?.nextSlot
-      ? (summary.barbers.find((b) => b.staffId === summary.nextSlot?.staffId)?.slugHint ?? null)
-      : null
+    normalizedSlug ??
+      (summary?.nextSlot
+        ? (summary.barbers.find((b) => b.staffId === summary.nextSlot?.staffId)?.slugHint ?? null)
+        : null)
+  );
+
+  const resolvedTestId = $derived(
+    testId ?? (normalizedSlug ? `availability-barber-${normalizedSlug}` : 'availability-studio')
   );
 </script>
 
@@ -42,22 +60,48 @@
   onclick={() =>
     openBookingDrawer({
       barberSlug: targetSlug,
-      date: summary?.nextSlot?.date ?? null,
+      date: nextSlot?.date ?? null,
     })}
-  class="btn-arch-primary w-full flex-col !items-stretch !gap-1 !py-3 !px-5 text-left"
-  data-testid={testId}
+  class="group flex w-full flex-col overflow-hidden rounded-none border border-accent bg-surface text-left transition-colors hover:border-on-surface cursor-pointer"
+  data-testid={resolvedTestId}
 >
-  <span class="flex w-full items-center justify-between gap-3">
-    <span>{displayLabel}</span>
-    <span aria-hidden="true">↗</span>
+  <span
+    class="flex w-full items-center justify-between gap-3 bg-accent px-5 py-3 font-mono-num text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-on-accent transition-colors group-hover:bg-primary group-hover:text-on-primary"
+  >
+    <span class="truncate">{displayLabel}</span>
+    <span
+      aria-hidden="true"
+      class="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+    >
+      ↗
+    </span>
   </span>
 
-  {#if summary}
+  {#if totalSlots !== null}
     <span
-      class="block w-full truncate font-sans text-[11px] font-medium normal-case tracking-normal opacity-90"
-      data-testid="hero-availability-line"
+      class="flex w-full items-center gap-2 border-t border-outline-variant bg-surface/95 px-5 py-2.5 text-[11px] leading-snug"
     >
-      {ui.booking.heroAvailabilityLine(summary.totalSlots, nextLabel)}
+      <span
+        class="h-2 w-2 shrink-0 {totalSlots > 0 ? 'bg-chair-teal' : 'bg-outline'}"
+        data-testid="availability-teal-square"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="min-w-0 truncate font-sans font-medium normal-case tracking-normal"
+        data-testid="hero-availability-line"
+      >
+        {#if totalSlots > 0}
+          <span class="font-semibold text-on-surface">
+            {ui.booking.availabilityCountShort(totalSlots)}
+          </span>
+          {#if nextLabel}
+            <span class="text-on-surface-variant">{ui.booking.nextSlotInlineJoin}</span>
+            <span class="font-mono-num font-semibold text-accent">{nextLabel}</span>
+          {/if}
+        {:else}
+          <span class="text-on-surface-variant">{ui.booking.noSlots}</span>
+        {/if}
+      </span>
     </span>
   {/if}
 </button>
