@@ -1,5 +1,6 @@
 ---
-import BarberPricePanel from './BarberPricePanel.svelte';
+import UnifiedPriceList from './UnifiedPriceList.svelte';
+import { mergeBarberPriceRows } from '../lib/cms-helpers';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
 
@@ -12,6 +13,15 @@ const { locale, barbers, about, booking, siteConfigEdit } = data;
 const ui = getUiStrings(locale);
 
 const enabledPayments = about.paymentMethods.filter((m) => m.enabled !== false);
+const legendBarbers = barbers.map((barber) => ({
+  slug: barber.slug,
+  name: barber.name,
+  position: barber.position,
+  chairAccent: barber.chairAccent,
+  nameEdit: barber.edit?.name as Record<string, unknown> | undefined,
+  positionEdit: barber.edit?.position as Record<string, unknown> | undefined,
+}));
+const mergedRows = mergeBarberPriceRows(barbers);
 ---
 
 <section id="preise" class="border-b border-outline-variant py-16 md:py-24">
@@ -27,27 +37,14 @@ const enabledPayments = about.paymentMethods.filter((m) => m.enabled !== false);
       </p>
     </div>
 
-    <div
-      class:list={[
-        'scroll-reveal grid gap-px border border-outline-variant bg-outline-variant',
-        barbers.length > 1 ? 'lg:grid-cols-2' : 'grid-cols-1',
-      ]}
-    >
-      {barbers.map((barber) => (
-        <BarberPricePanel
-          client:idle
-          barberSlug={barber.slug}
-          barberName={barber.name}
-          barberPosition={barber.position}
-          chairAccent={barber.chairAccent}
-          bookActionLabel={ui.prices.bookAction}
-          selectServiceHint={ui.prices.selectServiceHint}
-          services={barber.services}
-          nameEdit={barber.edit?.name as Record<string, unknown> | undefined}
-          positionEdit={barber.edit?.position as Record<string, unknown> | undefined}
-          servicesEdit={barber.edit?.services as Record<string, unknown> | undefined}
-        />
-      ))}
+    <div class="scroll-reveal">
+      <UnifiedPriceList
+        client:idle
+        barbers={legendBarbers}
+        rows={mergedRows}
+        bookActionLabel={ui.prices.bookAction}
+        selectServiceHint={ui.prices.selectServiceHint}
+      />
     </div>
 
     {enabledPayments.length > 1 && (

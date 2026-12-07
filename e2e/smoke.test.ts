@@ -136,12 +136,27 @@ test.describe('Homepage', () => {
     expect(footerAddressBox).not.toBeNull();
     expect(Math.abs(closingHeadingBox!.x - footerAddressBox!.x)).toBeLessThanOrEqual(1);
 
-    // Both Angelo and Eros services are visible upfront without tabs or collapsed accordions
-    await expect(page.locator('#preise')).toContainText('Angelo');
-    await expect(page.locator('#preise')).toContainText('45 CHF');
-    await expect(page.locator('#preise')).toContainText('Dauerwelle inkl. Haarschnitt');
-    await expect(page.locator('#preise')).toContainText('Eros');
-    await expect(page.locator('#preise')).toContainText('35 CHF');
+    // Unified #preise merges shared services into 1 row with colored chair squares on 2-price items
+    const preiseSection = page.locator('#preise');
+    await expect(preiseSection).toContainText('Angelo');
+    await expect(preiseSection).toContainText('Eros');
+    await expect(preiseSection).toContainText('Dauerwelle inkl. Haarschnitt');
+
+    const haarschnittRow = preiseSection
+      .getByTestId('merged-price-row')
+      .filter({ has: page.getByText('Haarschnitt', { exact: true }) });
+    await expect(haarschnittRow).toHaveCount(1);
+    await expect(haarschnittRow).toContainText('45 CHF');
+    await expect(haarschnittRow).toContainText('35 CHF');
+    await expect(haarschnittRow.locator('[data-chair-accent="teal"]')).toHaveCount(1);
+    await expect(haarschnittRow.locator('[data-chair-accent="orange"]')).toHaveCount(1);
+
+    const exclusiveRow = preiseSection
+      .getByTestId('merged-price-row')
+      .filter({ hasText: 'Haarschnitt inkl. Vollbart' });
+    await expect(exclusiveRow).toHaveCount(1);
+    await expect(exclusiveRow).toContainText('60 CHF');
+    await expect(exclusiveRow.locator('[data-chair-accent]')).toHaveCount(0);
 
     // Barber name + position lockup matches unified flush-left alignment across sections
     const preisePosAlign = await page.locator('#preise').evaluate((el) => {
@@ -608,6 +623,20 @@ test.describe('Booking and parking drawers', () => {
     await expect(inquiryBtn).toHaveAttribute(
       'href',
       /^mailto:marenacutz@gmail\.com\?subject=.*Dauerwelle/
+    );
+
+    // Clicking Eros's 35 CHF price button on merged Haarschnitt row preselects Eros + Haarschnitt
+    await page.getByRole('button', { name: /schlie(ss|ß)en|close/i }).click();
+    await expect(drawer).not.toBeVisible();
+    const erosCutPriceBtn = page.getByTestId('service-link-eros-p8elzfyucg67fzpy');
+    await erosCutPriceBtn.scrollIntoViewIfNeeded();
+    await erosCutPriceBtn.click();
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Eros');
+    await expect(drawer.getByTestId('drawer-selected-service')).toContainText('Haarschnitt');
+    await expect(drawer.getByTestId('booking-portal-cta')).toHaveAttribute(
+      'href',
+      /staff_id=kg807exysq8ze1p9&service_id=p8elzfyucg67fzpy/
     );
   });
 

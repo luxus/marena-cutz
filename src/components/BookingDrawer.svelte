@@ -854,7 +854,29 @@
             ? catalog.staff.find((s) => s.slugHint === requestedSlug)
             : undefined;
 
-          if (matchedStaff) {
+          if (requestedSlug === ANY_BARBER_ID && (requestedServiceId || requestedServiceName)) {
+            const anyOptions = buildAnyBarberServices(catalog.staff);
+            const normalizedName = requestedServiceName?.trim().toLowerCase() ?? null;
+            const matchedAny =
+              (requestedServiceId
+                ? anyOptions.find((opt) =>
+                    opt.matches.some((m) => m.service.id === requestedServiceId)
+                  )
+                : undefined) ??
+              (normalizedName ? anyOptions.find((opt) => opt.key === normalizedName) : undefined);
+
+            if (matchedAny) {
+              selectedBarberMode = ANY_BARBER_ID;
+              barberPickerOpen = false;
+              selectedServiceKey = matchedAny.key;
+              servicePickerOpen = false;
+            } else {
+              selectedBarberMode = ANY_BARBER_ID;
+              barberPickerOpen = false;
+              selectedServiceKey = null;
+              servicePickerOpen = true;
+            }
+          } else if (matchedStaff) {
             selectedBarberMode = matchedStaff.id;
             barberPickerOpen = false;
 

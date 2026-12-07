@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   collectInquiryServiceTargets,
+  mergeBarberPriceRows,
   normalizeChairAccent,
   resolveHeroImages,
   stripLocalePrefix,
@@ -80,5 +81,75 @@ describe('cms helpers', () => {
     expect(normalizeChairAccent('tangerine', 'Angelo', 1)).toBe('teal');
     expect(normalizeChairAccent('orange', 'Eros', 2)).toBe('orange');
     expect(normalizeChairAccent('pink', 'Sean', 3)).toBe('pink');
+  });
+
+  it('merges shared services into 2-offer rows and keeps exclusive services as 1-offer rows', () => {
+    const merged = mergeBarberPriceRows([
+      {
+        slug: 'angelo',
+        name: 'Angelo',
+        chairAccent: 'teal',
+        services: [
+          {
+            serviceId: 'svc-a-cut',
+            name: 'Haarschnitt',
+            canonicalName: 'Haarschnitt',
+            duration: '30 min',
+            price: '45 CHF',
+            featured: true,
+          },
+          {
+            serviceId: 'svc-a-beard',
+            name: 'Haarschnitt inkl. Vollbart',
+            canonicalName: 'Haarschnitt inkl. Vollbart',
+            duration: '1 Stunde',
+            price: '60 CHF',
+          },
+          {
+            serviceId: 'svc-a-perm',
+            name: 'Dauerwelle inkl. Haarschnitt',
+            canonicalName: 'Dauerwelle inkl. Haarschnitt',
+            duration: '2 Stunden 30 min',
+            price: '190 CHF',
+          },
+        ],
+      },
+      {
+        slug: 'eros',
+        name: 'Eros',
+        chairAccent: 'orange',
+        services: [
+          {
+            serviceId: 'svc-e-cut',
+            name: 'Haarschnitt',
+            canonicalName: 'Haarschnitt',
+            duration: '30 min',
+            price: '35 CHF',
+            featured: true,
+          },
+          {
+            serviceId: 'svc-e-perm',
+            name: 'Dauerwelle inkl. Haarschnitt',
+            canonicalName: 'Dauerwelle inkl. Haarschnitt',
+            duration: '3 Stunden 30 min',
+            price: '135 CHF',
+          },
+        ],
+      },
+    ]);
+
+    expect(merged.map((r) => r.name)).toEqual([
+      'Haarschnitt',
+      'Haarschnitt inkl. Vollbart',
+      'Dauerwelle inkl. Haarschnitt',
+    ]);
+    expect(merged[0].durationLabel).toBe('30 min');
+    expect(merged[0].offers.map((o) => [o.barberSlug, o.price, o.chairAccent])).toEqual([
+      ['angelo', '45 CHF', 'teal'],
+      ['eros', '35 CHF', 'orange'],
+    ]);
+    expect(merged[1].offers).toHaveLength(1);
+    expect(merged[2].durationLabel).toBe('2 Stunden 30 min / 3 Stunden 30 min');
+    expect(merged[2].offers).toHaveLength(2);
   });
 });

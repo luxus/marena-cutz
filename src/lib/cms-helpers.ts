@@ -186,3 +186,113 @@ export function inferServiceFallbackImage(canonicalName: string): string {
   }
   return '/images/tiktok-7559314663998278934.jpg';
 }
+
+export interface MergedPriceBarber {
+  slug: string;
+  name: string;
+  position: string;
+  chairAccent: ChairAccent;
+  nameEdit?: Record<string, unknown>;
+  positionEdit?: Record<string, unknown>;
+}
+
+export interface MergedPriceOffer {
+  barberSlug: string;
+  barberName: string;
+  chairAccent: ChairAccent;
+  serviceId?: string;
+  canonicalName: string;
+  duration?: string;
+  price: string;
+  featured?: boolean;
+  inquiryOnEmpty?: boolean;
+  imageUrl?: string;
+}
+
+export interface MergedPriceRow {
+  key: string;
+  name: string;
+  canonicalName: string;
+  durationLabel: string;
+  featured: boolean;
+  imageUrl?: string;
+  offers: MergedPriceOffer[];
+}
+
+export function mergeBarberPriceRows(
+  barbers: ReadonlyArray<{
+    slug: string;
+    name: string;
+    chairAccent: ChairAccent;
+    services: readonly BarberServiceRow[];
+  }>
+): MergedPriceRow[] {
+  const byKey = new Map<
+    string,
+    {
+      key: string;
+      name: string;
+      canonicalName: string;
+      durations: string[];
+      featured: boolean;
+      imageUrl?: string;
+      offers: MergedPriceOffer[];
+    }
+  >();
+
+  for (const barber of barbers) {
+    for (const svc of barber.services) {
+      const canonical = (svc.canonicalName || svc.name).trim();
+      const key = canonical.toLowerCase();
+      if (!key) continue;
+
+      const offer: MergedPriceOffer = {
+        barberSlug: barber.slug,
+        barberName: barber.name,
+        chairAccent: barber.chairAccent,
+        serviceId: svc.serviceId,
+        canonicalName: canonical,
+        duration: svc.duration,
+        price: svc.price,
+        featured: svc.featured,
+        inquiryOnEmpty: svc.inquiryOnEmpty,
+        imageUrl: svc.imageUrl,
+      };
+
+      const existing = byKey.get(key);
+      if (!existing) {
+        byKey.set(key, {
+          key,
+          name: svc.name.trim(),
+          canonicalName: canonical,
+          durations: svc.duration?.trim() ? [svc.duration.trim()] : [],
+          featured: Boolean(svc.featured),
+          imageUrl: svc.imageUrl,
+          offers: [offer],
+        });
+      } else {
+        existing.offers.push(offer);
+        const dur = svc.duration?.trim();
+        if (dur && !existing.durations.includes(dur)) {
+          existing.durations.push(dur);
+        }
+        if (svc.featured) {
+          existing.featured = true;
+        }
+        if (!existing.imageUrl && svc.imageUrl) {
+          existing.imageUrl = svc.imageUrl;
+        }
+      }
+    }
+  }
+
+  return Array.from(byKey.values()).map((entry) => ({
+    key: entry.key,
+    name: entry.name,
+    canonicalName: entry.canonicalName,
+    durationLabel: entry.durations.join(' / '),
+    featured: entry.featured,
+    imageUrl: entry.imageUrl,
+    offers: entry.offers,
+  }));
+}
