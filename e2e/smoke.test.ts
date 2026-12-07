@@ -124,6 +124,12 @@ test.describe('Homepage', () => {
     await expect(page.locator('footer')).toBeVisible();
     await expect(page.locator('footer a[href="/#standort"]')).toBeVisible();
 
+    const closingHeadingBox = await closingBand.locator('h2').boundingBox();
+    const footerAddressBox = await page.locator('footer a[href="/#standort"]').boundingBox();
+    expect(closingHeadingBox).not.toBeNull();
+    expect(footerAddressBox).not.toBeNull();
+    expect(Math.abs(closingHeadingBox!.x - footerAddressBox!.x)).toBeLessThanOrEqual(1);
+
     // Both Angelo and Eros services are visible upfront without tabs or collapsed accordions
     await expect(page.locator('#preise')).toContainText('Angelo');
     await expect(page.locator('#preise')).toContainText('45 CHF');
