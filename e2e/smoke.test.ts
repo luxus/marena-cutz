@@ -233,7 +233,15 @@ test.describe('Homepage', () => {
     }).toPass({ timeout: 6000 });
     await expect(haarschnittRow.getByTestId('price-row-duration')).toHaveCount(0);
     await expect(haarschnittRow.locator('[data-testid^="price-quick-book-"]')).toHaveCount(0);
-    await expect(haarschnittDetail.locator('img')).toBeVisible();
+    const haarschnittVideo = haarschnittDetail.getByTestId('service-detail-video');
+    await expect(haarschnittVideo).toBeVisible();
+    await expect(haarschnittVideo).toHaveAttribute('src', '/videos/service-schnitt.mp4');
+    const videoProps = await haarschnittVideo.evaluate((el: HTMLVideoElement) => ({
+      muted: el.muted,
+      loop: el.loop,
+    }));
+    expect(videoProps.muted).toBe(true);
+    expect(videoProps.loop).toBe(true);
     await expect(haarschnittDetail).toContainText('Präziser Haarschnitt');
     await expect(haarschnittDetail).toContainText('Bei Angelo buchen');
     await expect(haarschnittDetail).toContainText('Bei Eros buchen');
@@ -263,10 +271,10 @@ test.describe('Homepage', () => {
     expect(threeLineMetrics.availabilityY).toBeGreaterThan(threeLineMetrics.durationY);
 
     const detailAlignMetrics = await haarschnittDetail.evaluate((detail) => {
-      const img = detail.querySelector('img')!;
+      const media = detail.querySelector('video, img')!;
       const btn = detail.querySelector('[data-testid^="service-link-angelo-"]')!;
       return {
-        imgBottom: img.getBoundingClientRect().bottom,
+        imgBottom: media.getBoundingClientRect().bottom,
         btnBottom: btn.getBoundingClientRect().bottom,
       };
     });

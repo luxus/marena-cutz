@@ -154,9 +154,15 @@ describe('cms helpers', () => {
       ['eros', '35 CHF', 'orange'],
     ]);
     expect(merged[0].description).toContain('Präziser Haarschnitt');
+    expect(merged[0].videoUrl).toBe('/videos/service-schnitt.mp4');
+    expect(merged[0].videoPosterUrl).toBe('/videos/service-schnitt-poster.webp');
     expect(merged[1].offers).toHaveLength(1);
+    expect(merged[1].videoUrl).toBe('/videos/service-schnitt-bart.mp4');
+    expect(merged[1].videoPosterUrl).toBe('/videos/service-schnitt-bart-poster.webp');
     expect(merged[2].durationLabel).toBe('2 Stunden 30 min / 3 Stunden 30 min');
     expect(merged[2].offers).toHaveLength(2);
+    expect(merged[2].videoUrl).toBe('/videos/service-dauerwelle.mp4');
+    expect(merged[2].videoPosterUrl).toBe('/videos/service-dauerwelle-poster.webp');
 
     const english = mergeBarberPriceRows(
       [

@@ -209,6 +209,19 @@
       hoveredImageUrl = null;
     }
   }
+
+  function mutedAutoplay(node: HTMLVideoElement) {
+    node.muted = true;
+    node.defaultMuted = true;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      node.pause();
+      return;
+    }
+    void node.play().catch(() => {});
+  }
 </script>
 
 <div
@@ -329,11 +342,29 @@
               class="price-detail-reveal pb-3.5 pt-1.5"
             >
               <div
-                class="grid gap-3 border-t border-outline-variant/60 pt-3 sm:grid-cols-[160px_1fr] sm:items-stretch"
+                class="grid gap-3 border-t border-outline-variant/60 pt-3 sm:grid-cols-[180px_1fr] sm:items-stretch"
               >
-                {#if row.imageUrl}
+                {#if row.videoUrl}
                   <div
-                    class="aspect-[4/3] sm:aspect-square sm:self-start w-full overflow-hidden border border-outline-variant bg-surface-subtle"
+                    class="aspect-[4/5] max-w-[240px] sm:max-w-none sm:self-start w-full overflow-hidden border border-outline-variant bg-surface-subtle"
+                  >
+                    <video
+                      use:mutedAutoplay
+                      src={row.videoUrl}
+                      poster={row.videoPosterUrl ?? row.imageUrl}
+                      autoplay
+                      muted
+                      loop
+                      playsinline
+                      preload="auto"
+                      aria-label={row.name}
+                      data-testid="service-detail-video"
+                      class="h-full w-full object-cover object-center"
+                    ></video>
+                  </div>
+                {:else if row.imageUrl}
+                  <div
+                    class="aspect-[4/5] max-w-[240px] sm:max-w-none sm:self-start w-full overflow-hidden border border-outline-variant bg-surface-subtle"
                   >
                     <img
                       src={row.imageUrl}
