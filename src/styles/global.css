@@ -518,7 +518,7 @@ html[data-logo-accent="orange"] {
   position: relative;
   display: inline-flex;
   align-items: center;
-  aspect-ratio: 1024 / 156;
+  aspect-ratio: 1024 / 169;
   line-height: 0;
 }
 
@@ -528,14 +528,14 @@ html[data-logo-accent="orange"] {
   height: 100%;
   max-width: 100%;
   object-fit: fill;
-  clip-path: inset(0 0 33% 0);
+  clip-path: inset(0 0 37% 0);
 }
 
 .brand-logo__sub {
   pointer-events: none;
   position: absolute;
   inset: 0;
-  clip-path: inset(67% 0 0 0);
+  clip-path: inset(63% 0 0 0);
   background-color: var(--logo-sub-color, var(--color-chair-teal));
   -webkit-mask-image: url('/images/logo.webp');
   mask-image: url('/images/logo.webp');
