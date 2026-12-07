@@ -103,6 +103,22 @@ test.describe('Homepage', () => {
     expect(standortBox).not.toBeNull();
     expect(ueberBox).not.toBeNull();
     expect(standortBox!.y).toBeLessThan(ueberBox!.y);
+    const ownerSignoff = ueber.getByTestId('about-owner-signoff');
+    await expect(ownerSignoff).toBeVisible();
+    await expect(ownerSignoff).toContainText('Angelo Marena');
+    await expect(ownerSignoff).toContainText('Inhaber');
+    const signoffMetrics = await ownerSignoff.evaluate((el) => {
+      const [nameEl, roleEl] = Array.from(el.querySelectorAll('p'));
+      return {
+        nameY: nameEl.getBoundingClientRect().y,
+        roleY: roleEl.getBoundingClientRect().y,
+        nameSize: parseFloat(getComputedStyle(nameEl).fontSize),
+        roleSize: parseFloat(getComputedStyle(roleEl).fontSize),
+      };
+    });
+    expect(signoffMetrics.roleY).toBeGreaterThan(signoffMetrics.nameY);
+    expect(signoffMetrics.nameSize).toBeGreaterThan(signoffMetrics.roleSize);
+    await expect(ueber.locator('a[href^="tel:"], a[href^="mailto:"]')).toHaveCount(0);
     await expect(standort.locator('#oeffnungszeiten')).toBeVisible();
     // Section header no longer repeats Kasernenstrasse 4 (only appears once inside the map badge)
     await expect(standort.locator('h2').locator('..').getByText('Kasernenstrasse 4')).toHaveCount(
@@ -131,6 +147,12 @@ test.describe('Homepage', () => {
     const closingBand = page.getByTestId('closing-cta-band');
     await expect(closingBand.getByTestId('google-reviews-link')).toBeVisible();
     await expect(closingBand.getByText('Kasernenstrasse 4')).toHaveCount(0);
+    const closingContactBar = closingBand.getByTestId('closing-contact-bar');
+    await expect(closingContactBar).toBeVisible();
+    await expect(closingContactBar.locator('a[href^="tel:"]')).toBeVisible();
+    await expect(closingContactBar.locator('a[href^="mailto:"]')).toBeVisible();
+    await expect(closingContactBar.locator('a[href*="instagram.com"]')).toBeVisible();
+    await expect(closingContactBar.locator('a[href*="tiktok.com"]')).toBeVisible();
     await expect(page.locator('#hero a[href="#standort"]')).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
     await expect(page.locator('footer a[href="/#standort"]')).toBeVisible();

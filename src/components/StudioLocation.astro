@@ -1,10 +1,8 @@
 ---
 import { Image } from 'emdash/ui';
-import MailIcon from './MailIcon.astro';
 import MapPinIcon from './MapPinIcon.astro';
 import OpeningHours from './OpeningHours.svelte';
 import ParkingTrigger from './ParkingTrigger.svelte';
-import PhoneIcon from './PhoneIcon.astro';
 import StudioTimeline, { type TimelineMilestone } from './ui/timeline/StudioTimeline.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings } from '../lib/i18n';
@@ -240,34 +238,14 @@ const copy = locCopy[locale] ?? locCopy.de;
           {about.text}
         </p>
 
-        <div class="border-y border-outline-variant divide-y divide-outline-variant">
-          <div class="flex items-center justify-between gap-4 py-3.5">
-            <span class="text-sm font-medium text-on-surface-variant">
-              {ui.location.ownerLabel}
-            </span>
-            <span class="text-base font-semibold text-on-surface" {...siteConfigEdit?.owner}>
-              {settings.owner}
-            </span>
-          </div>
-
-          <div class="grid divide-y divide-outline-variant sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-            <a
-              href={`tel:${settings.phone}`}
-              class="flex items-center gap-3 py-3.5 sm:pr-4 text-base font-medium tabular-nums text-on-surface transition-colors hover:text-accent"
-              {...siteConfigEdit?.phone}
-            >
-              <PhoneIcon class="h-4 w-4 shrink-0 text-accent" />
-              <span class="truncate">{settings.phone}</span>
-            </a>
-            <a
-              href={`mailto:${settings.email}`}
-              class="flex items-center gap-3 py-3.5 sm:pl-4 text-base font-medium text-on-surface transition-colors hover:text-accent"
-              {...siteConfigEdit?.email}
-            >
-              <MailIcon class="h-4 w-4 shrink-0 text-accent" />
-              <span class="truncate">{settings.email}</span>
-            </a>
-          </div>
+        <div class="pt-4" data-testid="about-owner-signoff">
+          <p
+            class="font-display text-lg font-medium tracking-[-0.015em] text-on-surface"
+            {...siteConfigEdit?.owner}
+          >
+            {settings.owner}
+          </p>
+          <p class="mt-0.5 text-sm font-medium text-on-surface-variant">{ui.location.ownerLabel}</p>
         </div>
       </div>
 
