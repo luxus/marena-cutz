@@ -19,11 +19,14 @@
     fontPreference,
     FONTS,
     getThemeMetaColor,
+    LOGO_ACCENTS,
+    logoAccentPreference,
     modePreference,
     themePreference,
     THEMES,
     VALID_FONTS,
     type FontName,
+    type LogoAccent,
     type ThemeMode,
     type ThemeName,
   } from '../lib/themes';
@@ -33,6 +36,7 @@
     toDarkLabel = 'Zum Dunkelmodus wechseln',
     pickerAria = 'Farbschema wählen',
     fontPickerAria = 'Schriftart wählen',
+    logoAccentAria = 'Logo-Farbe wählen',
     studioLabel = 'Studio',
     paleLabel = 'Pale',
   }: {
@@ -40,6 +44,7 @@
     toDarkLabel?: string;
     pickerAria?: string;
     fontPickerAria?: string;
+    logoAccentAria?: string;
     studioLabel?: string;
     paleLabel?: string;
   } = $props();
@@ -47,10 +52,14 @@
   const themeState = usePreference(themePreference);
   const modeState = usePreference(modePreference);
   const fontState = usePreference(fontPreference);
+  const logoAccentState = usePreference(logoAccentPreference);
 
   const activeTheme = $derived<ThemeName>((themeState.current.value as ThemeName) ?? 'pale');
   const activeMode = $derived<ThemeMode>((modeState.current.value as ThemeMode) ?? 'dark');
   const activeFont = $derived<FontName>((fontState.current.value as FontName) ?? 'gantari');
+  const activeLogoAccent = $derived<LogoAccent>(
+    (logoAccentState.current.value as LogoAccent) ?? 'teal'
+  );
   const modeIcon = $derived(activeMode === 'dark' ? '☀︎' : '☾');
   const activeAriaLabel = $derived(activeMode === 'dark' ? toLightLabel : toDarkLabel);
 
@@ -76,12 +85,18 @@
     }
   }
 
-  function syncDocumentMeta(nextTheme: ThemeName, nextMode: ThemeMode, nextFont = activeFont) {
+  function syncDocumentMeta(
+    nextTheme: ThemeName,
+    nextMode: ThemeMode,
+    nextFont = activeFont,
+    nextLogoAccent = activeLogoAccent
+  ) {
     if (typeof document === 'undefined') return;
     const html = document.documentElement;
     html.dataset.theme = nextTheme;
     html.dataset.mode = nextMode;
     html.dataset.font = nextFont;
+    html.dataset.logoAccent = nextLogoAccent;
     html.classList.remove('light', 'dark');
     html.classList.add(nextMode);
     document.cookie = `theme=${nextMode}; path=/; max-age=31536000; SameSite=Lax`;
@@ -112,6 +127,15 @@
     });
   }
 
+  function selectLogoAccent(next: string | null) {
+    if (next !== 'teal' && next !== 'orange') return;
+    if (next === activeLogoAccent) return;
+    withTransition(() => {
+      logoAccentPreference.set(next, { reason: 'press' });
+      syncDocumentMeta(activeTheme, activeMode, activeFont, next);
+    });
+  }
+
   function toggleMode(event: MouseEvent) {
     const nextMode: ThemeMode = activeMode === 'dark' ? 'light' : 'dark';
     withTransition(() => {
@@ -121,7 +145,7 @@
   }
 </script>
 
-<Preferences preferences={[themePreference, modePreference, fontPreference]}>
+<Preferences preferences={[themePreference, modePreference, fontPreference, logoAccentPreference]}>
   <div class="flex flex-wrap items-center gap-1.5">
     <Select items={fontItems} value={activeFont} onValueChange={selectFont}>
       <SelectTrigger
@@ -182,6 +206,31 @@
             aria-hidden="true"
           ></span>
           <span>{themeLabels[item.id] ?? item.label}</span>
+        </SegmentedControlItem>
+      {/each}
+    </SegmentedControl>
+
+    <SegmentedControl
+      aria-label={logoAccentAria}
+      value={activeLogoAccent}
+      onValueChange={selectLogoAccent}
+      data-testid="logo-accent-switcher"
+      class="h-9 border border-outline-variant bg-background p-0.5"
+    >
+      <SegmentedControlIndicator class="border border-outline-variant bg-surface-subtle" />
+      {#each LOGO_ACCENTS as item (item.id)}
+        <SegmentedControlItem
+          value={item.id}
+          aria-label={`Logo ${item.label}`}
+          data-testid={`logo-accent-${item.id}`}
+          class="relative z-10 inline-flex h-full items-center justify-center px-2.5 transition-colors cursor-pointer"
+        >
+          <span
+            class="h-3 w-3 shrink-0 border border-outline/40 {item.id === 'teal'
+              ? 'bg-chair-teal'
+              : 'bg-chair-orange'}"
+            aria-hidden="true"
+          ></span>
         </SegmentedControlItem>
       {/each}
     </SegmentedControl>

@@ -6,7 +6,12 @@ import { createPublicPageContext } from 'emdash/page';
 import LocalePrompt from '../components/LocalePrompt.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { parseTimeRange } from '../lib/hours';
-import { fontPreference, modePreference, themePreference } from '../lib/themes';
+import {
+  fontPreference,
+  logoAccentPreference,
+  modePreference,
+  themePreference,
+} from '../lib/themes';
 import {
   DEFAULT_LOCALE,
   getUiStrings,
@@ -55,7 +60,12 @@ const canonicalUrl = is404 ? undefined : `${siteUrl}${Astro.url.pathname}`;
 
 const rawPath = Astro.url.pathname;
 const cleanBasePath = rawPath.replace(/^\/(en|fr|it)(?=\/|$)/, '') || '/';
-const prefInitScript = preferencesScript([themePreference, modePreference, fontPreference]);
+const prefInitScript = preferencesScript([
+  themePreference,
+  modePreference,
+  fontPreference,
+  logoAccentPreference,
+]);
 const fontsHref =
   'https://fonts.googleapis.com/css2?family=Gantari:ital,wght@0,300..800;1,300..500&display=swap';
 
@@ -158,7 +168,14 @@ const localBusinessJsonLd =
 ---
 
 <!doctype html>
-<html lang={htmlLang} data-theme="pale" data-mode="dark" data-font="gantari" class="dark">
+<html
+  lang={htmlLang}
+  data-theme="pale"
+  data-mode="dark"
+  data-font="gantari"
+  data-logo-accent="teal"
+  class="dark"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -234,9 +251,11 @@ const localBusinessJsonLd =
           let theme = params.get('theme');
           let mode = params.get('mode');
           let font = params.get('font');
+          let logoAccent = params.get('logoAccent');
 
           const validThemes = ['pale', 'studio'];
           const validModes = ['light', 'dark', 'system'];
+          const validLogoAccents = ['teal', 'orange'];
           const validFonts = [
             'gantari',
             'space-grotesk',
@@ -277,10 +296,15 @@ const localBusinessJsonLd =
           if (!font || !validFonts.includes(font)) {
             font = localStorage.getItem('font') || document.documentElement.dataset.font;
           }
+          if (!logoAccent || !validLogoAccents.includes(logoAccent)) {
+            logoAccent =
+              localStorage.getItem('logoAccent') || document.documentElement.dataset.logoAccent;
+          }
 
           if (!theme || !validThemes.includes(theme)) theme = 'pale';
           if (!mode || !validModes.includes(mode)) mode = 'dark';
           if (!font || !validFonts.includes(font)) font = 'gantari';
+          if (!logoAccent || !validLogoAccents.includes(logoAccent)) logoAccent = 'teal';
 
           if (mode === 'system') {
             mode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -289,12 +313,14 @@ const localBusinessJsonLd =
           localStorage.setItem('theme', theme);
           localStorage.setItem('mode', mode);
           localStorage.setItem('font', font);
+          localStorage.setItem('logoAccent', logoAccent);
           document.cookie = 'theme=' + mode + '; path=/; max-age=31536000; SameSite=Lax';
 
           const root = document.documentElement;
           root.dataset.theme = theme;
           root.dataset.mode = mode;
           root.dataset.font = font;
+          root.dataset.logoAccent = logoAccent;
           root.classList.remove('light', 'dark');
           root.classList.add(mode);
 

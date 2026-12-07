@@ -1,7 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { Button } from '@ui-sdk/svelte/button';
-  import { ANY_BARBER_ID } from '../lib/booking';
+  import { formatNextSlotLabel } from '../lib/booking';
+  import { bookingStore, ensureSummary } from '../lib/booking-client.svelte';
   import type { ChairAccent, MergedPriceRow } from '../lib/cms-helpers';
   import { DEFAULT_LOCALE, getUiStrings, type SiteLocale } from '../lib/i18n';
   import { openBookingDrawer } from '../lib/ui.svelte.js';
@@ -18,6 +19,10 @@
 
   const ui = $derived(getUiStrings(locale));
 
+  $effect(() => {
+    void ensureSummary(locale);
+  });
+
   let hoveredImageUrl = $state<string | null>(null);
   let expandedKey = $state<string | null>(null);
   let rowEls: Record<string, HTMLDivElement | undefined> = {};
@@ -26,6 +31,19 @@
     expandedKey ? (rows.find((row) => row.key === expandedKey) ?? null) : null
   );
   const previewImageUrl = $derived(hoveredImageUrl ?? expandedRow?.imageUrl ?? null);
+
+  function getBarberAvailability(barberSlug: string): {
+    totalSlots: number | null;
+    nextLabel: string | null;
+  } {
+    const normalizedSlug = barberSlug.trim().toLowerCase();
+    const barberSummary =
+      bookingStore.summary?.barbers.find((b) => b.slugHint === normalizedSlug) ?? null;
+    const totalSlots = barberSummary?.totalSlots ?? null;
+    const nextSlot = barberSummary?.nextSlot ?? null;
+    const nextLabel = nextSlot ? formatNextSlotLabel(nextSlot.date, nextSlot.time, locale) : null;
+    return { totalSlots, nextLabel };
+  }
 
   const uniqueImages = $derived.by(() => {
     const urls = new Set<string>();
@@ -51,7 +69,7 @@
   }
 
   function formatPriceAmount(price: string): string {
-    return price.replace(/\s*CHF\b/gi, '').trim();
+    return price.replace(/\bCHF\b/gi, '').trim();
   }
 
   function formatChfPrice(price: string): string {
@@ -168,7 +186,7 @@
                 {#each row.offers as offer (`quick-${offer.barberSlug}-${offer.serviceId ?? offer.price}`)}
                   <Button
                     aria-haspopup="dialog"
-                    aria-label={`${row.name}${offer.duration ? `, ${offer.duration}` : ''}, ${offer.price} (${offer.barberName}), ${bookActionLabel}`}
+                    aria-label={`${row.name}${offer.duration ? `, ${offer.duration}` : ''}, ${formatChfPrice(offer.price)} (${offer.barberName}), ${bookActionLabel}`}
                     onmouseenter={() => (hoveredImageUrl = offer.imageUrl ?? row.imageUrl ?? null)}
                     onfocus={() => (hoveredImageUrl = offer.imageUrl ?? row.imageUrl ?? null)}
                     onclick={() =>
@@ -242,12 +260,13 @@
                     {row.description}
                   </p>
 
-                  <!-- Moved prices & barber names appear here when expanded -->
+                  <!-- Moved prices & barber names + next-slot availability appear here when expanded -->
                   <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                     {#each row.offers as offer (`book-${offer.barberSlug}-${offer.serviceId ?? offer.price}`)}
+                      {@const avail = getBarberAvailability(offer.barberSlug)}
                       <Button
                         aria-haspopup="dialog"
-                        aria-label={`${row.name}${offer.duration ? `, ${offer.duration}` : ''}, ${offer.price} (${offer.barberName}), ${bookActionLabel}`}
+                        aria-label={`${row.name}${offer.duration ? `, ${offer.duration}` : ''}, ${formatChfPrice(offer.price)} (${offer.barberName}), ${bookActionLabel}`}
                         onclick={() =>
                           openBookingDrawer({
                             barberSlug: offer.barberSlug,
@@ -255,7 +274,7 @@
                             serviceName: offer.canonicalName,
                           })}
                         data-testid={`service-link-${offer.barberSlug}-${offer.serviceId ?? 'name'}`}
-                        class="flex w-full sm:w-auto min-w-[200px] flex-col items-start justify-center gap-0.5 rounded-none border border-accent bg-accent-soft/50 px-3.5 py-2 text-left text-sm font-semibold text-on-surface transition-colors hover:bg-accent hover:text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+                        class="group flex w-full sm:w-auto sm:min-w-[260px] flex-col items-start justify-center gap-0.5 rounded-none border border-accent bg-accent-soft/50 px-3.5 py-2 text-left text-sm font-semibold text-on-surface transition-colors hover:bg-accent hover:text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
                       >
                         <span class="flex w-full items-center justify-between gap-3">
                           <span class="inline-flex items-center gap-2.5">
@@ -267,7 +286,7 @@
                             <span>{ui.barbers.bookWith(offer.barberName)}</span>
                           </span>
                           <span class="tabular-nums opacity-90">
-                            {formatPriceAmount(offer.price)}
+                            {formatChfPrice(offer.price)}
                           </span>
                         </span>
                         {#if offer.duration}
@@ -278,28 +297,34 @@
                             {offer.duration}
                           </span>
                         {/if}
+                        <span
+                          data-testid="service-link-availability"
+                          class="mt-0.5 pl-5 text-xs font-normal leading-snug opacity-90"
+                        >
+                          {#if avail.totalSlots !== null}
+                            {#if avail.totalSlots > 0}
+                              <span>
+                                {ui.booking.availabilityCountShort(avail.totalSlots)}
+                              </span>{#if avail.nextLabel}<span>
+                                  {ui.booking.nextSlotInlineJoin}
+                                </span><span
+                                  class="font-semibold tabular-nums text-accent group-hover:text-on-accent"
+                                >
+                                  {avail.nextLabel}
+                                </span>{/if}
+                            {:else}
+                              <span>{ui.booking.noSlots}</span>
+                            {/if}
+                          {:else if bookingStore.summaryError}
+                            <span>{ui.booking.windowNote}</span>
+                          {:else}
+                            <span class="animate-pulse motion-reduce:animate-none">
+                              {ui.booking.searchingNextSlot}
+                            </span>
+                          {/if}
+                        </span>
                       </Button>
                     {/each}
-
-                    {#if row.offers.length > 1}
-                      <Button
-                        aria-haspopup="dialog"
-                        onclick={() =>
-                          openBookingDrawer({
-                            barberSlug: ANY_BARBER_ID,
-                            serviceName: row.canonicalName,
-                          })}
-                        data-testid={`service-link-any-${row.key}`}
-                        class="flex w-full sm:w-auto flex-col items-start justify-center gap-0.5 rounded-none border border-outline-variant bg-surface-subtle/60 px-3.5 py-2 text-left text-sm transition-colors hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
-                      >
-                        <span class="font-semibold text-on-surface">
-                          {ui.booking.anyBarberTitle}
-                        </span>
-                        <span class="text-xs font-normal text-on-surface-variant">
-                          {ui.booking.anyBarberSubtitle}
-                        </span>
-                      </Button>
-                    {/if}
                   </div>
                 </div>
               </div>

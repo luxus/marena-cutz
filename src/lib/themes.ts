@@ -27,12 +27,20 @@ export const THEMES: readonly ThemeMeta[] = [
 
 export type ThemeName = (typeof THEMES)[number]['id'];
 export type ThemeMode = 'dark' | 'light';
+export type LogoAccent = 'teal' | 'orange';
 
 export const VALID_THEMES = ['pale', 'studio'] as const;
 export const VALID_MODES = ['dark', 'light'] as const;
+export const VALID_LOGO_ACCENTS = ['teal', 'orange'] as const;
+
+export const LOGO_ACCENTS: readonly { id: LogoAccent; label: string }[] = [
+  { id: 'teal', label: 'Teal' },
+  { id: 'orange', label: 'Orange' },
+] as const;
 
 export const defaultTheme: ThemeName = 'pale';
 export const defaultMode: ThemeMode = 'dark';
+export const defaultLogoAccent: LogoAccent = 'teal';
 
 export interface FontMeta {
   id: 'gantari' | 'space-grotesk' | 'overpass' | 'open-sauce-one' | 'metropolis';
@@ -118,4 +126,12 @@ export const fontPreference = createPreference({
   attribute: 'data-font',
   global: true,
   storage: createLocalStorage('font'),
+});
+
+export const logoAccentPreference = createPreference({
+  values: VALID_LOGO_ACCENTS,
+  defaultValue: defaultLogoAccent,
+  attribute: 'data-logo-accent',
+  global: true,
+  storage: createLocalStorage('logoAccent'),
 });

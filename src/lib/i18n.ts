@@ -77,6 +77,7 @@ export interface UiStrings {
     toDark: string;
     pickerAria: string;
     fontPickerAria: string;
+    logoAccentAria: string;
     studioLabel: string;
     paleLabel: string;
   };
@@ -251,6 +252,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       toDark: 'Zum Dunkelmodus wechseln',
       pickerAria: 'Farbschema wählen',
       fontPickerAria: 'Schriftart wählen',
+      logoAccentAria: 'Logo-Farbe wählen',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
     },
@@ -435,6 +437,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       toDark: 'Switch to dark mode',
       pickerAria: 'Select theme',
       fontPickerAria: 'Choose typeface',
+      logoAccentAria: 'Choose logo color',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
     },
@@ -615,6 +618,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       toDark: 'Passer en mode sombre',
       pickerAria: 'Choisir un thème',
       fontPickerAria: 'Choisir la police',
+      logoAccentAria: 'Choisir la couleur du logo',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
     },
@@ -802,6 +806,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       toDark: 'Passa alla modalità scura',
       pickerAria: 'Seleziona tema',
       fontPickerAria: 'Scegli il carattere',
+      logoAccentAria: 'Scegli il colore del logo',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
     },

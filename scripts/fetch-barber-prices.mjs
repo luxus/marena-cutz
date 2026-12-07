@@ -28,7 +28,7 @@ function formatDuration(minutes) {
 }
 
 function formatPrice(amount, currency = 'CHF') {
-  return `${Math.round(Number(amount))} ${currency}`;
+  return `${currency} ${Math.round(Number(amount))}`;
 }
 
 async function vcitaGet(pathname, params) {

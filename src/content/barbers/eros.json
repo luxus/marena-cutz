@@ -27,27 +27,27 @@
       "serviceId": "tkpywc2fapektoxz",
       "name": "Dauerwelle inkl. Haarschnitt",
       "duration": "3 Stunden 30 min",
-      "price": "135 CHF",
+      "price": "CHF 135",
       "inquiryOnEmpty": true
     },
     {
       "serviceId": "p8elzfyucg67fzpy",
       "name": "Haarschnitt",
       "duration": "30 min",
-      "price": "35 CHF",
+      "price": "CHF 35",
       "featured": true
     },
     {
       "serviceId": "4ntixj1jhjb49boy",
       "name": "Haarschnitt bis 15J.",
       "duration": "30 min",
-      "price": "30 CHF"
+      "price": "CHF 30"
     },
     {
       "serviceId": "qsg0ww9op4rldssx",
       "name": "Haarschnitt inkl. Bart",
       "duration": "1 Stunde",
-      "price": "45 CHF"
+      "price": "CHF 45"
     }
   ],
   "staffId": "kg807exysq8ze1p9"

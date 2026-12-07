@@ -29,4 +29,5 @@ const { class: className = 'site-logo', alt, priority = false } = Astro.props;
     fetchpriority={priority ? 'high' : undefined}
     loading={priority ? 'eager' : 'lazy'}
   />
+  <span class="brand-logo__sub" data-testid="logo-subtext-tint" aria-hidden="true"></span>
 </span>

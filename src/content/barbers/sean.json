@@ -9,13 +9,13 @@
     {
       "name": "Haarschnitt",
       "duration": "45 min",
-      "price": "25 CHF",
+      "price": "CHF 25",
       "featured": true
     },
     {
       "name": "Haarschnitt + Bart",
       "duration": "45 min",
-      "price": "30 CHF"
+      "price": "CHF 30"
     }
   ]
 }

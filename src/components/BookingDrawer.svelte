@@ -350,9 +350,9 @@
     const min = Math.round(opt.minPrice);
     const max = Math.round(opt.maxPrice);
     if (min < max) {
-      return `${ui.booking.priceFromPrefix}${min} ${opt.currency}`;
+      return `${ui.booking.priceFromPrefix}${opt.currency} ${min}`;
     }
-    return `${min} ${opt.currency}`;
+    return `${opt.currency} ${min}`;
   }
 
   function resolveBarberPhoto(slugHint: string, remotePhotoUrl: string | null): string | null {
@@ -1637,10 +1637,8 @@
             <p class="pl-4 text-xs text-on-surface-variant tabular-nums">
               <span class="font-semibold text-accent">{selectedDateTimeText}</span>
               <span>
-                · {formatDurationShort(resolvedService.duration)} · {Math.round(
-                  resolvedService.price
-                )}
-                {resolvedService.currency}
+                · {formatDurationShort(resolvedService.duration)} · {resolvedService.currency}{' '}
+                {Math.round(resolvedService.price)}
               </span>
             </p>
           </div>
@@ -2079,8 +2077,8 @@
               {selectedDateTimeText}
             </p>
             <p class="text-xs text-on-surface-variant tabular-nums">
-              {formatDurationShort(resolvedService.duration)} · {Math.round(resolvedService.price)}
-              {resolvedService.currency}
+              {formatDurationShort(resolvedService.duration)} · {resolvedService.currency}{' '}
+              {Math.round(resolvedService.price)}
             </p>
           </div>
         {/if}

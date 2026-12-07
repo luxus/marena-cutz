@@ -175,7 +175,7 @@ test.describe('Homepage', () => {
       .getByTestId('price-row-title')
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
-    // Clicking product row grows title, hides header duration, scrolls headline below header, keeps 2-line duration buttons + photo + description, and collapsing restores header duration & chips
+    // Clicking product row grows title, hides header duration, scrolls headline below header, keeps 3-line booking buttons (with CHF price, duration, next slot) + photo + description, and no "Beliebiger Barber"
     await haarschnittRow.getByTestId('price-row-toggle').click();
     const haarschnittDetail = haarschnittRow.getByTestId('price-row-detail');
     await expect(haarschnittDetail).toBeVisible();
@@ -185,23 +185,30 @@ test.describe('Homepage', () => {
     await expect(haarschnittDetail).toContainText('Präziser Haarschnitt');
     await expect(haarschnittDetail).toContainText('Bei Angelo buchen');
     await expect(haarschnittDetail).toContainText('Bei Eros buchen');
-    await expect(haarschnittDetail).toContainText('Beliebiger Barber');
-    await expect(haarschnittDetail).not.toContainText('CHF');
+    await expect(haarschnittDetail).not.toContainText('Beliebiger Barber');
+    await expect(haarschnittDetail.locator('[data-testid^="service-link-any-"]')).toHaveCount(0);
     await expect(haarschnittDetail).not.toContainText('→');
 
     const angeloBookBtn = haarschnittDetail.locator('[data-testid^="service-link-angelo-"]');
     const erosBookBtn = haarschnittDetail.locator('[data-testid^="service-link-eros-"]');
+    await expect(angeloBookBtn).toContainText('CHF 45');
+    await expect(erosBookBtn).toContainText('CHF 35');
     await expect(angeloBookBtn.getByTestId('service-link-duration')).toContainText('30 min');
     await expect(erosBookBtn.getByTestId('service-link-duration')).toContainText('30 min');
-    const twoLineMetrics = await angeloBookBtn.evaluate((btn) => {
+    await expect(angeloBookBtn.getByTestId('service-link-availability')).toBeVisible();
+    await expect(erosBookBtn.getByTestId('service-link-availability')).toBeVisible();
+    const threeLineMetrics = await angeloBookBtn.evaluate((btn) => {
       const label = btn.querySelector('span');
       const duration = btn.querySelector('[data-testid="service-link-duration"]');
+      const availability = btn.querySelector('[data-testid="service-link-availability"]');
       return {
         labelY: label ? label.getBoundingClientRect().y : 0,
         durationY: duration ? duration.getBoundingClientRect().y : 0,
+        availabilityY: availability ? availability.getBoundingClientRect().y : 0,
       };
     });
-    expect(twoLineMetrics.durationY).toBeGreaterThan(twoLineMetrics.labelY);
+    expect(threeLineMetrics.durationY).toBeGreaterThan(threeLineMetrics.labelY);
+    expect(threeLineMetrics.availabilityY).toBeGreaterThan(threeLineMetrics.durationY);
 
     await expect(async () => {
       const scrollMetrics = await haarschnittRow.evaluate((row) => {
@@ -613,13 +620,15 @@ test.describe('Booking and parking drawers', () => {
       drawer.getByTestId('drawer-selected-barber').locator('[data-chair-accent="orange"]')
     ).toHaveClass(/bg-chair-orange/);
     await expect(drawer.getByTestId('booking-service-picker')).toBeVisible();
-
-    // Selecting service collapses service list and opens calendar + slots
-    await drawer
+    const erosHaarschnittOption = drawer
       .getByTestId('drawer-service-option')
       .filter({ hasText: 'Haarschnitt' })
-      .first()
-      .click();
+      .first();
+    await expect(erosHaarschnittOption).toContainText('CHF 35');
+    await expect(erosHaarschnittOption).not.toContainText('35 CHF');
+
+    // Selecting service collapses service list and opens calendar + slots
+    await erosHaarschnittOption.click();
     await expect(drawer.getByTestId('drawer-selected-service')).toContainText('Haarschnitt');
     await expect(drawer.getByTestId('booking-service-picker')).toHaveCount(0);
     await expect(drawer.getByRole('button', { name: /10:30/ })).toBeVisible();
@@ -708,7 +717,7 @@ test.describe('Booking and parking drawers', () => {
       /^mailto:marenacutz@gmail\.com\?subject=.*Dauerwelle/
     );
 
-    // Expanding Haarschnitt and clicking Eros's 35 CHF booking button preselects Eros + Haarschnitt
+    // Expanding Haarschnitt shows 3rd line live availability for Angelo & Eros and clicking Eros's CHF 35 button preselects Eros + Haarschnitt
     await page.getByRole('button', { name: /schlie(ss|ß)en|close/i }).click();
     await expect(drawer).not.toBeVisible();
     const haarschnittToggle = page.locator(
@@ -716,8 +725,20 @@ test.describe('Booking and parking drawers', () => {
     );
     await haarschnittToggle.scrollIntoViewIfNeeded();
     await haarschnittToggle.click();
+    const angeloCutPriceBtn = page.getByTestId('service-link-angelo-u7jk5evrqos611wh');
     const erosCutPriceBtn = page.getByTestId('service-link-eros-p8elzfyucg67fzpy');
+    await expect(angeloCutPriceBtn).toBeVisible();
     await expect(erosCutPriceBtn).toBeVisible();
+    await expect(angeloCutPriceBtn).toContainText('CHF 45');
+    await expect(erosCutPriceBtn).toContainText('CHF 35');
+    await expect(angeloCutPriceBtn.getByTestId('service-link-availability')).toContainText(
+      '4 verfügbar, nächster:'
+    );
+    await expect(angeloCutPriceBtn.getByTestId('service-link-availability')).toContainText('13:30');
+    await expect(erosCutPriceBtn.getByTestId('service-link-availability')).toContainText(
+      '8 verfügbar, nächster:'
+    );
+    await expect(erosCutPriceBtn.getByTestId('service-link-availability')).toContainText('09:00');
     await erosCutPriceBtn.click();
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Eros');
@@ -1334,7 +1355,20 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(html).toHaveAttribute('data-theme', 'pale');
     await expect(html).toHaveAttribute('data-mode', 'dark');
     await expect(html).toHaveAttribute('data-font', 'gantari');
+    await expect(html).toHaveAttribute('data-logo-accent', 'teal');
     await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+
+    const headerLogoTint = page.locator('header [data-testid="logo-subtext-tint"]');
+    const footerLogoTint = page.locator('footer [data-testid="logo-subtext-tint"]');
+    await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(140, 228, 223)');
+    await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(140, 228, 223)');
+
+    // Switch logo subtext color to orange and verify both header & footer logos update
+    await page.getByTestId('logo-accent-orange').scrollIntoViewIfNeeded();
+    await page.getByTestId('logo-accent-orange').click();
+    await expect(html).toHaveAttribute('data-logo-accent', 'orange');
+    await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(255, 182, 139)');
+    await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(255, 182, 139)');
 
     // Switch font in default Pale Dark mode first to ensure [data-theme="pale"][data-mode="dark"] does not override font CSS variables
     await page.getByTestId('font-switcher').scrollIntoViewIfNeeded();
@@ -1368,6 +1402,9 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(html).toHaveAttribute('data-theme', 'studio');
     await expect(html).toHaveAttribute('data-mode', 'dark');
     await expect(html).toHaveAttribute('data-font', 'overpass');
+    await expect(html).toHaveAttribute('data-logo-accent', 'orange');
+    await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(255, 107, 44)');
+    await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(255, 107, 44)');
     await expect(body).toHaveCSS('background-color', 'rgb(11, 11, 12)');
     await expect(page.locator('head link[data-font-sheet="overpass"]')).toHaveCount(1);
 
