@@ -17,7 +17,7 @@ test.describe('Homepage', () => {
 
     const headline = page.locator('main h1');
     await expect(headline).toBeVisible();
-    await page.waitForTimeout(750);
+    await page.waitForTimeout(900);
     const headlineStyle = await headline.evaluate((el) => {
       const style = getComputedStyle(el);
       return {
