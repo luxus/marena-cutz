@@ -66,8 +66,12 @@ const prefInitScript = preferencesScript([
   fontPreference,
   logoAccentPreference,
 ]);
-const fontsHref =
-  'https://fonts.googleapis.com/css2?family=Gantari:ital,wght@0,300..800;1,300..500&display=swap';
+const metropolisFontUrls = [
+  'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/300.css',
+  'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/400.css',
+  'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/500.css',
+  'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/600.css',
+];
 
 const ogLocaleMap: Record<SiteLocale, string> = {
   de: 'de_CH',
@@ -172,8 +176,8 @@ const localBusinessJsonLd =
   lang={htmlLang}
   data-theme="pale"
   data-mode="dark"
-  data-font="gantari"
-  data-logo-accent="teal"
+  data-font="metropolis"
+  data-logo-accent="orange"
   class="dark"
 >
   <head>
@@ -199,29 +203,34 @@ const localBusinessJsonLd =
       </>
     )}
 
-    <!-- Font: Gantari (300 Light Display + 400/500/600 Body & Tabular Numerals) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link id="google-fonts-css" rel="stylesheet" href={fontsHref} media="print" />
+    <!-- Font: Metropolis (300 Light Display + 400/500/600 Body & Tabular Numerals) -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    {metropolisFontUrls.map((href) => (
+      <link rel="stylesheet" href={href} media="print" data-default-font="metropolis" />
+    ))}
     <script is:inline>
       (function () {
-        const el = document.getElementById('google-fonts-css');
-        if (!el) return;
-        if (el.sheet) {
-          el.media = 'all';
-        } else {
-          el.addEventListener(
-            'load',
-            function () {
-              el.media = 'all';
-            },
-            { once: true }
-          );
+        const links = document.querySelectorAll('link[data-default-font="metropolis"]');
+        for (let i = 0; i < links.length; i++) {
+          const el = links[i];
+          if (el.sheet) {
+            el.media = 'all';
+          } else {
+            el.addEventListener(
+              'load',
+              function () {
+                el.media = 'all';
+              },
+              { once: true }
+            );
+          }
         }
       })();
     </script>
     <noscript>
-      <link rel="stylesheet" href={fontsHref} />
+      {metropolisFontUrls.map((href) => (
+        <link rel="stylesheet" href={href} />
+      ))}
     </noscript>
 
     <!-- Supplementary OG tags not emitted by EmDashHead -->
@@ -264,7 +273,9 @@ const localBusinessJsonLd =
             'metropolis',
           ];
           const fontSheets = {
-            gantari: [],
+            gantari: [
+              'https://fonts.googleapis.com/css2?family=Gantari:ital,wght@0,300..800;1,300..500&display=swap',
+            ],
             'space-grotesk': [
               'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap',
             ],
@@ -274,9 +285,7 @@ const localBusinessJsonLd =
             'open-sauce-one': ['300', '400', '500', '600', '700'].map(
               (w) => 'https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one/' + w + '.css'
             ),
-            metropolis: ['300', '400', '500', '600', '700'].map(
-              (w) => 'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/' + w + '.css'
-            ),
+            metropolis: [],
           };
           const metaColors = {
             pale: { dark: '#131313', light: '#f5f3f0' },
@@ -303,8 +312,8 @@ const localBusinessJsonLd =
 
           if (!theme || !validThemes.includes(theme)) theme = 'pale';
           if (!mode || !validModes.includes(mode)) mode = 'dark';
-          if (!font || !validFonts.includes(font)) font = 'gantari';
-          if (!logoAccent || !validLogoAccents.includes(logoAccent)) logoAccent = 'teal';
+          if (!font || !validFonts.includes(font)) font = 'metropolis';
+          if (!logoAccent || !validLogoAccents.includes(logoAccent)) logoAccent = 'orange';
 
           if (mode === 'system') {
             mode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';

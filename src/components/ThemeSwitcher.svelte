@@ -56,9 +56,9 @@
 
   const activeTheme = $derived<ThemeName>((themeState.current.value as ThemeName) ?? 'pale');
   const activeMode = $derived<ThemeMode>((modeState.current.value as ThemeMode) ?? 'dark');
-  const activeFont = $derived<FontName>((fontState.current.value as FontName) ?? 'gantari');
+  const activeFont = $derived<FontName>((fontState.current.value as FontName) ?? 'metropolis');
   const activeLogoAccent = $derived<LogoAccent>(
-    (logoAccentState.current.value as LogoAccent) ?? 'teal'
+    (logoAccentState.current.value as LogoAccent) ?? 'orange'
   );
   const modeIcon = $derived(activeMode === 'dark' ? '☀︎' : '☾');
   const activeAriaLabel = $derived(activeMode === 'dark' ? toLightLabel : toDarkLabel);

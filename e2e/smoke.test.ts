@@ -78,6 +78,8 @@ test.describe('Homepage', () => {
     await expect(page.locator('#preise')).not.toContainText('Zahlungsmittel');
 
     await expect(page.locator('#cuts')).toBeVisible();
+    await expect(page.locator('#cuts a[href*="tiktok.com"]').first()).toContainText('@marenacutz');
+    await expect(page.locator('#cuts a[href*="tiktok.com"]').first()).not.toContainText('TikTok');
     await page.locator('#cuts').scrollIntoViewIfNeeded();
     const cutImages = page.locator('#cuts .grid img');
     await expect(cutImages).toHaveCount(6);
@@ -151,8 +153,11 @@ test.describe('Homepage', () => {
     await expect(closingContactBar).toBeVisible();
     await expect(closingContactBar.locator('a[href^="tel:"]')).toBeVisible();
     await expect(closingContactBar.locator('a[href^="mailto:"]')).toBeVisible();
-    await expect(closingContactBar.locator('a[href*="instagram.com"]')).toBeVisible();
-    await expect(closingContactBar.locator('a[href*="tiktok.com"]')).toBeVisible();
+    await expect(closingContactBar.locator('a[href*="instagram.com"]')).toContainText(
+      '@marenacutz'
+    );
+    await expect(closingContactBar.locator('a[href*="tiktok.com"]')).toContainText('@marenacutz');
+    await expect(closingContactBar.locator('a[href*="tiktok.com"]')).not.toContainText('TikTok');
     await expect(page.locator('#hero a[href="#standort"]')).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
     await expect(page.locator('footer a[href="/#standort"]')).toBeVisible();
@@ -710,6 +715,10 @@ test.describe('Booking and parking drawers', () => {
     await beardToggle.click();
     const serviceLink = page.getByTestId('service-link-angelo-pvgoejpc9ucae1w0');
     await expect(serviceLink).toBeVisible();
+    // Product-specific availability filter: Vollbart mock returns 0 slots (not Angelo's 4 Haarschnitt slots)
+    await expect(serviceLink.getByTestId('service-link-availability')).toContainText(
+      'Aktuell ausgebucht'
+    );
     await serviceLink.click();
 
     await expect(drawer).toBeVisible();
@@ -1330,7 +1339,8 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-theme', 'pale');
     await expect(html).toHaveAttribute('data-mode', 'dark');
-    await expect(html).toHaveAttribute('data-font', 'gantari');
+    await expect(html).toHaveAttribute('data-font', 'metropolis');
+    await expect(html).toHaveAttribute('data-logo-accent', 'orange');
     await expect(html).toHaveClass(/dark/);
 
     const darkImg = page.locator('#hero img.hero-img--dark, #hero img.emdash-image--dark');
@@ -1376,21 +1386,21 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     const body = page.locator('body');
     await expect(html).toHaveAttribute('data-theme', 'pale');
     await expect(html).toHaveAttribute('data-mode', 'dark');
-    await expect(html).toHaveAttribute('data-font', 'gantari');
-    await expect(html).toHaveAttribute('data-logo-accent', 'teal');
+    await expect(html).toHaveAttribute('data-font', 'metropolis');
+    await expect(html).toHaveAttribute('data-logo-accent', 'orange');
     await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
 
     const headerLogoTint = page.locator('header [data-testid="logo-subtext-tint"]');
     const footerLogoTint = page.locator('footer [data-testid="logo-subtext-tint"]');
-    await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(140, 228, 223)');
-    await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(140, 228, 223)');
-
-    // Switch logo subtext color to orange and verify both header & footer logos update
-    await page.getByTestId('logo-accent-orange').scrollIntoViewIfNeeded();
-    await page.getByTestId('logo-accent-orange').click();
-    await expect(html).toHaveAttribute('data-logo-accent', 'orange');
     await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(255, 182, 139)');
     await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(255, 182, 139)');
+
+    // Switch logo subtext color to teal and verify both header & footer logos update
+    await page.getByTestId('logo-accent-teal').scrollIntoViewIfNeeded();
+    await page.getByTestId('logo-accent-teal').click();
+    await expect(html).toHaveAttribute('data-logo-accent', 'teal');
+    await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(140, 228, 223)');
+    await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(140, 228, 223)');
 
     // Switch font in default Pale Dark mode first to ensure [data-theme="pale"][data-mode="dark"] does not override font CSS variables
     await page.getByTestId('font-switcher').scrollIntoViewIfNeeded();
@@ -1424,9 +1434,9 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(html).toHaveAttribute('data-theme', 'studio');
     await expect(html).toHaveAttribute('data-mode', 'dark');
     await expect(html).toHaveAttribute('data-font', 'overpass');
-    await expect(html).toHaveAttribute('data-logo-accent', 'orange');
-    await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(255, 107, 44)');
-    await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(255, 107, 44)');
+    await expect(html).toHaveAttribute('data-logo-accent', 'teal');
+    await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(32, 178, 163)');
+    await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(32, 178, 163)');
     await expect(body).toHaveCSS('background-color', 'rgb(11, 11, 12)');
     await expect(page.locator('head link[data-font-sheet="overpass"]')).toHaveCount(1);
 
@@ -1450,6 +1460,7 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await page.getByTestId('font-switcher').click();
     await page.getByTestId('font-option-gantari').click();
     await expect(html).toHaveAttribute('data-font', 'gantari');
+    await expect(page.locator('head link[data-font-sheet="gantari"]')).toHaveCount(1);
   });
 });
 

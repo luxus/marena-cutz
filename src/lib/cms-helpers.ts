@@ -202,6 +202,7 @@ export interface MergedPriceBarber {
 export interface MergedPriceOffer {
   barberSlug: string;
   barberName: string;
+  staffId?: string;
   chairAccent: ChairAccent;
   serviceId?: string;
   canonicalName: string;
@@ -334,6 +335,7 @@ export function mergeBarberPriceRows(
   barbers: ReadonlyArray<{
     slug: string;
     name: string;
+    staffId?: string;
     chairAccent: ChairAccent;
     services: readonly BarberServiceRow[];
   }>,
@@ -364,6 +366,7 @@ export function mergeBarberPriceRows(
       const offer: MergedPriceOffer = {
         barberSlug: barber.slug,
         barberName: barber.name,
+        staffId: barber.staffId,
         chairAccent: barber.chairAccent,
         serviceId: svc.serviceId,
         canonicalName: canonical,

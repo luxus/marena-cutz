@@ -33,6 +33,9 @@ const socialCopy: Record<string, { heading: string; sub: string }> = {
 };
 
 const copy = socialCopy[locale] ?? socialCopy.de;
+const instagramMatch = settings.instagramUrl.match(/instagram\.com\/([A-Za-z0-9._-]+)/i);
+const instagramHandle = instagramMatch?.[1] ? `@${instagramMatch[1]}` : '@marenacutz';
+const tiktokHandle = settings.tiktokUrl.match(/@[A-Za-z0-9._-]+/)?.[0] ?? '@marenacutz';
 ---
 
 <section id="cuts" class="border-b border-outline-variant py-8 md:py-16">
@@ -54,7 +57,7 @@ const copy = socialCopy[locale] ?? socialCopy.de;
           class="inline-flex items-center gap-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-accent"
         >
           <InstagramIcon class="h-4 w-4" />
-          <span>@marenacutz</span>
+          <span>{instagramHandle}</span>
         </a>
         <a
           href={settings.tiktokUrl}
@@ -64,7 +67,7 @@ const copy = socialCopy[locale] ?? socialCopy.de;
           class="inline-flex items-center gap-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-accent"
         >
           <TikTokIcon class="h-4 w-4" />
-          <span>TikTok</span>
+          <span>{tiktokHandle}</span>
         </a>
       </div>
     </div>

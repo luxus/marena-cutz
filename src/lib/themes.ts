@@ -40,7 +40,7 @@ export const LOGO_ACCENTS: readonly { id: LogoAccent; label: string }[] = [
 
 export const defaultTheme: ThemeName = 'pale';
 export const defaultMode: ThemeMode = 'dark';
-export const defaultLogoAccent: LogoAccent = 'teal';
+export const defaultLogoAccent: LogoAccent = 'orange';
 
 export interface FontMeta {
   id: 'gantari' | 'space-grotesk' | 'overpass' | 'open-sauce-one' | 'metropolis';
@@ -65,13 +65,15 @@ export const VALID_FONTS = [
   'metropolis',
 ] as const;
 
-export const defaultFont: FontName = 'gantari';
+export const defaultFont: FontName = 'metropolis';
 
 const FONTSOURCE_WEIGHTS = ['300', '400', '500', '600', '700'] as const;
 
 export const FONT_STYLESHEETS: Record<FontName, readonly string[]> = {
-  // Gantari is already loaded globally in BaseLayout.astro
-  gantari: [],
+  // Metropolis is loaded globally by default in BaseLayout.astro
+  gantari: [
+    'https://fonts.googleapis.com/css2?family=Gantari:ital,wght@0,300..800;1,300..500&display=swap',
+  ],
   'space-grotesk': [
     'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap',
   ],
@@ -79,9 +81,7 @@ export const FONT_STYLESHEETS: Record<FontName, readonly string[]> = {
   'open-sauce-one': FONTSOURCE_WEIGHTS.map(
     (w) => `https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one/${w}.css`
   ),
-  metropolis: FONTSOURCE_WEIGHTS.map(
-    (w) => `https://cdn.jsdelivr.net/npm/@fontsource/metropolis/${w}.css`
-  ),
+  metropolis: [],
 };
 
 export function ensureFontStylesheets(font: FontName): void {

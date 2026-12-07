@@ -2,10 +2,22 @@
   import { tick } from 'svelte';
   import { Button } from '@ui-sdk/svelte/button';
   import { formatNextSlotLabel } from '../lib/booking';
-  import { bookingStore, ensureSummary } from '../lib/booking-client.svelte';
-  import type { ChairAccent, MergedPriceRow } from '../lib/cms-helpers';
+  import {
+    bookingStore,
+    ensureCatalog,
+    ensureSummary,
+    loadAvailability,
+  } from '../lib/booking-client.svelte';
+  import type { ChairAccent, MergedPriceOffer, MergedPriceRow } from '../lib/cms-helpers';
   import { DEFAULT_LOCALE, getUiStrings, type SiteLocale } from '../lib/i18n';
   import { openBookingDrawer } from '../lib/ui.svelte.js';
+
+  interface OfferAvailabilityState {
+    loading: boolean;
+    error: boolean;
+    totalSlots: number | null;
+    nextLabel: string | null;
+  }
 
   let {
     rows,
@@ -26,23 +38,109 @@
   let hoveredImageUrl = $state<string | null>(null);
   let expandedKey = $state<string | null>(null);
   let rowEls: Record<string, HTMLDivElement | undefined> = {};
+  let offerAvailability = $state<Record<string, OfferAvailabilityState>>({});
+  const fetchedOfferKeys = new Set<string>();
 
   const expandedRow = $derived(
     expandedKey ? (rows.find((row) => row.key === expandedKey) ?? null) : null
   );
   const previewImageUrl = $derived(hoveredImageUrl ?? expandedRow?.imageUrl ?? null);
 
-  function getBarberAvailability(barberSlug: string): {
-    totalSlots: number | null;
-    nextLabel: string | null;
-  } {
+  function offerAvailKey(offer: MergedPriceOffer): string {
+    return `${offer.barberSlug.trim().toLowerCase()}:${offer.serviceId ?? offer.canonicalName.toLowerCase()}:${locale}`;
+  }
+
+  function findBarberSummary(barberSlug: string) {
     const normalizedSlug = barberSlug.trim().toLowerCase();
-    const barberSummary =
-      bookingStore.summary?.barbers.find((b) => b.slugHint === normalizedSlug) ?? null;
-    const totalSlots = barberSummary?.totalSlots ?? null;
-    const nextSlot = barberSummary?.nextSlot ?? null;
-    const nextLabel = nextSlot ? formatNextSlotLabel(nextSlot.date, nextSlot.time, locale) : null;
-    return { totalSlots, nextLabel };
+    return bookingStore.summary?.barbers.find((b) => b.slugHint === normalizedSlug) ?? null;
+  }
+
+  async function fetchOfferAvailability(offer: MergedPriceOffer, key: string) {
+    offerAvailability[key] = { loading: true, error: false, totalSlots: null, nextLabel: null };
+    try {
+      const normalizedSlug = offer.barberSlug.trim().toLowerCase();
+      const barberSummary = findBarberSummary(offer.barberSlug);
+      let staffId = offer.staffId || barberSummary?.staffId || '';
+      let serviceId = offer.serviceId || '';
+
+      if (!staffId || !serviceId) {
+        const catalog = await ensureCatalog(locale);
+        const catalogStaff =
+          catalog?.staff.find((s) => s.slugHint.trim().toLowerCase() === normalizedSlug) ??
+          catalog?.staff.find((s) =>
+            s.displayName.toLowerCase().includes(offer.barberName.trim().toLowerCase())
+          ) ??
+          null;
+        if (!staffId && catalogStaff) {
+          staffId = catalogStaff.id;
+        }
+        if (!serviceId && catalogStaff) {
+          const targetName = offer.canonicalName.trim().toLowerCase();
+          const matchedSvc =
+            catalogStaff.services.find((s) => s.name.trim().toLowerCase() === targetName) ?? null;
+          if (matchedSvc) {
+            serviceId = matchedSvc.id;
+          }
+        }
+      }
+
+      if (!staffId || !serviceId) {
+        offerAvailability[key] = { loading: false, error: true, totalSlots: null, nextLabel: null };
+        return;
+      }
+
+      const data = await loadAvailability(staffId, serviceId, locale);
+      offerAvailability[key] = {
+        loading: false,
+        error: false,
+        totalSlots: data.totalSlots,
+        nextLabel: data.nextSlot
+          ? formatNextSlotLabel(data.nextSlot.date, data.nextSlot.time, locale)
+          : null,
+      };
+    } catch {
+      offerAvailability[key] = { loading: false, error: true, totalSlots: null, nextLabel: null };
+    }
+  }
+
+  $effect(() => {
+    const activeRow = expandedRow;
+    const summaryReady = Boolean(bookingStore.summary) || bookingStore.summaryError;
+    if (!activeRow) return;
+    if (!summaryReady && bookingStore.summaryLoading) return;
+
+    for (const offer of activeRow.offers) {
+      const barberSummary = findBarberSummary(offer.barberSlug);
+      if (barberSummary && offer.serviceId && barberSummary.defaultServiceId === offer.serviceId) {
+        continue;
+      }
+      const key = offerAvailKey(offer);
+      if (fetchedOfferKeys.has(key)) continue;
+      fetchedOfferKeys.add(key);
+      void fetchOfferAvailability(offer, key);
+    }
+  });
+
+  function getOfferAvailability(offer: MergedPriceOffer): OfferAvailabilityState {
+    const barberSummary = findBarberSummary(offer.barberSlug);
+    if (barberSummary && offer.serviceId && barberSummary.defaultServiceId === offer.serviceId) {
+      const totalSlots = barberSummary.totalSlots;
+      const nextSlot = barberSummary.nextSlot ?? null;
+      return {
+        loading: false,
+        error: false,
+        totalSlots,
+        nextLabel: nextSlot ? formatNextSlotLabel(nextSlot.date, nextSlot.time, locale) : null,
+      };
+    }
+    return (
+      offerAvailability[offerAvailKey(offer)] ?? {
+        loading: bookingStore.summaryError ? false : true,
+        error: bookingStore.summaryError,
+        totalSlots: null,
+        nextLabel: null,
+      }
+    );
   }
 
   const uniqueImages = $derived.by(() => {
@@ -263,7 +361,7 @@
                   <!-- Moved prices & barber names + next-slot availability appear here when expanded -->
                   <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                     {#each row.offers as offer (`book-${offer.barberSlug}-${offer.serviceId ?? offer.price}`)}
-                      {@const avail = getBarberAvailability(offer.barberSlug)}
+                      {@const avail = getOfferAvailability(offer)}
                       <Button
                         aria-haspopup="dialog"
                         aria-label={`${row.name}${offer.duration ? `, ${offer.duration}` : ''}, ${formatChfPrice(offer.price)} (${offer.barberName}), ${bookActionLabel}`}
@@ -301,7 +399,7 @@
                           data-testid="service-link-availability"
                           class="mt-0.5 pl-5 text-xs font-normal leading-snug opacity-90"
                         >
-                          {#if avail.totalSlots !== null}
+                          {#if !avail.loading && avail.totalSlots !== null}
                             {#if avail.totalSlots > 0}
                               <span>
                                 {ui.booking.availabilityCountShort(avail.totalSlots)}
@@ -313,9 +411,13 @@
                                   {avail.nextLabel}
                                 </span>{/if}
                             {:else}
-                              <span>{ui.booking.noSlots}</span>
+                              <span>
+                                {offer.inquiryOnEmpty
+                                  ? ui.booking.inquiryButtonLabel
+                                  : ui.booking.noSlots}
+                              </span>
                             {/if}
-                          {:else if bookingStore.summaryError}
+                          {:else if avail.error}
                             <span>{ui.booking.windowNote}</span>
                           {:else}
                             <span class="animate-pulse motion-reduce:animate-none">

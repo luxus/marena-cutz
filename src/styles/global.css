@@ -35,8 +35,8 @@
    Theme Tokens: Pale Dark (Default) & Light, plus Studio Obsidian & Paper
    -------------------------------------------------------------------------- */
 :root {
-  --font-display: 'Gantari', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Gantari', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Metropolis', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Metropolis', ui-sans-serif, system-ui, sans-serif;
   --font-display-weight: 500;
   --font-heading-weight: 300;
   --header-height: 60px;
@@ -235,6 +235,13 @@ html[data-font="open-sauce-one"] {
 html[data-font="metropolis"] {
   --font-display: 'Metropolis', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Metropolis', ui-sans-serif, system-ui, sans-serif;
+  --font-display-weight: 500;
+  --font-heading-weight: 300;
+}
+
+html[data-font="gantari"] {
+  --font-display: 'Gantari', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Gantari', ui-sans-serif, system-ui, sans-serif;
   --font-display-weight: 500;
   --font-heading-weight: 300;
 }
@@ -480,7 +487,7 @@ html[data-font="metropolis"] {
    Brand Logo (light/dark variants + switchable subtext accent)
    -------------------------------------------------------------------------- */
 :root {
-  --logo-sub-color: var(--color-chair-teal);
+  --logo-sub-color: var(--color-chair-orange);
 }
 
 html[data-logo-accent="teal"] {

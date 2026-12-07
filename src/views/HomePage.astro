@@ -74,6 +74,9 @@ const closingCopy: Record<SiteLocale, { title: string; headline: string; sub: st
 };
 
 const copy = closingCopy[locale] ?? closingCopy.de;
+const instagramMatch = settings.instagramUrl.match(/instagram\.com\/([A-Za-z0-9._-]+)/i);
+const instagramHandle = instagramMatch?.[1] ? `@${instagramMatch[1]}` : '@marenacutz';
+const tiktokHandle = settings.tiktokUrl.match(/@[A-Za-z0-9._-]+/)?.[0] ?? '@marenacutz';
 ---
 
 <BaseLayout
@@ -172,7 +175,7 @@ const copy = closingCopy[locale] ?? closingCopy.de;
               class="inline-flex items-center gap-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-accent"
             >
               <InstagramIcon class="h-4 w-4 shrink-0" />
-              <span>@marenacutz</span>
+              <span>{instagramHandle}</span>
               <span aria-hidden="true" class="opacity-70">
                 ↗
               </span>
@@ -185,7 +188,7 @@ const copy = closingCopy[locale] ?? closingCopy.de;
               class="inline-flex items-center gap-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-accent"
             >
               <TikTokIcon class="h-4 w-4 shrink-0" />
-              <span>TikTok</span>
+              <span>{tiktokHandle}</span>
               <span aria-hidden="true" class="opacity-70">
                 ↗
               </span>
