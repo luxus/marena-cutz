@@ -2,6 +2,7 @@
 import BookingTrigger from './BookingTrigger.svelte';
 import InstagramIcon from './InstagramIcon.astro';
 import Logo from './Logo.astro';
+import { ScrollProgress } from './ui/scroll-progress';
 import TikTokIcon from './TikTokIcon.astro';
 import type { StudioSiteData } from '../lib/cms';
 import { getUiStrings, localePath } from '../lib/i18n';
@@ -77,6 +78,8 @@ const homeHref = localePath(locale, '/');
     </div>
   </div>
 </header>
+
+<ScrollProgress client:idle class="top-[calc(var(--header-height,60px)-1px)]" />
 
 <script>
   const header = document.getElementById('site-header');

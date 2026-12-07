@@ -358,6 +358,18 @@ test.describe('Homepage', () => {
       expect(metrics.preiseTop).toBeLessThanOrEqual(metrics.headerBottom + 1.5);
       expect(metrics.headerBottom - metrics.preiseTop).toBeLessThanOrEqual(4);
     }).toPass({ timeout: 4000 });
+
+    const scrollProgress = page.getByTestId('scroll-progress');
+    await expect(scrollProgress).toBeAttached();
+    const readScaleX = () =>
+      scrollProgress.evaluate((el) => el.getBoundingClientRect().width / window.innerWidth);
+    await expect(async () => {
+      expect(await readScaleX()).toBeGreaterThan(0.05);
+    }).toPass({ timeout: 4000 });
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await expect(async () => {
+      expect(await readScaleX()).toBeGreaterThan(0.85);
+    }).toPass({ timeout: 4000 });
   });
 
   test('barber 3-photo mini carousel opens gallery drawer cleanly', async ({ page }) => {
