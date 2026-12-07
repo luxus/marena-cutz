@@ -308,7 +308,7 @@ interface LocalFallbackCopy {
 const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>> = {
   en: {
     tagline: 'Modern Barber',
-    eyebrow: 'Bülach · Kasernenstrasse 4',
+    eyebrow: 'Modern Barber in Bülach',
     headline: 'Clean Cuts. Sharp Fades.',
     subheadline: 'Precision fades, sharp lines, perms and styling — right in the studio in Bülach.',
     metaDescription:
@@ -375,7 +375,7 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
   },
   fr: {
     tagline: 'Modern Barber',
-    eyebrow: 'Bülach · Kasernenstrasse 4',
+    eyebrow: 'Modern Barber à Bülach',
     headline: 'Clean Cuts. Sharp Fades.',
     subheadline: 'Dégradés précis, contours nets, permanentes et styling — au studio à Bülach.',
     metaDescription:
@@ -442,7 +442,7 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
   },
   it: {
     tagline: 'Modern Barber',
-    eyebrow: 'Bülach · Kasernenstrasse 4',
+    eyebrow: 'Modern Barber a Bülach',
     headline: 'Clean Cuts. Sharp Fades.',
     subheadline:
       'Sfumature precise, contorni netti, permanenti e styling — direttamente in studio a Bülach.',
@@ -805,7 +805,7 @@ export async function loadSiteData(
         twitterDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.twitterDescription,
       },
       hero: {
-        eyebrow: cfg?.eyebrow || tr?.eyebrow || 'Bülach · Kasernenstrasse 4',
+        eyebrow: cfg?.eyebrow || tr?.eyebrow || 'Modern Barber in Bülach',
         headline: cfg?.headline || tr?.headline || DEFAULT_SITE_DEFAULTS.headline,
         subheadline:
           cfg?.subheadline ||
@@ -922,7 +922,7 @@ export async function loadSiteData(
         twitterDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.twitterDescription,
       },
       hero: {
-        eyebrow: tr?.eyebrow ?? 'Bülach · Kasernenstrasse 4',
+        eyebrow: tr?.eyebrow ?? 'Modern Barber in Bülach',
         headline: tr?.headline ?? DEFAULT_SITE_DEFAULTS.headline,
         subheadline:
           tr?.subheadline ??

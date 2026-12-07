@@ -37,6 +37,7 @@ const formattedReviewCount = new Intl.NumberFormat(LOCALE_HTML_LANG[locale] ?? '
 );
 const inquiryTargets = collectInquiryServiceTargets(barbers);
 const barberAccents = Object.fromEntries(barbers.map((b) => [b.slug, b.chairAccent]));
+const barberPhotos = Object.fromEntries(barbers.map((b) => [b.slug, b.image.src]));
 const galleryBarbers = barbers.map((b) => ({
   slug: b.slug,
   name: b.name,
@@ -148,6 +149,7 @@ const copy = closingCopy[locale] ?? closingCopy.de;
     contactEmail={settings.email}
     inquiryTargetsByBarber={inquiryTargets.byBarber}
     {barberAccents}
+    {barberPhotos}
     drawerTitle={booking.title}
     paymentNote={booking.paymentNote}
     availabilityTitle={booking.availabilityTitle}

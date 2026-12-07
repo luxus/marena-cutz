@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildAnyBarberServices,
   buildInquiryMailto,
   buildLocalsearchDeepLink,
   buildVcitaBookingFormData,
@@ -8,10 +9,12 @@ import {
   formatSelectDateParam,
   isValidVcitaLoginContact,
   matchStaffSlugHint,
+  mergeBarberAvailabilities,
   normalizeAvailabilities,
   normalizeVcitaLoginContact,
   parseVcitaBookingForm,
   pickDefaultService,
+  type BookingCatalogStaff,
   type BookingService,
 } from '../booking';
 import { detectSuggestedLocale, getUiStrings } from '../i18n';
@@ -386,5 +389,154 @@ describe('booking helpers', () => {
     expect(isValidVcitaLoginContact('max@example.ch')).toBe(true);
     expect(isValidVcitaLoginContact('123')).toBe(false);
     expect(isValidVcitaLoginContact('abc')).toBe(false);
+  });
+
+  it('merges services and chronological availability across barbers for any-barber mode', () => {
+    const angelo: BookingCatalogStaff = {
+      id: 'staff_angelo',
+      displayName: 'Angelo Marena',
+      slugHint: 'angelo',
+      photoUrl: null,
+      role: 'admin',
+      services: [
+        {
+          id: 'svc_angelo_cut',
+          categoryId: 'cat_h',
+          categoryName: 'Herren',
+          categoryPosition: 1,
+          name: 'Haarschnitt',
+          duration: 30,
+          price: 45,
+          currency: 'CHF',
+          hasDescription: false,
+        },
+        {
+          id: 'svc_angelo_perm',
+          categoryId: 'cat_p',
+          categoryName: 'Perm & Color',
+          categoryPosition: 4,
+          name: 'Dauerwelle inkl. Haarschnitt',
+          duration: 150,
+          price: 190,
+          currency: 'CHF',
+          hasDescription: false,
+        },
+      ],
+    };
+
+    const eros: BookingCatalogStaff = {
+      id: 'staff_eros',
+      displayName: 'Eros (Erosfadez)',
+      slugHint: 'eros',
+      photoUrl: null,
+      role: 'user',
+      services: [
+        {
+          id: 'svc_eros_cut',
+          categoryId: 'cat_he',
+          categoryName: 'Herren (Eros)',
+          categoryPosition: 1,
+          name: 'Haarschnitt',
+          duration: 30,
+          price: 35,
+          currency: 'CHF',
+          hasDescription: false,
+        },
+      ],
+    };
+
+    const options = buildAnyBarberServices([angelo, eros]);
+    expect(options.map((o) => o.name)).toEqual(['Haarschnitt', 'Dauerwelle inkl. Haarschnitt']);
+    expect(options[0].categoryName).toBe('Herren');
+    expect(options[0].minPrice).toBe(35);
+    expect(options[0].maxPrice).toBe(45);
+    expect(options[0].matches).toHaveLength(2);
+    expect(options[1].matches).toHaveLength(1);
+
+    const merged = mergeBarberAvailabilities([
+      {
+        staff: angelo,
+        service: angelo.services[0],
+        availability: {
+          serviceId: angelo.services[0].id,
+          staffId: angelo.id,
+          timeZone: 'Europe/Zurich',
+          startDate: '2026-12-10',
+          endDate: '2026-12-20',
+          fetchedAt: '2026-12-10T08:00:00Z',
+          totalSlots: 2,
+          nextSlot: { date: '2026-12-12', startTime: '2026-12-12T09:00:00+01:00', time: '09:00' },
+          days: {
+            '2026-12-12': [
+              {
+                startTime: '2026-12-12T09:00:00+01:00',
+                time: '09:00',
+                staffId: angelo.id,
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+              {
+                startTime: '2026-12-12T13:30:00+01:00',
+                time: '13:30',
+                staffId: angelo.id,
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+            ],
+          },
+        },
+      },
+      {
+        staff: eros,
+        service: eros.services[0],
+        availability: {
+          serviceId: eros.services[0].id,
+          staffId: eros.id,
+          timeZone: 'Europe/Zurich',
+          startDate: '2026-12-10',
+          endDate: '2026-12-20',
+          fetchedAt: '2026-12-10T08:00:00Z',
+          totalSlots: 2,
+          nextSlot: { date: '2026-12-11', startTime: '2026-12-11T10:00:00+01:00', time: '10:00' },
+          days: {
+            '2026-12-11': [
+              {
+                startTime: '2026-12-11T10:00:00+01:00',
+                time: '10:00',
+                staffId: eros.id,
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+            ],
+            '2026-12-12': [
+              {
+                startTime: '2026-12-12T09:00:00+01:00',
+                time: '09:00',
+                staffId: eros.id,
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+            ],
+          },
+        },
+      },
+    ]);
+
+    expect(Object.keys(merged.days)).toEqual(['2026-12-11', '2026-12-12']);
+    expect(merged.totalSlots).toBe(3);
+    expect(merged.nextSlot).toEqual({
+      date: '2026-12-11',
+      startTime: '2026-12-11T10:00:00+01:00',
+      time: '10:00',
+      staffId: eros.id,
+      serviceId: eros.services[0].id,
+      staffDisplayName: eros.displayName,
+    });
+    // Simultaneous 09:00 slot deduplicated, preserving the first matching barber (Angelo)
+    expect(merged.days['2026-12-12']).toHaveLength(2);
+    expect(merged.days['2026-12-12'][0].staffId).toBe(angelo.id);
+    expect(merged.days['2026-12-12'][0].serviceId).toBe(angelo.services[0].id);
+
+    expect(mergeBarberAvailabilities([])).toEqual({ totalSlots: 0, nextSlot: null, days: {} });
   });
 });

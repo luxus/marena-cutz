@@ -7,6 +7,7 @@ export const VCITA_CLIENT_PORTAL_API = `${VCITA_BASE_API}/client_api/v1/portals/
 export const LOCALSEARCH_PORTAL_BASE = 'https://one.localsearch.ch/portal/oezm3ma1ibdv58pj';
 export const SWISS_TIME_ZONE = 'Europe/Zurich';
 export const BOOKING_WINDOW_DAYS = 21;
+export const ANY_BARBER_ID = '__any__';
 
 export type BookingApprovalMode = 'immediate' | 'single_choice' | 'multiple_choice';
 
@@ -76,6 +77,35 @@ export interface BookingSummaryBarber {
   defaultServiceName: string;
   totalSlots: number;
   nextSlot: NextSlotRef | null;
+}
+
+export interface AnyBarberServiceMatch {
+  staff: BookingCatalogStaff;
+  service: BookingService;
+}
+
+export interface AnyBarberServiceOption {
+  key: string;
+  name: string;
+  categoryName: string;
+  categoryPosition: number;
+  duration: number;
+  minPrice: number;
+  maxPrice: number;
+  currency: string;
+  matches: AnyBarberServiceMatch[];
+}
+
+export interface MergedBookingSlot extends BookingSlot {
+  serviceId: string;
+  staffDisplayName: string;
+  staffSlugHint: string;
+}
+
+export interface MergedAvailabilityResponse {
+  totalSlots: number;
+  nextSlot: (NextSlotRef & { staffId: string; serviceId: string; staffDisplayName: string }) | null;
+  days: Record<string, MergedBookingSlot[]>;
 }
 
 export interface BookingSummaryResponse {
@@ -1253,4 +1283,129 @@ export async function createVcitaBooking(
     startTime: booking.start_time || payload.startTime,
     email: payload.contact.email.trim(),
   };
+}
+
+function normalizeSharedCategoryName(
+  rawCategory: string,
+  staffList: readonly BookingCatalogStaff[],
+  fallbackLabel: string
+): string {
+  const trimmed = rawCategory.trim();
+  if (!trimmed) return fallbackLabel;
+
+  const staffHints = new Set<string>();
+  for (const staff of staffList) {
+    if (staff.slugHint) staffHints.add(staff.slugHint.toLowerCase());
+    for (const part of staff.displayName.split(/[\s()]+/)) {
+      const cleaned = part.trim().toLowerCase();
+      if (cleaned.length >= 2) staffHints.add(cleaned);
+    }
+  }
+
+  const parenMatch = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(trimmed);
+  if (parenMatch) {
+    const inside = parenMatch[2].trim().toLowerCase();
+    if (staffHints.has(inside) && parenMatch[1].trim()) {
+      return parenMatch[1].trim();
+    }
+  }
+
+  return trimmed;
+}
+
+export function buildAnyBarberServices(
+  staffList: readonly BookingCatalogStaff[]
+): AnyBarberServiceOption[] {
+  const byKey = new Map<string, AnyBarberServiceOption>();
+
+  for (const staff of staffList) {
+    for (const svc of staff.services) {
+      const key = svc.name.trim().toLowerCase();
+      if (!key) continue;
+      const categoryName = normalizeSharedCategoryName(svc.categoryName, staffList, 'Services');
+      const existing = byKey.get(key);
+
+      if (!existing) {
+        byKey.set(key, {
+          key,
+          name: svc.name.trim(),
+          categoryName,
+          categoryPosition: svc.categoryPosition,
+          duration: svc.duration,
+          minPrice: svc.price,
+          maxPrice: svc.price,
+          currency: svc.currency,
+          matches: [{ staff, service: svc }],
+        });
+      } else {
+        existing.matches.push({ staff, service: svc });
+        existing.minPrice = Math.min(existing.minPrice, svc.price);
+        existing.maxPrice = Math.max(existing.maxPrice, svc.price);
+        existing.categoryPosition = Math.min(existing.categoryPosition, svc.categoryPosition);
+      }
+    }
+  }
+
+  return Array.from(byKey.values()).sort(
+    (a, b) => a.categoryPosition - b.categoryPosition || a.name.localeCompare(b.name, 'de')
+  );
+}
+
+export function mergeBarberAvailabilities(
+  entries: Array<{
+    staff: BookingCatalogStaff;
+    service: BookingService;
+    availability: BookingAvailabilityResponse;
+  }>
+): MergedAvailabilityResponse {
+  const slotsByDate = new Map<string, Map<string, MergedBookingSlot>>();
+
+  for (const entry of entries) {
+    for (const [dateKey, daySlots] of Object.entries(entry.availability.days)) {
+      let timeMap = slotsByDate.get(dateKey);
+      if (!timeMap) {
+        timeMap = new Map<string, MergedBookingSlot>();
+        slotsByDate.set(dateKey, timeMap);
+      }
+
+      for (const slot of daySlots) {
+        if (!timeMap.has(slot.time)) {
+          timeMap.set(slot.time, {
+            ...slot,
+            staffId: slot.staffId || entry.staff.id,
+            serviceId: entry.service.id,
+            staffDisplayName: entry.staff.displayName,
+            staffSlugHint: entry.staff.slugHint,
+          });
+        }
+      }
+    }
+  }
+
+  const days: Record<string, MergedBookingSlot[]> = {};
+  let totalSlots = 0;
+  let nextSlot: MergedAvailabilityResponse['nextSlot'] = null;
+
+  for (const dateKey of Array.from(slotsByDate.keys()).sort()) {
+    const timeMap = slotsByDate.get(dateKey);
+    if (!timeMap || timeMap.size === 0) continue;
+    const sorted = Array.from(timeMap.values()).sort(
+      (a, b) => Date.parse(a.startTime) - Date.parse(b.startTime)
+    );
+    days[dateKey] = sorted;
+    totalSlots += sorted.length;
+
+    if (!nextSlot && sorted[0]) {
+      nextSlot = {
+        date: dateKey,
+        startTime: sorted[0].startTime,
+        time: sorted[0].time,
+        staffId: sorted[0].staffId,
+        serviceId: sorted[0].serviceId,
+        staffDisplayName: sorted[0].staffDisplayName,
+      };
+    }
+  }
+
+  return { totalSlots, nextSlot, days };
 }

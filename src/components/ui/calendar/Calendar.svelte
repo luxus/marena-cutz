@@ -22,6 +22,7 @@
     calendarLabel = 'Terminkalender',
     prevLabel = 'Vorheriger Monat',
     nextLabel = 'Nächster Monat',
+    onDateSelect,
   }: {
     value?: string | null;
     month?: string | undefined;
@@ -33,19 +34,44 @@
     calendarLabel?: string;
     prevLabel?: string;
     nextLabel?: string;
+    onDateSelect?: (isoDate: string) => void;
   } = $props();
 
   function isDateUnavailable(date: string): boolean {
     if (loading) return true;
     return !availableDates.has(date);
   }
+
+  function handleWrapperClick(event: MouseEvent) {
+    if (!onDateSelect || !value) return;
+    const cell = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+      '[data-slot="calendar-day"]'
+    );
+    if (!cell) return;
+    if (
+      cell.hasAttribute('data-selected') &&
+      !cell.hasAttribute('data-disabled') &&
+      !cell.hasAttribute('data-unavailable')
+    ) {
+      onDateSelect(value);
+    }
+  }
 </script>
 
-<div class="relative border border-outline-variant bg-surface-subtle/40 p-3 sm:p-4">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  onclick={handleWrapperClick}
+  class="relative border border-outline-variant bg-surface-subtle/40 p-2.5 sm:p-4"
+>
   <Calendar
     mode="single"
     bind:value
     bind:month
+    onValueChange={(next) => {
+      if (typeof next === 'string' && next) {
+        onDateSelect?.(next);
+      }
+    }}
     weekStartsOn={1}
     weekdayFormat="short"
     fixedWeeks={true}
@@ -114,7 +140,7 @@
           {@const hasSlots = availableDates.has(cell.date)}
           <CalendarDay
             value={cell.date}
-            class="group relative flex h-9 w-full flex-col items-center justify-center rounded-none border border-transparent p-0 text-sm tabular-nums transition-colors cursor-pointer text-on-surface hover:border-accent hover:bg-accent-soft/60 data-[today]:border-outline data-[selected]:border-accent data-[selected]:bg-accent data-[selected]:font-bold data-[selected]:text-on-accent data-[outside-month]:pointer-events-none data-[outside-month]:opacity-20 data-[disabled]:pointer-events-none data-[disabled]:text-on-surface-variant/35 data-[disabled]:hover:border-transparent data-[disabled]:hover:bg-transparent data-[unavailable]:pointer-events-none data-[unavailable]:text-on-surface-variant/35 data-[unavailable]:hover:border-transparent data-[unavailable]:hover:bg-transparent"
+            class="group relative flex h-8 sm:h-9 w-full flex-col items-center justify-center rounded-none border border-transparent p-0 text-sm tabular-nums transition-colors cursor-pointer text-on-surface hover:border-accent hover:bg-accent-soft/60 data-[today]:border-outline data-[selected]:border-accent data-[selected]:bg-accent data-[selected]:font-bold data-[selected]:text-on-accent data-[outside-month]:pointer-events-none data-[outside-month]:opacity-20 data-[disabled]:pointer-events-none data-[disabled]:text-on-surface-variant/35 data-[disabled]:hover:border-transparent data-[disabled]:hover:bg-transparent data-[unavailable]:pointer-events-none data-[unavailable]:text-on-surface-variant/35 data-[unavailable]:hover:border-transparent data-[unavailable]:hover:bg-transparent"
           >
             {#snippet children(dayState)}
               <span>{dayState.label}</span>

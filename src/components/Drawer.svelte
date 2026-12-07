@@ -60,6 +60,7 @@
     </div>
 
     <div
+      data-drawer-scroll
       class={fullScreenMobile
         ? 'flex flex-1 min-h-0 flex-col overflow-y-auto px-4 py-3 sm:px-6 sm:py-5'
         : 'px-6 py-6'}

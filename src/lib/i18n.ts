@@ -199,6 +199,11 @@ export interface UiStrings {
     otpChangeContactLabel: string;
     otpLogoutLabel: string;
     otpVerifiedAs: (target: string) => string;
+    anyBarberTitle: string;
+    anyBarberSubtitle: string;
+    chooseBarberTitle: string;
+    chooseServiceTitle: string;
+    priceFromPrefix: string;
   };
   parking: {
     closeAria: string;
@@ -292,7 +297,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
         n > 10 ? 'Über 10 freie Termine' : n === 1 ? '1 freier Termin' : `${n} freie Termine`,
       availabilityCountShort: (n) =>
         n > 10 ? 'Über 10 verfügbar' : n === 1 ? '1 verfügbar' : `${n} verfügbar`,
-      nextSlotInlineJoin: ', nächster am ',
+      nextSlotInlineJoin: ', nächster: ',
       searchingNextSlot: 'Suche nach dem nächsten Termin…',
       bookButtonTitle: 'Termin buchen',
       nextSlotShort: 'Nächster',
@@ -379,6 +384,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpChangeContactLabel: 'Andere E-Mail/Nummer',
       otpLogoutLabel: 'Abmelden',
       otpVerifiedAs: (target) => `Angemeldet als ${target}`,
+      anyBarberTitle: 'Beliebiger Barber',
+      anyBarberSubtitle: 'Wer zuerst frei ist',
+      chooseBarberTitle: 'Barber wählen',
+      chooseServiceTitle: 'Service wählen',
+      priceFromPrefix: 'ab ',
     },
     parking: {
       closeAria: 'Parkplatz-Informationen schliessen',
@@ -469,7 +479,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       slotsCount: (n) =>
         n > 10 ? 'Over 10 open slots' : n === 1 ? '1 open slot' : `${n} open slots`,
       availabilityCountShort: (n) => (n > 10 ? 'Over 10 open' : n === 1 ? '1 open' : `${n} open`),
-      nextSlotInlineJoin: ', next ',
+      nextSlotInlineJoin: ', next: ',
       searchingNextSlot: 'Searching for next slot…',
       bookButtonTitle: 'Book appointment',
       nextSlotShort: 'Next',
@@ -553,6 +563,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpChangeContactLabel: 'Change email/number',
       otpLogoutLabel: 'Sign out',
       otpVerifiedAs: (target) => `Signed in as ${target}`,
+      anyBarberTitle: 'Any available barber',
+      anyBarberSubtitle: 'Whoever is free first',
+      chooseBarberTitle: 'Choose barber',
+      chooseServiceTitle: 'Choose service',
+      priceFromPrefix: 'from ',
     },
     parking: {
       closeAria: 'Close parking info',
@@ -648,7 +663,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
             : `${n} créneaux libres`,
       availabilityCountShort: (n) =>
         n > 10 ? 'Plus de 10 libres' : n === 1 ? '1 libre' : `${n} libres`,
-      nextSlotInlineJoin: ', prochain ',
+      nextSlotInlineJoin: ', prochain : ',
       searchingNextSlot: 'Recherche du prochain créneau…',
       bookButtonTitle: 'Prendre rendez-vous',
       nextSlotShort: 'Prochain',
@@ -734,6 +749,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpChangeContactLabel: 'Autre e-mail/numéro',
       otpLogoutLabel: 'Déconnexion',
       otpVerifiedAs: (target) => `Connecté en tant que ${target}`,
+      anyBarberTitle: 'N’importe quel barber',
+      anyBarberSubtitle: 'Le premier disponible',
+      chooseBarberTitle: 'Choisir un barber',
+      chooseServiceTitle: 'Choisir une prestation',
+      priceFromPrefix: 'dès ',
     },
     parking: {
       closeAria: 'Fermer les infos parking',
@@ -825,7 +845,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
         n > 10 ? 'Oltre 10 posti liberi' : n === 1 ? '1 posto libero' : `${n} posti liberi`,
       availabilityCountShort: (n) =>
         n > 10 ? 'Oltre 10 liberi' : n === 1 ? '1 libero' : `${n} liberi`,
-      nextSlotInlineJoin: ', prossimo ',
+      nextSlotInlineJoin: ', prossimo: ',
       searchingNextSlot: 'Ricerca del prossimo appuntamento…',
       bookButtonTitle: 'Prenota appuntamento',
       nextSlotShort: 'Prossimo',
@@ -911,6 +931,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpChangeContactLabel: 'Altra e-mail/numero',
       otpLogoutLabel: 'Esci',
       otpVerifiedAs: (target) => `Accesso effettuato come ${target}`,
+      anyBarberTitle: 'Qualsiasi barber',
+      anyBarberSubtitle: 'Il primo disponibile',
+      chooseBarberTitle: 'Scegli il barber',
+      chooseServiceTitle: 'Scegli il servizio',
+      priceFromPrefix: 'da ',
     },
     parking: {
       closeAria: 'Chiudi info parcheggio',

@@ -200,7 +200,7 @@ const copy = locCopy[locale] ?? locCopy.de;
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
       <div
-        class="scroll-reveal lg:col-span-6 group relative flex min-h-[380px] sm:min-h-[360px] lg:min-h-[320px] flex-col justify-between overflow-hidden border border-outline-variant bg-surface-subtle"
+        class="scroll-reveal scroll-reveal-media lg:col-span-6 group relative flex min-h-[380px] sm:min-h-[360px] lg:min-h-[320px] flex-col justify-between overflow-hidden border border-outline-variant bg-surface-subtle"
         {...siteConfigEdit?.location_map_image}
       >
         <div class="media-fill absolute inset-0 overflow-hidden">
@@ -264,7 +264,7 @@ const copy = locCopy[locale] ?? locCopy.de;
 
       <div
         id="oeffnungszeiten"
-        class="scroll-reveal lg:col-span-6 scroll-mt-24"
+        class="scroll-reveal lg:col-span-6 scroll-mt-[calc(var(--header-height,72px)+1rem)]"
         {...siteConfigEdit?.opening_hours}
       >
         <OpeningHours

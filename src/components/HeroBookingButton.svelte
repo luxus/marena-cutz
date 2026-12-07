@@ -43,13 +43,6 @@
     nextSlot ? formatNextSlotLabel(nextSlot.date, nextSlot.time, locale) : null
   );
 
-  const targetSlug = $derived(
-    normalizedSlug ??
-      (summary?.nextSlot
-        ? (summary.barbers.find((b) => b.staffId === summary.nextSlot?.staffId)?.slugHint ?? null)
-        : null)
-  );
-
   const resolvedTestId = $derived(
     testId ?? (normalizedSlug ? `availability-barber-${normalizedSlug}` : 'availability-studio')
   );
@@ -59,8 +52,8 @@
   aria-haspopup="dialog"
   onclick={() =>
     openBookingDrawer({
-      barberSlug: targetSlug,
-      date: nextSlot?.date ?? null,
+      barberSlug: normalizedSlug,
+      date: normalizedSlug ? (nextSlot?.date ?? null) : null,
     })}
   class="group flex w-full flex-col overflow-hidden rounded-none border border-accent bg-surface text-left transition-colors hover:border-on-surface cursor-pointer"
   data-testid={resolvedTestId}

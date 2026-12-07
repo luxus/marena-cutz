@@ -333,14 +333,21 @@ const localBusinessJsonLd =
     <EmDashBodyEnd page={pageCtx} />
 
     <script>
-      import { initScrollReveals } from '../lib/scroll-reveal';
+      import { initScrollReveals, initSectionNavigation } from '../lib/scroll-reveal';
+
+      const init = () => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            initScrollReveals();
+            initSectionNavigation();
+          })
+        );
+      };
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-          requestAnimationFrame(() => requestAnimationFrame(initScrollReveals));
-        });
+        document.addEventListener('DOMContentLoaded', init);
       } else {
-        requestAnimationFrame(() => requestAnimationFrame(initScrollReveals));
+        init();
       }
     </script>
   </body>

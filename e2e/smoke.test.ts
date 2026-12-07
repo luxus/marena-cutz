@@ -21,18 +21,18 @@ test.describe('Homepage', () => {
     const opacity = await headline.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
     expect(opacity).toBeGreaterThan(0.9);
 
-    // Hero subheadline is disabled by default, eyebrow links to #standort below h1 in orange, 2nd headline line is teal, no LiveStatus pill in hero, and buttons stack vertically
+    // Hero subheadline is disabled by default, eyebrow links to #standort above h1 in teal, 2nd headline line is teal, no LiveStatus pill in hero
     await expect(hero).not.toContainText('Präzise Fades, klare Konturen');
     await expect(hero.locator('a[href$="#oeffnungszeiten"]')).toHaveCount(0);
     const eyebrowLink = hero.locator('a[href="#standort"]', {
-      hasText: 'Bülach · Kasernenstrasse 4',
+      hasText: 'Modern Barber in Bülach',
     });
-    await expect(eyebrowLink).toHaveClass(/text-accent/);
+    await expect(eyebrowLink).toHaveClass(/text-chair-teal/);
     const h1Box = await headline.boundingBox();
     const eyebrowBox = await eyebrowLink.boundingBox();
     expect(h1Box).not.toBeNull();
     expect(eyebrowBox).not.toBeNull();
-    expect(eyebrowBox!.y).toBeGreaterThanOrEqual(h1Box!.y + h1Box!.height - 4);
+    expect(eyebrowBox!.y + eyebrowBox!.height).toBeLessThanOrEqual(h1Box!.y + 4);
     await expect(
       hero.locator('h1 span.text-chair-teal', { hasText: 'Sharp Fades.' })
     ).toBeVisible();
@@ -138,6 +138,32 @@ test.describe('Homepage', () => {
     await expect(page.locator('#preise')).toContainText('35 CHF');
   });
 
+  test('section anchor jump aligns cleanly without double divider gap and highlights active nav link', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const preiseLink = page.locator('#site-header nav a[href$="#preise"]');
+    await preiseLink.click();
+
+    await expect(preiseLink).toHaveAttribute('data-active', 'true');
+
+    await expect(async () => {
+      const metrics = await page.evaluate(() => {
+        const header = document.getElementById('site-header')!;
+        const preise = document.getElementById('preise')!;
+        return {
+          headerBottom: header.getBoundingClientRect().bottom,
+          preiseTop: preise.getBoundingClientRect().top,
+        };
+      });
+      // Section top lands right under header bottom edge so the prior section's bottom border
+      // aligns under the header border instead of showing two close parallel lines.
+      expect(metrics.preiseTop).toBeLessThanOrEqual(metrics.headerBottom + 1.5);
+      expect(metrics.headerBottom - metrics.preiseTop).toBeLessThanOrEqual(4);
+    }).toPass({ timeout: 4000 });
+  });
+
   test('barber 3-photo mini carousel opens gallery drawer cleanly', async ({ page }) => {
     await page.goto('/');
     await page.locator('#barbers').scrollIntoViewIfNeeded();
@@ -180,6 +206,7 @@ test.describe('Booking and parking drawers', () => {
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
     await expect(drawer).toContainText('Nur Barzahlung möglich');
+    await expect(drawer.getByTestId('booking-open-policies')).toBeVisible();
 
     await page.getByRole('button', { name: /schlie(ss|ß)en|close/i }).click();
     await expect(drawer).not.toBeVisible();
@@ -434,7 +461,7 @@ test.describe('Booking and parking drawers', () => {
     releaseSummary();
 
     await expect(heroBadge).toContainText('Termin buchen');
-    await expect(heroBadge).toContainText('Über 10 verfügbar, nächster am');
+    await expect(heroBadge).toContainText('Über 10 verfügbar, nächster:');
     await expect(heroBadge).toContainText('13:30');
     const loadedHeight = (await heroBadge.boundingBox())?.height ?? 0;
     expect(Math.abs(loadedHeight - loadingHeight)).toBeLessThanOrEqual(1);
@@ -467,27 +494,24 @@ test.describe('Booking and parking drawers', () => {
 
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
-    await expect(drawer.locator('h2')).toContainText('Wichtige Hinweise zur Terminbuchung');
-    await expect(drawer).toContainText('Nur Barzahlung möglich');
-    await expect(drawer).not.toContainText('09:00');
-    await expect(drawer).not.toContainText('Ausgewählt');
-
-    const acceptBtn = drawer.getByTestId('booking-accept-policies');
-    await expect(acceptBtn).toBeVisible();
-    await acceptBtn.click();
-
     await expect(drawer.locator('h2')).toContainText('Termin wählen');
-    await expect(drawer).not.toContainText('Nur Barzahlung möglich');
-    await expect(drawer).not.toContainText('freie Termine');
-    await expect(drawer).not.toContainText('Über 10 freie Termine');
-    await expect(drawer.getByTestId('drawer-barber-angelo')).toContainText('13:30');
-    await expect(drawer.getByTestId('drawer-barber-eros')).toContainText('09:00');
+    await expect(drawer).toContainText('Nur Barzahlung möglich');
+    // Direct barber deep-link collapses barber row and shows direct service list (no dropdown)
+    await expect(drawer.locator('#booking-service-select')).toHaveCount(0);
+    await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Eros');
     await expect(
-      drawer.getByTestId('drawer-barber-angelo').locator('[data-chair-accent="teal"]')
-    ).toHaveClass(/bg-chair-teal/);
-    await expect(
-      drawer.getByTestId('drawer-barber-eros').locator('[data-chair-accent="orange"]')
+      drawer.getByTestId('drawer-selected-barber').locator('[data-chair-accent="orange"]')
     ).toHaveClass(/bg-chair-orange/);
+    await expect(drawer.getByTestId('booking-service-picker')).toBeVisible();
+
+    // Selecting service collapses service list and opens calendar + slots
+    await drawer
+      .getByTestId('drawer-service-option')
+      .filter({ hasText: 'Haarschnitt' })
+      .first()
+      .click();
+    await expect(drawer.getByTestId('drawer-selected-service')).toContainText('Haarschnitt');
+    await expect(drawer.getByTestId('booking-service-picker')).toHaveCount(0);
     await expect(drawer.getByRole('button', { name: /10:30/ })).toBeVisible();
 
     await drawer.getByRole('button', { name: /10:30/ }).click();
@@ -505,7 +529,30 @@ test.describe('Booking and parking drawers', () => {
       )
     );
 
-    // Direct service linking from #preise preselects barber & service after policy confirmation
+    // Clicking selected barber row expands barber chooser including "Beliebiger Barber" + portraits
+    await drawer.getByTestId('drawer-selected-barber').click();
+    await expect(drawer.getByTestId('drawer-barber-any')).toContainText('Beliebiger Barber');
+    await expect(drawer.getByTestId('drawer-barber-any')).toContainText('Wer zuerst frei ist');
+    await expect(drawer.getByTestId('drawer-barber-angelo')).toContainText('13:30');
+    await expect(drawer.getByTestId('drawer-barber-eros')).toContainText('09:00');
+    await expect(
+      drawer.getByTestId('drawer-barber-angelo').locator('[data-chair-accent="teal"]')
+    ).toHaveClass(/bg-chair-teal/);
+    await expect(
+      drawer.getByTestId('drawer-barber-eros').locator('[data-chair-accent="orange"]')
+    ).toHaveClass(/bg-chair-orange/);
+    await drawer.getByTestId('drawer-barber-any').click();
+    await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Beliebiger Barber');
+    await drawer
+      .getByTestId('drawer-service-option')
+      .filter({ hasText: 'Haarschnitt' })
+      .first()
+      .click();
+    await expect(
+      drawer.getByTestId('booking-times-section').getByRole('button', { name: /13:30/ })
+    ).toBeVisible();
+
+    // Direct service linking from #preise preselects & collapses both barber & service immediately
     await page.getByRole('button', { name: /schlie(ss|ß)en|close/i }).click();
     await expect(drawer).not.toBeVisible();
 
@@ -519,9 +566,8 @@ test.describe('Booking and parking drawers', () => {
     await serviceRow.click();
 
     await expect(drawer).toBeVisible();
-    await expect(drawer).not.toContainText('Haarschnitt inkl. Vollbart');
-    await drawer.getByTestId('booking-accept-policies').click();
-    await expect(drawer.locator('#booking-service-select')).toContainText(
+    await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Angelo Marena');
+    await expect(drawer.getByTestId('drawer-selected-service')).toContainText(
       'Haarschnitt inkl. Vollbart'
     );
     await expect(drawer.getByTestId('booking-portal-cta')).toHaveAttribute(
@@ -531,9 +577,13 @@ test.describe('Booking and parking drawers', () => {
     // Regular service without inquiryOnEmpty should NOT show the email inquiry button when empty
     await expect(drawer.getByTestId('booking-inquiry-cta')).toHaveCount(0);
 
-    // Selecting an inquiryOnEmpty service (Dauerwelle) with 0 slots reveals the mailto inquiry CTA
-    await drawer.locator('#booking-service-select').click();
-    await page.getByRole('option', { name: /dauerwelle/i }).click();
+    // Click collapsed service row to expand list and pick inquiryOnEmpty service (Dauerwelle)
+    await drawer.getByTestId('drawer-selected-service').click();
+    await drawer
+      .getByTestId('drawer-service-option')
+      .filter({ hasText: /dauerwelle/i })
+      .first()
+      .click();
     const inquiryBtn = drawer.getByTestId('booking-inquiry-cta');
     await expect(inquiryBtn).toBeVisible();
     await expect(inquiryBtn).toContainText('Andere Termine auf Anfrage');
@@ -541,6 +591,202 @@ test.describe('Booking and parking drawers', () => {
       'href',
       /^mailto:marenacutz@gmail\.com\?subject=.*Dauerwelle/
     );
+  });
+
+  test('scrolls mobile iPhone drawer on calendar date select so calendar and times stay visible together', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Zurich' });
+    const [y, m, d] = today.split('-').map(Number);
+    const futureDate1 = new Date(Date.UTC(y, m - 1, d + 2)).toISOString().slice(0, 10);
+    const futureDate2 = new Date(Date.UTC(y, m - 1, d + 3)).toISOString().slice(0, 10);
+
+    await page.route('**/api/booking/summary*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          fetchedAt: new Date().toISOString(),
+          windowDays: 21,
+          totalSlots: 3,
+          nextSlot: {
+            date: futureDate1,
+            startTime: `${futureDate1}T10:00:00+01:00`,
+            time: '10:00',
+            staffId: 'tiewr2m7o653xe55',
+            staffName: 'Angelo Marena',
+            serviceId: 'u7jk5evrqos611wh',
+            serviceName: 'Haarschnitt',
+          },
+          barbers: [
+            {
+              staffId: 'tiewr2m7o653xe55',
+              displayName: 'Angelo Marena',
+              slugHint: 'angelo',
+              defaultServiceId: 'u7jk5evrqos611wh',
+              defaultServiceName: 'Haarschnitt',
+              totalSlots: 2,
+              nextSlot: {
+                date: futureDate1,
+                startTime: `${futureDate1}T10:00:00+01:00`,
+                time: '10:00',
+              },
+            },
+            {
+              staffId: 'kg807exysq8ze1p9',
+              displayName: 'Eros (Erosfadez)',
+              slugHint: 'eros',
+              defaultServiceId: 'p8elzfyucg67fzpy',
+              defaultServiceName: 'Haarschnitt',
+              totalSlots: 1,
+              nextSlot: {
+                date: futureDate2,
+                startTime: `${futureDate2}T11:00:00+01:00`,
+                time: '11:00',
+              },
+            },
+          ],
+        }),
+      })
+    );
+
+    await page.route('**/api/booking/catalog*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          businessId: 'oezm3ma1ibdv58pj',
+          fetchedAt: new Date().toISOString(),
+          staff: [
+            {
+              id: 'tiewr2m7o653xe55',
+              displayName: 'Angelo Marena',
+              slugHint: 'angelo',
+              photoUrl: null,
+              role: 'admin',
+              services: [
+                {
+                  id: 'u7jk5evrqos611wh',
+                  categoryId: '8b4063kss2zt0ucp',
+                  categoryName: 'Herren',
+                  categoryPosition: 1,
+                  name: 'Haarschnitt',
+                  duration: 30,
+                  price: 45,
+                  currency: 'CHF',
+                  hasDescription: false,
+                },
+              ],
+            },
+            {
+              id: 'kg807exysq8ze1p9',
+              displayName: 'Eros (Erosfadez)',
+              slugHint: 'eros',
+              photoUrl: null,
+              role: 'user',
+              services: [
+                {
+                  id: 'p8elzfyucg67fzpy',
+                  categoryId: 'cbt5t3xvq1b90pc6',
+                  categoryName: 'Herren (Eros)',
+                  categoryPosition: 1,
+                  name: 'Haarschnitt',
+                  duration: 30,
+                  price: 35,
+                  currency: 'CHF',
+                  hasDescription: false,
+                },
+              ],
+            },
+          ],
+        }),
+      })
+    );
+
+    await page.route('**/api/booking/availability*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          serviceId: 'u7jk5evrqos611wh',
+          staffId: 'tiewr2m7o653xe55',
+          timeZone: 'Europe/Zurich',
+          startDate: today,
+          endDate: futureDate2,
+          fetchedAt: new Date().toISOString(),
+          totalSlots: 3,
+          nextSlot: {
+            date: futureDate1,
+            startTime: `${futureDate1}T10:00:00+01:00`,
+            time: '10:00',
+          },
+          days: {
+            [futureDate1]: [
+              {
+                startTime: `${futureDate1}T10:00:00+01:00`,
+                time: '10:00',
+                staffId: 'tiewr2m7o653xe55',
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+            ],
+            [futureDate2]: [
+              {
+                startTime: `${futureDate2}T11:00:00+01:00`,
+                time: '11:00',
+                staffId: 'tiewr2m7o653xe55',
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+              {
+                startTime: `${futureDate2}T14:30:00+01:00`,
+                time: '14:30',
+                staffId: 'tiewr2m7o653xe55',
+                durationMinutes: 30,
+                spotsOpen: 1,
+              },
+            ],
+          },
+        }),
+      })
+    );
+
+    await page.goto('/');
+    await page.getByTestId('availability-studio').first().click();
+
+    const drawer = page.getByRole('dialog');
+    await expect(drawer.getByTestId('drawer-barber-any')).toBeVisible();
+    await drawer.getByTestId('drawer-barber-any').click();
+
+    await expect(drawer.getByTestId('booking-service-picker')).toBeVisible();
+    await drawer.getByTestId('drawer-service-option').first().click();
+
+    await expect(drawer.getByTestId('booking-calendar-section')).toBeVisible();
+    const scroller = drawer.locator('[data-drawer-scroll]');
+    const dayCell = drawer.locator(`[data-slot="calendar-day"][data-value="${futureDate2}"]`);
+    await expect(dayCell).toBeVisible();
+    await dayCell.click();
+
+    await expect(drawer.getByRole('button', { name: '14:30' })).toBeVisible();
+    await expect(async () => {
+      const state = await scroller.evaluate((el) => {
+        const cal = el.querySelector('[data-testid="booking-calendar-section"]')!;
+        const times = el.querySelector('[data-testid="booking-times-section"]')!;
+        const sr = el.getBoundingClientRect();
+        const cr = cal.getBoundingClientRect();
+        const tr = times.getBoundingClientRect();
+        return {
+          scrollTop: el.scrollTop,
+          calendarVisible: cr.bottom > sr.top && cr.top < sr.bottom,
+          timesVisible: tr.top < sr.bottom - 20 && tr.bottom > sr.top,
+        };
+      });
+      expect(state.scrollTop).toBeGreaterThan(0);
+      expect(state.calendarVisible).toBe(true);
+      expect(state.timesVisible).toBe(true);
+    }).toPass({ timeout: 4000 });
   });
 
   test('completes direct booking for new customers, OTP booking for returning customers, and offers prefilled backup on error', async ({
@@ -773,10 +1019,11 @@ test.describe('Booking and parking drawers', () => {
 
     await page.goto('/');
 
-    // 1) New customer direct booking
+    // 1) New customer direct booking (opens directly on barber chooser -> select barber -> select service -> calendar)
     await page.getByTestId('availability-studio').first().click();
     const drawer = page.getByRole('dialog');
-    await drawer.getByTestId('booking-accept-policies').click();
+    await drawer.getByTestId('drawer-barber-angelo').click();
+    await drawer.getByTestId('drawer-service-option').filter({ hasText: 'Haarschnitt' }).click();
     await drawer.getByTestId('booking-continue-checkout').click();
 
     await expect(drawer.locator('h2')).toHaveText('Deine Angaben');
@@ -798,7 +1045,8 @@ test.describe('Booking and parking drawers', () => {
 
     // 2) Returning customer OTP booking
     await page.getByTestId('availability-studio').first().click();
-    await drawer.getByTestId('booking-accept-policies').click();
+    await drawer.getByTestId('drawer-barber-angelo').click();
+    await drawer.getByTestId('drawer-service-option').filter({ hasText: 'Haarschnitt' }).click();
     await drawer.getByTestId('booking-continue-checkout').click();
 
     await drawer.getByTestId('booking-input-email').fill('returning@example.ch');
@@ -823,7 +1071,8 @@ test.describe('Booking and parking drawers', () => {
     // 2b) Upfront "Schon Kunde?" login with Swiss local phone number (without +41)
     authCalls.length = 0;
     await page.getByTestId('availability-studio').first().click();
-    await drawer.getByTestId('booking-accept-policies').click();
+    await drawer.getByTestId('drawer-barber-angelo').click();
+    await drawer.getByTestId('drawer-service-option').filter({ hasText: 'Haarschnitt' }).click();
     await drawer.getByTestId('booking-continue-checkout').click();
 
     await drawer.getByTestId('booking-otp-logout').click();
@@ -858,7 +1107,8 @@ test.describe('Booking and parking drawers', () => {
     // 3) Upstream error offers prefilled localsearch backup CTA
     bookingMode = 'error';
     await page.getByTestId('availability-studio').first().click();
-    await drawer.getByTestId('booking-accept-policies').click();
+    await drawer.getByTestId('drawer-barber-angelo').click();
+    await drawer.getByTestId('drawer-service-option').filter({ hasText: 'Haarschnitt' }).click();
     await drawer.getByTestId('booking-continue-checkout').click();
 
     await drawer.getByTestId('booking-input-email').fill('backup@example.ch');
@@ -936,6 +1186,19 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(html).toHaveAttribute('data-font', 'gantari');
     await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
 
+    // Switch font in default Pale Dark mode first to ensure [data-theme="pale"][data-mode="dark"] does not override font CSS variables
+    await page.getByTestId('font-switcher').scrollIntoViewIfNeeded();
+    await page.getByTestId('font-switcher').click();
+    await page.getByTestId('font-option-space-grotesk').click();
+    await expect(html).toHaveAttribute('data-font', 'space-grotesk');
+    await expect(page.locator('head link[data-font-sheet="space-grotesk"]')).toHaveCount(1);
+    const bodyFontInPale = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+    const headingFontInPale = await page.evaluate(
+      () => getComputedStyle(document.querySelector('h1')!).fontFamily
+    );
+    expect(bodyFontInPale).toContain('Space Grotesk');
+    expect(headingFontInPale).toContain('Space Grotesk');
+
     const studioBtn = page.getByTestId('theme-option-studio');
     await studioBtn.scrollIntoViewIfNeeded();
     await studioBtn.click();
@@ -948,6 +1211,8 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await page.getByTestId('font-option-overpass').click();
     await expect(html).toHaveAttribute('data-font', 'overpass');
     await expect(page.locator('head link[data-font-sheet="overpass"]')).toHaveCount(1);
+    const overpassBodyFont = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+    expect(overpassBodyFont).toContain('Overpass');
 
     await page.reload();
     await expect(html).toHaveAttribute('data-theme', 'studio');

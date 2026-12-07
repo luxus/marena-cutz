@@ -94,3 +94,132 @@ export function initScrollReveals(): void {
     { once: true }
   );
 }
+
+const TRACKED_SECTION_IDS = ['preise', 'barbers', 'cuts', 'ueber', 'standort'] as const;
+
+export function initSectionNavigation(): void {
+  const sections = TRACKED_SECTION_IDS.map((id) => document.getElementById(id)).filter(
+    (el): el is HTMLElement => Boolean(el)
+  );
+  if (!sections.length) return;
+
+  const navLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>(
+      '#site-header nav a[href*="#"], nav[data-mobile-dock] a[href*="#"]'
+    )
+  );
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let activeId = '';
+
+  const setActive = (nextId: string) => {
+    if (activeId === nextId) return;
+    activeId = nextId;
+    for (const link of navLinks) {
+      const hashIdx = link.href.indexOf('#');
+      const linkHash = hashIdx >= 0 ? link.href.slice(hashIdx + 1) : '';
+      const isMatch = Boolean(nextId) && linkHash === nextId;
+      if (isMatch) {
+        link.dataset.active = 'true';
+        link.setAttribute('aria-current', 'location');
+      } else {
+        delete link.dataset.active;
+        link.removeAttribute('aria-current');
+      }
+    }
+  };
+
+  const revealSectionImmediately = (section: HTMLElement) => {
+    const innerReveals = section.querySelectorAll<HTMLElement>('.scroll-reveal');
+    innerReveals.forEach((el) => {
+      el.classList.remove('reveal-prep');
+      el.classList.add('in-view');
+    });
+  };
+
+  const triggerArrivePulse = (section: HTMLElement) => {
+    if (reducedMotion) return;
+    const container = section.firstElementChild as HTMLElement | null;
+    if (!container) return;
+    container.classList.remove('section-anchor-arrive');
+    void container.offsetWidth;
+    container.classList.add('section-anchor-arrive');
+    container.addEventListener(
+      'animationend',
+      () => {
+        container.classList.remove('section-anchor-arrive');
+      },
+      { once: true }
+    );
+  };
+
+  const updateActiveByScroll = () => {
+    if (window.scrollY < 160) {
+      setActive('');
+      return;
+    }
+    const headerHeight =
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) ||
+      71;
+    const probeY = headerHeight + 36;
+
+    let current = '';
+    for (const section of sections) {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= probeY && rect.bottom > probeY) {
+        current = section.id;
+        break;
+      }
+      if (rect.top <= probeY) {
+        current = section.id;
+      }
+    }
+    setActive(current);
+  };
+
+  let scrollTicking = false;
+  const onScroll = () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        scrollTicking = false;
+        updateActiveByScroll();
+      });
+    }
+  };
+
+  const onAnchorClick = (event: MouseEvent) => {
+    const target = event.target as HTMLElement | null;
+    const anchor = target?.closest<HTMLAnchorElement>('a[href*="#"]');
+    if (!anchor) return;
+    let targetUrl: URL;
+    try {
+      targetUrl = new URL(anchor.href, window.location.href);
+    } catch {
+      return;
+    }
+    if (targetUrl.pathname !== window.location.pathname || !targetUrl.hash) return;
+    const id = targetUrl.hash.slice(1);
+    const section = document.getElementById(id);
+    if (!section) return;
+
+    revealSectionImmediately(section);
+    if ((TRACKED_SECTION_IDS as readonly string[]).includes(id)) {
+      setActive(id);
+    }
+    triggerArrivePulse(section);
+  };
+
+  updateActiveByScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('click', onAnchorClick);
+
+  window.addEventListener(
+    'beforeunload',
+    () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('click', onAnchorClick);
+    },
+    { once: true }
+  );
+}

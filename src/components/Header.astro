@@ -81,6 +81,13 @@ const homeHref = localePath(locale, '/');
 <script>
   const header = document.getElementById('site-header');
   if (header) {
+    const syncHeaderHeight = () => {
+      const height = Math.round(header.getBoundingClientRect().height);
+      if (height > 0) {
+        document.documentElement.style.setProperty('--header-height', `${height}px`);
+      }
+    };
+
     const update = () => {
       if (window.scrollY > 24) {
         header.classList.add('header-scrolled');
@@ -90,7 +97,14 @@ const homeHref = localePath(locale, '/');
         header.classList.remove('header-scrolled');
       }
     };
+
+    syncHeaderHeight();
     update();
     window.addEventListener('scroll', update, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(syncHeaderHeight).observe(header);
+    } else {
+      window.addEventListener('resize', syncHeaderHeight, { passive: true });
+    }
   }
 </script>
