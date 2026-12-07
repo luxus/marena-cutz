@@ -5,6 +5,7 @@ import {
   normalizeChairAccent,
   reconcileBarberServicesWithSynced,
   resolveHeroImages,
+  resolveImage,
   stripLocalePrefix,
   type InquiryTargetBarberInput,
 } from '../cms-helpers';
@@ -40,8 +41,11 @@ describe('cms helpers', () => {
     expect(dualUpload.darkImage.src).toBe('https://cdn.example/dark-hero.jpg');
 
     const noUpload = resolveHeroImages(null, 'Marena Cutz', 'Fallback Alt');
-    expect(noUpload.lightImage.src).toBe('/images/about-salon-hero.png');
-    expect(noUpload.darkImage.src).toBe('/images/salon-hero-new.png');
+    expect(noUpload.lightImage.src).toBe('/images/about-salon-hero.webp');
+    expect(noUpload.darkImage.src).toBe('/images/salon-hero-new.webp');
+
+    const legacyImg = resolveImage(null, '/images/angelo.jpg', 'Angelo');
+    expect(legacyImg.src).toBe('/images/angelo.webp');
   });
 
   it('scopes inquiry_on_empty service targets per barber without cross-barber leakage', () => {

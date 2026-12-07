@@ -1,24 +1,24 @@
 {
   "name": "Angelo",
   "position": "Master Barber",
-  "image": "/images/angelo.jpg",
+  "image": "/images/angelo.webp",
   "order": 1,
   "about": "Mit jahrelanger Erfahrung und dem Auge fürs Detail sorgt Angelo für präzise Schnitte und perfekte Fades. Ein Master Barber, der sein Handwerk versteht.",
   "gallery": [
     {
-      "image": "/images/instagram-dxjdicbjld0-browser.jpg",
+      "image": "/images/instagram-dxjdicbjld0-browser.webp",
       "caption": "Clean Crop Fade"
     },
     {
-      "image": "/images/tiktok-7559314663998278934.jpg",
+      "image": "/images/tiktok-7559314663998278934.webp",
       "caption": "Sharp Taper Fade"
     },
     {
-      "image": "/images/tiktok-7573325880508927254.jpg",
+      "image": "/images/tiktok-7573325880508927254.webp",
       "caption": "Blonde Strähnen & Taper"
     },
     {
-      "image": "/images/instagram-dxbxnz7jefd-browser.jpg",
+      "image": "/images/instagram-dxbxnz7jefd-browser.webp",
       "caption": "Dauerwelle & Texture Cut"
     }
   ],

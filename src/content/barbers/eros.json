@@ -1,24 +1,24 @@
 {
   "name": "Eros",
   "position": "Barber",
-  "image": "/images/eros.jpg",
+  "image": "/images/eros.webp",
   "order": 2,
   "about": "Eros bringt frische Energie und moderne Technik in jeden Cut. Spezialisiert auf präzise Haarschnitte und stylische Looks.",
   "gallery": [
     {
-      "image": "/images/instagram-dxwhmimrpk-browser.jpg",
+      "image": "/images/instagram-dxwhmimrpk-browser.webp",
       "caption": "Textured Cut & Styling"
     },
     {
-      "image": "/images/tiktok-7592735864283827478.jpg",
+      "image": "/images/tiktok-7592735864283827478.webp",
       "caption": "Textured Flow & Scissor Cut"
     },
     {
-      "image": "/images/instagram-dxbxnz7jefd-browser.jpg",
+      "image": "/images/instagram-dxbxnz7jefd-browser.webp",
       "caption": "Dauerwelle Styling"
     },
     {
-      "image": "/images/tiktok-7559314663998278934.jpg",
+      "image": "/images/tiktok-7559314663998278934.webp",
       "caption": "Fade & Konturen"
     }
   ],

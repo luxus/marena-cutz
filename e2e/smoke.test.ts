@@ -941,7 +941,9 @@ test.describe('Booking and parking drawers', () => {
     );
 
     await page.goto('/');
-    await page.getByTestId('availability-studio').first().click();
+    const studioHeroCta = page.getByTestId('availability-studio').first();
+    await expect(studioHeroCta.getByTestId('hero-availability-line')).toBeVisible();
+    await studioHeroCta.click();
 
     const drawer = page.getByRole('dialog');
     await expect(drawer.getByTestId('drawer-barber-any')).toBeVisible();
@@ -1222,7 +1224,9 @@ test.describe('Booking and parking drawers', () => {
     await page.goto('/');
 
     // 1) New customer direct booking (opens directly on barber chooser -> select barber -> select service -> calendar)
-    await page.getByTestId('availability-studio').first().click();
+    const studioHeroCta = page.getByTestId('availability-studio').first();
+    await expect(studioHeroCta.getByTestId('hero-availability-line')).toBeVisible();
+    await studioHeroCta.click();
     const drawer = page.getByRole('dialog');
     await drawer.getByTestId('drawer-barber-angelo').click();
     await drawer.getByTestId('drawer-service-option').filter({ hasText: 'Haarschnitt' }).click();
@@ -1342,12 +1346,19 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(html).toHaveAttribute('data-font', 'metropolis');
     await expect(html).toHaveAttribute('data-logo-accent', 'orange');
     await expect(html).toHaveClass(/dark/);
+    await expect(page.locator('head link[href*="cdn.jsdelivr.net"]')).toHaveCount(0);
+    await expect(
+      page.locator('head link[rel="preload"][href="/fonts/metropolis-latin-400-normal.woff2"]')
+    ).toHaveCount(1);
+    await expect(
+      page.locator('head link[rel="preload"][as="image"][href="/images/salon-hero-new.webp"]')
+    ).toHaveCount(1);
 
     const darkImg = page.locator('#hero img.hero-img--dark, #hero img.emdash-image--dark');
     const lightImg = page.locator('#hero img.hero-img--light, #hero img.emdash-image--light');
     await expect(darkImg).toBeVisible();
     await expect(lightImg).toBeHidden();
-    await expect(darkImg).toHaveAttribute('src', /salon-hero-new\.png/);
+    await expect(darkImg).toHaveAttribute('src', /salon-hero-new\.webp/);
 
     const toggleBtn = page.locator('footer').getByRole('button', { name: /hellmodus|light mode/i });
     await expect(
@@ -1362,7 +1373,7 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(html).toHaveClass(/light/);
     await expect(lightImg).toBeVisible();
     await expect(darkImg).toBeHidden();
-    await expect(lightImg).toHaveAttribute('src', /about-salon-hero\.png/);
+    await expect(lightImg).toHaveAttribute('src', /about-salon-hero\.webp/);
 
     const cookies = await page.context().cookies();
     expect(cookies.find((c) => c.name === 'theme')?.value).toBe('light');

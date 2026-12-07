@@ -203,7 +203,7 @@ const tiktokHandle = settings.tiktokUrl.match(/@[A-Za-z0-9._-]+/)?.[0] ?? '@mare
   <StickyMobileNav locale={locale} />
 
   <BookingDrawer
-    client:idle
+    client:load
     locale={locale}
     bookingUrl={settings.bookingUrl}
     contactEmail={settings.email}

@@ -218,7 +218,7 @@ const DEFAULT_SOCIAL_POSTS: ReadonlyArray<{
     title: 'Clean Crop Fade — Instagram Cut',
     platform: 'Instagram',
     permalink: 'https://www.instagram.com/p/DXjDIcbjLd0/',
-    fallbackImage: '/images/instagram-dxjdicbjld0-browser.jpg',
+    fallbackImage: '/images/instagram-dxjdicbjld0-browser.webp',
     order: 1,
     featured: true,
   },
@@ -226,7 +226,7 @@ const DEFAULT_SOCIAL_POSTS: ReadonlyArray<{
     title: 'Sharp Taper Fade — TikTok Clip',
     platform: 'TikTok',
     permalink: 'https://www.tiktok.com/@marenacutz/video/7559314663998278934',
-    fallbackImage: '/images/tiktok-7559314663998278934.jpg',
+    fallbackImage: '/images/tiktok-7559314663998278934.webp',
     order: 2,
     featured: false,
   },
@@ -234,7 +234,7 @@ const DEFAULT_SOCIAL_POSTS: ReadonlyArray<{
     title: 'Textured Cut & Styling — Instagram Reel',
     platform: 'Instagram',
     permalink: 'https://www.instagram.com/reel/DXw-HmiMrPk/',
-    fallbackImage: '/images/instagram-dxwhmimrpk-browser.jpg',
+    fallbackImage: '/images/instagram-dxwhmimrpk-browser.webp',
     order: 3,
     featured: false,
   },
@@ -242,7 +242,7 @@ const DEFAULT_SOCIAL_POSTS: ReadonlyArray<{
     title: 'Blonde Strähnen & Taper — TikTok Clip',
     platform: 'TikTok',
     permalink: 'https://www.tiktok.com/@marenacutz/video/7573325880508927254',
-    fallbackImage: '/images/tiktok-7573325880508927254.jpg',
+    fallbackImage: '/images/tiktok-7573325880508927254.webp',
     order: 4,
     featured: false,
   },
@@ -250,7 +250,7 @@ const DEFAULT_SOCIAL_POSTS: ReadonlyArray<{
     title: 'Dauerwelle Inspiration — Instagram Reel',
     platform: 'Instagram',
     permalink: 'https://www.instagram.com/reel/DXBxNZ7jEFD/',
-    fallbackImage: '/images/instagram-dxbxnz7jefd-browser.jpg',
+    fallbackImage: '/images/instagram-dxbxnz7jefd-browser.webp',
     order: 5,
     featured: false,
   },
@@ -258,7 +258,7 @@ const DEFAULT_SOCIAL_POSTS: ReadonlyArray<{
     title: 'Textured Flow & Scissor Cut — TikTok Clip',
     platform: 'TikTok',
     permalink: 'https://www.tiktok.com/@marenacutz/video/7592735864283827478',
-    fallbackImage: '/images/tiktok-7592735864283827478.jpg',
+    fallbackImage: '/images/tiktok-7592735864283827478.webp',
     order: 6,
     featured: false,
   },
@@ -613,7 +613,7 @@ export async function loadSiteData(
           chairAccent: inferChairAccent(b.name, b.order || idx + 1),
           order: b.order || idx + 1,
           bio: tr?.barberBios[slug] ?? b.about ?? '',
-          image: resolveImage(null, b.image || '/images/angelo.jpg', b.name, getPublicMediaUrl),
+          image: resolveImage(null, b.image || '/images/angelo.webp', b.name, getPublicMediaUrl),
           gallery: fallbackGalleryBySlug.get(slug) ?? [],
           services: (b.services || []).map((svc) => ({
             serviceId: svc.serviceId,
@@ -682,8 +682,8 @@ export async function loadSiteData(
               const fallbackImg =
                 d.fallback_image ||
                 (bareSlug.includes('eros') || nameSlug.includes('eros')
-                  ? '/images/eros.jpg'
-                  : '/images/angelo.jpg');
+                  ? '/images/eros.webp'
+                  : '/images/angelo.webp');
               const localGalleryFallback =
                 fallbackGalleryBySlug.get(bareSlug) ?? fallbackGalleryBySlug.get(nameSlug) ?? [];
               return {
@@ -844,13 +844,13 @@ export async function loadSiteData(
         transit: cfg?.parking_transit || tr?.parkingTransit || DEFAULT_SITE_DEFAULTS.parkingTransit,
         image: resolveImage(
           cfg?.parking_image,
-          '/images/parkplatz.jpg',
+          '/images/parkplatz.webp',
           'Parkplatz vor dem Gebäude an der Kasernenstrasse 4',
           getPublicMediaUrl
         ),
         mapImage: resolveImage(
           cfg?.location_map_image,
-          '/images/location-map.jpg',
+          '/images/location-map.webp',
           `Standortkarte von ${studioName} in Bülach`,
           getPublicMediaUrl
         ),
@@ -935,13 +935,13 @@ export async function loadSiteData(
         transit: tr?.parkingTransit ?? DEFAULT_SITE_DEFAULTS.parkingTransit,
         image: resolveImage(
           null,
-          '/images/parkplatz.jpg',
+          '/images/parkplatz.webp',
           'Parkplatz vor dem Gebäude an der Kasernenstrasse 4',
           getPublicMediaUrl
         ),
         mapImage: resolveImage(
           null,
-          '/images/location-map.jpg',
+          '/images/location-map.webp',
           `Standortkarte von ${DEFAULT_SITE_DEFAULTS.name} in Bülach`,
           getPublicMediaUrl
         ),

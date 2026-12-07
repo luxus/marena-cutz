@@ -98,36 +98,48 @@ export function isValidImageValue(
   return Boolean(val && typeof val === 'object' && (val.src || val.id));
 }
 
+export function normalizeLocalFallbackSrc(src: string): string {
+  if (
+    src.startsWith('/images/') &&
+    !/\/og-hero\.jpe?g$/i.test(src) &&
+    /\.(?:png|jpe?g)$/i.test(src)
+  ) {
+    return src.replace(/\.(?:png|jpe?g)$/i, '.webp');
+  }
+  return src;
+}
+
 export function resolveImage(
   cmsImage: EmDashImageValue | null | undefined,
   fallbackSrc: string,
   fallbackAlt: string,
   getPublicMediaUrl?: (storageKey: string) => string
 ): ResolvedImageRef {
+  const safeFallback = normalizeLocalFallbackSrc(fallbackSrc);
   if (isValidImageValue(cmsImage)) {
     const storageKey =
       typeof cmsImage.meta?.storageKey === 'string' ? cmsImage.meta.storageKey : undefined;
     const resolvedSrc =
       cmsImage.src ||
       (storageKey && getPublicMediaUrl ? getPublicMediaUrl(storageKey) : undefined) ||
-      (cmsImage.id ? `/_emdash/api/media/file/${cmsImage.id}` : fallbackSrc);
+      (cmsImage.id ? `/_emdash/api/media/file/${cmsImage.id}` : safeFallback);
 
     return {
-      src: resolvedSrc || fallbackSrc,
+      src: normalizeLocalFallbackSrc(resolvedSrc || safeFallback),
       alt: cmsImage.alt || fallbackAlt,
       cmsImage,
     };
   }
 
   return {
-    src: fallbackSrc,
+    src: safeFallback,
     alt: fallbackAlt,
     cmsImage: null,
   };
 }
 
-export const DARK_HERO_FALLBACK = '/images/salon-hero-new.png';
-export const LIGHT_HERO_FALLBACK = '/images/about-salon-hero.png';
+export const DARK_HERO_FALLBACK = '/images/salon-hero-new.webp';
+export const LIGHT_HERO_FALLBACK = '/images/about-salon-hero.webp';
 
 export function resolveHeroImages(
   rawHeroImg: EmDashImageValue | null | undefined,
@@ -170,13 +182,13 @@ export function normalizeChairAccent(
 export function inferServiceFallbackImage(canonicalName: string): string {
   const lower = canonicalName.toLowerCase();
   if (lower.includes('dauerwelle') || lower.includes('perm')) {
-    return '/images/instagram-dxbxnz7jefd-browser.jpg';
+    return '/images/instagram-dxbxnz7jefd-browser.webp';
   }
   if (lower.includes('blond') || lower.includes('strähnen')) {
-    return '/images/tiktok-7573325880508927254.jpg';
+    return '/images/tiktok-7573325880508927254.webp';
   }
   if (lower.includes('bart') || lower.includes('beard')) {
-    return '/images/instagram-dxjdicbjld0-browser.jpg';
+    return '/images/instagram-dxjdicbjld0-browser.webp';
   }
   if (
     lower.includes('15') ||
@@ -185,9 +197,9 @@ export function inferServiceFallbackImage(canonicalName: string): string {
     lower.includes('15 ans') ||
     lower.includes('15 anni')
   ) {
-    return '/images/tiktok-7592735864283827478.jpg';
+    return '/images/tiktok-7592735864283827478.webp';
   }
-  return '/images/tiktok-7559314663998278934.jpg';
+  return '/images/tiktok-7559314663998278934.webp';
 }
 
 export interface MergedPriceBarber {

@@ -50,11 +50,14 @@ const {
 const ui = getUiStrings(locale);
 const siteUrl = Astro.site?.origin ?? 'https://marenacutz.ch';
 const heroDarkSrc = siteData?.hero.darkImage.src;
+const heroPreloadSrc = heroDarkSrc && heroDarkSrc.endsWith('.webp') ? heroDarkSrc : null;
 const ogImage = heroDarkSrc
   ? heroDarkSrc.startsWith('http')
     ? heroDarkSrc
-    : `${siteUrl}${heroDarkSrc}`
-  : `${siteUrl}/images/salon-hero-new.png`;
+    : heroDarkSrc.endsWith('.webp')
+      ? `${siteUrl}/images/og-hero.jpg`
+      : `${siteUrl}${heroDarkSrc}`
+  : `${siteUrl}/images/og-hero.jpg`;
 const htmlLang = LOCALE_HTML_LANG[locale] ?? 'de-CH';
 const canonicalUrl = is404 ? undefined : `${siteUrl}${Astro.url.pathname}`;
 
@@ -66,12 +69,6 @@ const prefInitScript = preferencesScript([
   fontPreference,
   logoAccentPreference,
 ]);
-const metropolisFontUrls = [
-  'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/300.css',
-  'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/400.css',
-  'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/500.css',
-  'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/600.css',
-];
 
 const ogLocaleMap: Record<SiteLocale, string> = {
   de: 'de_CH',
@@ -203,35 +200,24 @@ const localBusinessJsonLd =
       </>
     )}
 
-    <!-- Font: Metropolis (300 Light Display + 400/500/600 Body & Tabular Numerals) -->
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    {metropolisFontUrls.map((href) => (
-      <link rel="stylesheet" href={href} media="print" data-default-font="metropolis" />
-    ))}
-    <script is:inline>
-      (function () {
-        const links = document.querySelectorAll('link[data-default-font="metropolis"]');
-        for (let i = 0; i < links.length; i++) {
-          const el = links[i];
-          if (el.sheet) {
-            el.media = 'all';
-          } else {
-            el.addEventListener(
-              'load',
-              function () {
-                el.media = 'all';
-              },
-              { once: true }
-            );
-          }
-        }
-      })();
-    </script>
-    <noscript>
-      {metropolisFontUrls.map((href) => (
-        <link rel="stylesheet" href={href} />
-      ))}
-    </noscript>
+    <!-- Self-hosted Metropolis fonts + LCP hero image preload -->
+    <link
+      rel="preload"
+      href="/fonts/metropolis-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/metropolis-latin-500-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {heroPreloadSrc && (
+      <link rel="preload" as="image" href={heroPreloadSrc} type="image/webp" fetchpriority="high" />
+    )}
 
     <!-- Supplementary OG tags not emitted by EmDashHead -->
     <meta property="og:locale" content={ogLocaleMap[locale] ?? 'de_CH'} />

@@ -485,7 +485,7 @@
           "staff_id": "tiewr2m7o653xe55",
           "sort_order": 1,
           "bio": "Mit jahrelanger Erfahrung und dem Auge fürs Detail sorgt Angelo für präzise Schnitte und perfekte Fades. Ein Master Barber, der sein Handwerk versteht.",
-          "fallback_image": "/images/angelo.jpg",
+          "fallback_image": "/images/angelo.webp",
           "services": [
             {
               "service_id": "u7jk5evrqos611wh",
@@ -562,7 +562,7 @@
           "staff_id": "tiewr2m7o653xe55",
           "sort_order": 1,
           "bio": "With years of experience and an eye for detail, Angelo delivers sharp cuts and seamless fades. A Master Barber dedicated to his craft.",
-          "fallback_image": "/images/angelo.jpg",
+          "fallback_image": "/images/angelo.webp",
           "services": [
             {
               "service_id": "u7jk5evrqos611wh",
@@ -639,7 +639,7 @@
           "staff_id": "tiewr2m7o653xe55",
           "sort_order": 1,
           "bio": "Fort d’une longue expérience et d’un grand sens du détail, Angelo réalise des coupes nettes et des dégradés impeccables.",
-          "fallback_image": "/images/angelo.jpg",
+          "fallback_image": "/images/angelo.webp",
           "services": [
             {
               "service_id": "u7jk5evrqos611wh",
@@ -716,7 +716,7 @@
           "staff_id": "tiewr2m7o653xe55",
           "sort_order": 1,
           "bio": "Con anni di esperienza e massima attenzione ai dettagli, Angelo garantisce tagli precisi e sfumature perfette.",
-          "fallback_image": "/images/angelo.jpg",
+          "fallback_image": "/images/angelo.webp",
           "services": [
             {
               "service_id": "u7jk5evrqos611wh",
@@ -792,7 +792,7 @@
           "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros bringt frische Energie und moderne Technik in jeden Cut. Spezialisiert auf präzise Haarschnitte und stylische Looks.",
-          "fallback_image": "/images/eros.jpg",
+          "fallback_image": "/images/eros.webp",
           "services": [
             {
               "service_id": "tkpywc2fapektoxz",
@@ -839,7 +839,7 @@
           "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros brings fresh energy and modern technique to every session. Specialized in clean haircuts and sharp contemporary styles.",
-          "fallback_image": "/images/eros.jpg",
+          "fallback_image": "/images/eros.webp",
           "services": [
             {
               "service_id": "tkpywc2fapektoxz",
@@ -886,7 +886,7 @@
           "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros apporte une énergie fraîche et des techniques modernes à chaque coupe. Spécialiste des looks actuels.",
-          "fallback_image": "/images/eros.jpg",
+          "fallback_image": "/images/eros.webp",
           "services": [
             {
               "service_id": "tkpywc2fapektoxz",
@@ -933,7 +933,7 @@
           "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros porta energia fresca e tecniche moderne in ogni sessione, specializzato in look contemporanei e tagli curati.",
-          "fallback_image": "/images/eros.jpg",
+          "fallback_image": "/images/eros.webp",
           "services": [
             {
               "service_id": "tkpywc2fapektoxz",
@@ -978,7 +978,7 @@
           "chair_accent": "pink",
           "sort_order": 3,
           "bio": "Sean ist ein leidenschaftlicher Barber, der sich auf saubere Übergänge und moderne Stylings spezialisiert hat.",
-          "fallback_image": "/images/sean.jpg",
+          "fallback_image": "/images/sean.webp",
           "services": [
             { "name": "Haarschnitt", "duration": "45 min", "price": "25 CHF", "featured": true },
             {
@@ -1001,7 +1001,7 @@
           "title": "Clean Crop Fade · Instagram Cut",
           "platform": "Instagram",
           "permalink": "https://www.instagram.com/p/DXjDIcbjLd0/",
-          "fallback_image": "/images/instagram-dxjdicbjld0-browser.jpg",
+          "fallback_image": "/images/instagram-dxjdicbjld0-browser.webp",
           "sort_order": 1,
           "featured": true
         }
@@ -1015,7 +1015,7 @@
           "title": "Sharp Taper Fade · TikTok Clip",
           "platform": "TikTok",
           "permalink": "https://www.tiktok.com/@marenacutz/video/7559314663998278934",
-          "fallback_image": "/images/tiktok-7559314663998278934.jpg",
+          "fallback_image": "/images/tiktok-7559314663998278934.webp",
           "sort_order": 2,
           "featured": false
         }
@@ -1029,7 +1029,7 @@
           "title": "Textured Cut & Styling · Instagram Reel",
           "platform": "Instagram",
           "permalink": "https://www.instagram.com/reel/DXw-HmiMrPk/",
-          "fallback_image": "/images/instagram-dxwhmimrpk-browser.jpg",
+          "fallback_image": "/images/instagram-dxwhmimrpk-browser.webp",
           "sort_order": 3,
           "featured": false
         }
@@ -1043,7 +1043,7 @@
           "title": "Blonde Strähnen & Taper · TikTok Clip",
           "platform": "TikTok",
           "permalink": "https://www.tiktok.com/@marenacutz/video/7573325880508927254",
-          "fallback_image": "/images/tiktok-7573325880508927254.jpg",
+          "fallback_image": "/images/tiktok-7573325880508927254.webp",
           "sort_order": 4,
           "featured": false
         }
@@ -1057,7 +1057,7 @@
           "title": "Dauerwelle Inspiration · Instagram Reel",
           "platform": "Instagram",
           "permalink": "https://www.instagram.com/reel/DXBxNZ7jEFD/",
-          "fallback_image": "/images/instagram-dxbxnz7jefd-browser.jpg",
+          "fallback_image": "/images/instagram-dxbxnz7jefd-browser.webp",
           "sort_order": 5,
           "featured": false
         }
@@ -1071,7 +1071,7 @@
           "title": "Textured Flow & Scissor Cut · TikTok Clip",
           "platform": "TikTok",
           "permalink": "https://www.tiktok.com/@marenacutz/video/7592735864283827478",
-          "fallback_image": "/images/tiktok-7592735864283827478.jpg",
+          "fallback_image": "/images/tiktok-7592735864283827478.webp",
           "sort_order": 6,
           "featured": false
         }
