@@ -8,35 +8,12 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: 'Open Sauce One';
+  font-family: 'Hubot Sans';
+  src: url('/fonts/Hubot-Sans.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
   font-style: normal;
   font-display: swap;
-  font-weight: 300;
-  src: url('/fonts/open-sauce-one-latin-300-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Open Sauce One';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/open-sauce-one-latin-400-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Open Sauce One';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url('/fonts/open-sauce-one-latin-500-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Open Sauce One';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url('/fonts/open-sauce-one-latin-600-normal.woff2') format('woff2');
 }
 
 @custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
@@ -67,8 +44,8 @@
    Theme Tokens: Pale Dark (Default) & Light, plus Studio Obsidian & Paper
    -------------------------------------------------------------------------- */
 :root {
-  --font-display: 'Open Sauce One', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Open Sauce One', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Hubot Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Hubot Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display-weight: 500;
   --font-heading-weight: 300;
   --header-height: 60px;
@@ -241,6 +218,13 @@ html,
     rgba(245, 243, 240, 0.2) 82%,
     transparent 100%
   );
+}
+
+html[data-font="hubot-sans"] {
+  --font-display: 'Hubot Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Hubot Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display-weight: 500;
+  --font-heading-weight: 300;
 }
 
 html[data-font="space-grotesk"] {
@@ -534,7 +518,7 @@ html[data-logo-accent="orange"] {
   position: relative;
   display: inline-flex;
   align-items: center;
-  aspect-ratio: 2676 / 448;
+  aspect-ratio: 1024 / 149;
   line-height: 0;
 }
 
@@ -544,14 +528,14 @@ html[data-logo-accent="orange"] {
   height: 100%;
   max-width: 100%;
   object-fit: fill;
-  clip-path: inset(0 0 30% 0);
+  clip-path: inset(0 0 34.5% 0);
 }
 
 .brand-logo__sub {
   pointer-events: none;
   position: absolute;
   inset: 0;
-  clip-path: inset(70% 0 0 0);
+  clip-path: inset(65.5% 0 0 0);
   background-color: var(--logo-sub-color, var(--color-chair-teal));
   -webkit-mask-image: url('/images/logo.webp');
   mask-image: url('/images/logo.webp');

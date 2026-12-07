@@ -25,7 +25,7 @@ test.describe('Homepage', () => {
     await expect(hero).not.toContainText('Präzise Fades, klare Konturen');
     await expect(hero.locator('a[href$="#oeffnungszeiten"]')).toHaveCount(0);
     const eyebrowLink = hero.locator('a[href="#standort"]', {
-      hasText: 'Modern Barbers in Bülach',
+      hasText: 'Bülach · Kasernenstrasse 4',
     });
     await expect(eyebrowLink).toHaveClass(/text-chair-orange/);
     const h1Box = await headline.boundingBox();
@@ -1359,12 +1359,12 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-theme', 'pale');
     await expect(html).toHaveAttribute('data-mode', 'dark');
-    await expect(html).toHaveAttribute('data-font', 'open-sauce-one');
+    await expect(html).toHaveAttribute('data-font', 'hubot-sans');
     await expect(html).toHaveAttribute('data-logo-accent', 'orange');
     await expect(html).toHaveClass(/dark/);
     await expect(page.locator('head link[href*="cdn.jsdelivr.net"]')).toHaveCount(0);
     await expect(
-      page.locator('head link[rel="preload"][href="/fonts/open-sauce-one-latin-400-normal.woff2"]')
+      page.locator('head link[rel="preload"][href="/fonts/Hubot-Sans.woff2"]')
     ).toHaveCount(1);
     await expect(
       page.locator('head link[rel="preload"][as="image"][href="/images/salon-hero-new.webp"]')
@@ -1413,7 +1413,7 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     const body = page.locator('body');
     await expect(html).toHaveAttribute('data-theme', 'pale');
     await expect(html).toHaveAttribute('data-mode', 'dark');
-    await expect(html).toHaveAttribute('data-font', 'open-sauce-one');
+    await expect(html).toHaveAttribute('data-font', 'hubot-sans');
     await expect(html).toHaveAttribute('data-logo-accent', 'orange');
     await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
 

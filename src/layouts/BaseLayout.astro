@@ -173,7 +173,7 @@ const localBusinessJsonLd =
   lang={htmlLang}
   data-theme="pale"
   data-mode="dark"
-  data-font="open-sauce-one"
+  data-font="hubot-sans"
   data-logo-accent="orange"
   class="dark"
 >
@@ -200,21 +200,8 @@ const localBusinessJsonLd =
       </>
     )}
 
-    <!-- Self-hosted Open Sauce One fonts + LCP hero image preload -->
-    <link
-      rel="preload"
-      href="/fonts/open-sauce-one-latin-400-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/open-sauce-one-latin-500-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <!-- Self-hosted Hubot Sans variable font + LCP hero image preload -->
+    <link rel="preload" href="/fonts/Hubot-Sans.woff2" as="font" type="font/woff2" crossorigin />
     {heroPreloadSrc && (
       <link rel="preload" as="image" href={heroPreloadSrc} type="image/webp" fetchpriority="high" />
     )}
@@ -252,6 +239,7 @@ const localBusinessJsonLd =
           const validModes = ['light', 'dark', 'system'];
           const validLogoAccents = ['teal', 'orange'];
           const validFonts = [
+            'hubot-sans',
             'gantari',
             'space-grotesk',
             'overpass',
@@ -259,6 +247,7 @@ const localBusinessJsonLd =
             'metropolis',
           ];
           const fontSheets = {
+            'hubot-sans': [],
             gantari: [
               'https://fonts.googleapis.com/css2?family=Gantari:ital,wght@0,300..800;1,300..500&display=swap',
             ],
@@ -268,7 +257,9 @@ const localBusinessJsonLd =
             overpass: [
               'https://fonts.googleapis.com/css2?family=Overpass:wght@200..700&display=swap',
             ],
-            'open-sauce-one': [],
+            'open-sauce-one': ['300', '400', '500', '600', '700'].map(
+              (w) => 'https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one/' + w + '.css'
+            ),
             metropolis: ['300', '400', '500', '600', '700'].map(
               (w) => 'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/' + w + '.css'
             ),
@@ -298,7 +289,7 @@ const localBusinessJsonLd =
 
           if (!theme || !validThemes.includes(theme)) theme = 'pale';
           if (!mode || !validModes.includes(mode)) mode = 'dark';
-          if (!font || !validFonts.includes(font)) font = 'open-sauce-one';
+          if (!font || !validFonts.includes(font)) font = 'hubot-sans';
           if (!logoAccent || !validLogoAccents.includes(logoAccent)) logoAccent = 'orange';
 
           if (mode === 'system') {

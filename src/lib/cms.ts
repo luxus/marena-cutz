@@ -309,7 +309,7 @@ interface LocalFallbackCopy {
 const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>> = {
   en: {
     tagline: 'Modern Barber',
-    eyebrow: 'Modern Barbers in Bülach',
+    eyebrow: 'Bülach · Kasernenstrasse 4',
     headline: 'Clean Cuts. Sharp Fades.',
     subheadline: 'Precision fades, sharp lines, perms and styling — right in the studio in Bülach.',
     metaDescription:
@@ -376,7 +376,7 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
   },
   fr: {
     tagline: 'Modern Barber',
-    eyebrow: 'Modern Barbers à Bülach',
+    eyebrow: 'Bülach · Kasernenstrasse 4',
     headline: 'Clean Cuts. Sharp Fades.',
     subheadline: 'Dégradés précis, contours nets, permanentes et styling — au studio à Bülach.',
     metaDescription:
@@ -443,7 +443,7 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
   },
   it: {
     tagline: 'Modern Barber',
-    eyebrow: 'Modern Barbers a Bülach',
+    eyebrow: 'Bülach · Kasernenstrasse 4',
     headline: 'Clean Cuts. Sharp Fades.',
     subheadline:
       'Sfumature precise, contorni netti, permanenti e styling — direttamente in studio a Bülach.',
@@ -513,8 +513,11 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
 
 const LEGACY_HERO_EYEBROWS = new Set([
   'Modern Barber in Bülach',
+  'Modern Barbers in Bülach',
   'Modern Barber à Bülach',
+  'Modern Barbers à Bülach',
   'Modern Barber a Bülach',
+  'Modern Barbers a Bülach',
 ]);
 
 const LEGACY_ABOUT_TEXTS = new Set([
@@ -791,7 +794,7 @@ export async function loadSiteData(
         eyebrow:
           cfg?.eyebrow && !LEGACY_HERO_EYEBROWS.has(cfg.eyebrow.trim())
             ? cfg.eyebrow
-            : tr?.eyebrow || 'Modern Barbers in Bülach',
+            : tr?.eyebrow || 'Bülach · Kasernenstrasse 4',
         headline: cfg?.headline || tr?.headline || DEFAULT_SITE_DEFAULTS.headline,
         subheadline:
           cfg?.subheadline ||
@@ -908,7 +911,7 @@ export async function loadSiteData(
         twitterDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.twitterDescription,
       },
       hero: {
-        eyebrow: tr?.eyebrow ?? 'Modern Barbers in Bülach',
+        eyebrow: tr?.eyebrow ?? 'Bülach · Kasernenstrasse 4',
         headline: tr?.headline ?? DEFAULT_SITE_DEFAULTS.headline,
         subheadline:
           tr?.subheadline ??

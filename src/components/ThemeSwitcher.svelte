@@ -56,7 +56,7 @@
 
   const activeTheme = $derived<ThemeName>((themeState.current.value as ThemeName) ?? 'pale');
   const activeMode = $derived<ThemeMode>((modeState.current.value as ThemeMode) ?? 'dark');
-  const activeFont = $derived<FontName>((fontState.current.value as FontName) ?? 'open-sauce-one');
+  const activeFont = $derived<FontName>((fontState.current.value as FontName) ?? 'hubot-sans');
   const activeLogoAccent = $derived<LogoAccent>(
     (logoAccentState.current.value as LogoAccent) ?? 'orange'
   );
