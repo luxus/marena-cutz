@@ -18,7 +18,7 @@ const homeHref = localePath(locale, '/');
 >
   <a
     href={`${homeHref}#preise`}
-    class="flex flex-col items-center justify-center gap-1 border-r border-outline-variant py-2.5 font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant transition-colors hover:text-on-surface"
+    class="flex flex-col items-center justify-center gap-1 border-r border-outline-variant py-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface"
   >
     <svg
       width="15"
@@ -40,7 +40,7 @@ const homeHref = localePath(locale, '/');
 
   <a
     href={`${homeHref}#barbers`}
-    class="flex flex-col items-center justify-center gap-1 border-r border-outline-variant py-2.5 font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant transition-colors hover:text-on-surface"
+    class="flex flex-col items-center justify-center gap-1 border-r border-outline-variant py-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface"
   >
     <svg
       width="15"
@@ -62,7 +62,7 @@ const homeHref = localePath(locale, '/');
 
   <a
     href={`${homeHref}#standort`}
-    class="flex flex-col items-center justify-center gap-1 border-r border-outline-variant py-2.5 font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant transition-colors hover:text-on-surface"
+    class="flex flex-col items-center justify-center gap-1 border-r border-outline-variant py-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface"
   >
     <MapPinIcon class="h-3.5 w-3.5" />
     <span>{ui.nav.location}</span>
@@ -73,6 +73,6 @@ const homeHref = localePath(locale, '/');
     variant="header"
     label={ui.nav.book}
     showArrow={false}
-    extraClass="h-full w-full !border-0 justify-center text-[11px]"
+    extraClass="h-full w-full !border-0 justify-center text-sm"
   />
 </nav>

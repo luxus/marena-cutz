@@ -35,7 +35,7 @@ const basePath = `/${slug}/`;
 <BaseLayout
   locale={locale}
   title={`${legal.title} | ${settings.name}`}
-  description={`${legal.title} — ${settings.name}, ${settings.zipCity}.`}
+  description={`${legal.title}, ${settings.name}, ${settings.zipCity}.`}
   siteName={settings.name}
   content={legal.pageEntry ? { collection: 'pages', id: legal.pageEntry.id, slug } : undefined}
 >
@@ -47,16 +47,12 @@ const basePath = `/${slug}/`;
     <article class="legal-content mx-auto max-w-3xl px-4 md:px-6">
       <a
         href={localePath(locale, '/')}
-        class="inline-flex items-center gap-2 font-mono-num text-[11px] uppercase tracking-[0.12em] text-on-surface-variant hover:text-on-surface mb-6 !no-underline"
+        class="inline-flex items-center gap-2 text-sm font-medium text-on-surface-variant hover:text-on-surface mb-6 !no-underline"
       >
         ← {ui.legal.backHome}
       </a>
 
-      <p class="text-studio-kicker text-accent">{ui.legal.eyebrow}</p>
-      <h1
-        class="text-studio-heading mt-2 text-4xl uppercase md:text-6xl text-on-surface"
-        {...legal.pageEntry?.edit?.title}
-      >
+      <h1 class="text-studio-heading text-on-surface" {...legal.pageEntry?.edit?.title}>
         {legal.title}
       </h1>
 

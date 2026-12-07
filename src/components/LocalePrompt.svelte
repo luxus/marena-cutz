@@ -90,7 +90,7 @@
   >
     <div class="flex items-start justify-between gap-3">
       <div class="space-y-1">
-        <p class="font-mono-num text-[10px] uppercase tracking-[0.12em] text-accent">
+        <p class="text-sm font-medium text-accent">
           DE / {suggestedLocale.toUpperCase()}
         </p>
         <p class="text-sm font-medium text-on-surface">{copy.title}</p>
@@ -118,14 +118,14 @@
       <Button
         onclick={() => switchLocale(suggestedLocale!)}
         data-testid="locale-prompt-switch"
-        class="btn-arch-primary !py-2 !px-3.5 !text-[11px]"
+        class="btn-arch-primary !py-2 !px-4 !text-sm"
       >
         {copy.switchLabel}
       </Button>
       <Button
         onclick={stayGerman}
         data-testid="locale-prompt-stay"
-        class="btn-arch-secondary !py-2 !px-3.5 !text-[11px]"
+        class="btn-arch-secondary !py-2 !px-4 !text-sm"
       >
         {copy.stayLabel}
       </Button>

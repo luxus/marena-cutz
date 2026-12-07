@@ -66,19 +66,19 @@
   data-testid={resolvedTestId}
 >
   <span
-    class="flex w-full items-center justify-between gap-3 bg-accent px-5 py-3 font-mono-num text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-on-accent transition-colors group-hover:bg-primary group-hover:text-on-primary"
+    class="flex w-full items-center justify-between gap-3 bg-accent px-5 py-3 text-base font-semibold text-on-accent transition-colors group-hover:bg-primary group-hover:text-on-primary"
   >
     <span class="truncate">{displayLabel}</span>
     <span
       aria-hidden="true"
-      class="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      class="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
     >
       ↗
     </span>
   </span>
 
   <span
-    class="flex w-full items-center gap-2 border-t border-outline-variant bg-surface/95 px-5 py-2.5 text-[11px] leading-snug"
+    class="flex w-full items-center gap-2 border-t border-outline-variant bg-surface/95 px-5 py-2.5 text-sm leading-snug"
   >
     {#if totalSlots !== null}
       <span
@@ -86,27 +86,20 @@
         data-testid="availability-teal-square"
         aria-hidden="true"
       ></span>
-      <span
-        class="min-w-0 truncate font-sans font-medium normal-case tracking-normal"
-        data-testid="hero-availability-line"
-      >
+      <span class="min-w-0 truncate font-medium" data-testid="hero-availability-line">
         {#if totalSlots > 0}
           <span class="font-semibold text-on-surface">
             {ui.booking.availabilityCountShort(totalSlots)}
-          </span>
-          {#if nextLabel}
-            <span class="text-on-surface-variant">{ui.booking.nextSlotInlineJoin}</span>
-            <span class="font-mono-num font-semibold text-accent">{nextLabel}</span>
-          {/if}
+          </span>{#if nextLabel}<span class="text-on-surface-variant">
+              {ui.booking.nextSlotInlineJoin}
+            </span><span class="font-semibold tabular-nums text-accent">{nextLabel}</span>{/if}
         {:else}
           <span class="text-on-surface-variant">{ui.booking.noSlots}</span>
         {/if}
       </span>
     {:else if bookingStore.summaryError}
       <span class="h-2 w-2 shrink-0 bg-outline" aria-hidden="true"></span>
-      <span
-        class="min-w-0 truncate font-sans font-medium normal-case tracking-normal text-on-surface-variant"
-      >
+      <span class="min-w-0 truncate font-medium text-on-surface-variant">
         {ui.booking.windowNote}
       </span>
     {:else}
@@ -116,7 +109,7 @@
         aria-hidden="true"
       ></span>
       <span
-        class="min-w-0 truncate font-sans font-medium normal-case tracking-normal text-on-surface-variant animate-pulse motion-reduce:animate-none"
+        class="min-w-0 truncate font-medium text-on-surface-variant animate-pulse motion-reduce:animate-none"
         data-testid="hero-availability-loading"
       >
         {ui.booking.searchingNextSlot}

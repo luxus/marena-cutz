@@ -62,7 +62,7 @@
         decoding="async"
         data-testid="service-bg-preview"
         data-active={isActive ? 'true' : 'false'}
-        class="absolute inset-0 h-full w-full object-cover object-center transition-all duration-500 ease-out motion-reduce:transition-none {isActive
+        class="absolute inset-0 h-full w-full object-cover object-center transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none {isActive
           ? 'opacity-25 dark:opacity-30 scale-100'
           : 'opacity-0 scale-105'}"
       />
@@ -78,23 +78,20 @@
         <span class="h-2.5 w-2.5 shrink-0 {chairSquareClass}" aria-hidden="true"></span>
         <div>
           <h3
-            class="font-display text-2xl font-extrabold uppercase tracking-tight text-on-surface md:text-3xl"
+            class="font-display text-base font-extrabold tracking-[-0.02em] text-on-surface"
             {...nameEdit}
           >
             {barberName}
           </h3>
           {#if barberPosition}
-            <p class="text-studio-kicker mt-0.5 text-on-surface-variant" {...positionEdit}>
+            <p class="mt-0.5 text-sm text-on-surface-variant" {...positionEdit}>
               {barberPosition}
             </p>
           {/if}
         </div>
       </div>
 
-      <p
-        class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant"
-        data-testid="service-select-hint"
-      >
+      <p class="text-sm text-on-surface-variant" data-testid="service-select-hint">
         {selectServiceHint}
       </p>
     </div>
@@ -108,7 +105,7 @@
       {#each services as svc, idx (svc.serviceId ?? `${svc.name}-${idx}`)}
         <Button
           aria-haspopup="dialog"
-          aria-label={`${svc.name}${svc.duration ? `, ${svc.duration}` : ''}, ${svc.price} (${barberName}) — ${bookActionLabel}`}
+          aria-label={`${svc.name}${svc.duration ? `, ${svc.duration}` : ''}, ${svc.price} (${barberName}), ${bookActionLabel}`}
           onmouseenter={() => (activeImageUrl = svc.imageUrl ?? null)}
           onfocus={() => (activeImageUrl = svc.imageUrl ?? null)}
           onclick={() =>
@@ -127,23 +124,21 @@
               {svc.name}
             </span>
             {#if svc.duration}
-              <span
-                class="font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface-variant"
-              >
+              <span class="block text-sm text-on-surface-variant">
                 {svc.duration}
               </span>
             {/if}
           </span>
           <span class="flex items-baseline gap-2 shrink-0">
             <span
-              class="font-mono-num text-sm font-semibold tabular-nums {svc.featured
+              class="text-base font-semibold tabular-nums {svc.featured
                 ? 'text-accent'
                 : 'text-on-surface'}"
             >
               {svc.price}
             </span>
             <span
-              class="font-mono-num text-xs text-on-surface-variant opacity-45 transition-all group-hover:opacity-100 group-hover:text-accent"
+              class="text-sm text-on-surface-variant opacity-50 transition-[opacity,color] group-hover:opacity-100 group-hover:text-accent motion-reduce:transition-none"
               aria-hidden="true"
             >
               ↗

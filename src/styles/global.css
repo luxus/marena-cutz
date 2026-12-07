@@ -74,7 +74,9 @@ html,
 
   --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --text-heading: clamp(2rem, 3.8vw, 3rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
 }
 
 [data-theme="studio"][data-mode="light"] {
@@ -245,31 +247,32 @@ html,
   }
 
   .font-mono-num {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
   }
 
   .text-studio-display {
     font-family: var(--font-display);
     font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 0.9;
+    letter-spacing: -0.04em;
+    line-height: 0.92;
   }
 
   .text-studio-heading {
     font-family: var(--font-display);
+    font-size: var(--text-heading);
     font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: 0.96;
+    line-height: 1.02;
   }
 
   .text-studio-kicker {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
     font-weight: 500;
-    letter-spacing: 0.12em;
-    line-height: 1.3;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    line-height: 1.4;
+    text-transform: none;
   }
 
   /* Primary architectural CTA: sharp 0px corners, crisp color flip on hover */
@@ -281,11 +284,11 @@ html,
     white-space: nowrap;
     border-radius: 0;
     padding: 0.9rem 1.45rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
     background-color: var(--color-accent);
     color: var(--color-on-accent);
     border: 1px solid var(--color-accent);
@@ -314,12 +317,11 @@ html,
     gap: 0.6rem;
     white-space: nowrap;
     border-radius: 0;
-    padding: 0.9rem 1.45rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    padding: 0.8rem 1.25rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
     font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
     border: 1px solid var(--color-outline);
     background-color: color-mix(in srgb, var(--color-background) 78%, transparent);
     backdrop-filter: blur(8px);
@@ -478,10 +480,10 @@ html,
    Header states
    -------------------------------------------------------------------------- */
 .header-top {
-  background-color: color-mix(in srgb, var(--color-background) 62%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-color: color-mix(in srgb, var(--color-outline-variant) 45%, transparent);
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: transparent;
 }
 
 .header-scrolled {
@@ -692,17 +694,15 @@ html,
   background: var(--color-primary);
   color: var(--color-on-primary);
   z-index: 120;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .legal-content h2 {
   font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 700;
+  font-size: var(--text-body);
+  font-weight: 800;
   letter-spacing: -0.02em;
   margin-top: 2rem;
   margin-bottom: 0.65rem;

@@ -5,12 +5,10 @@
   let {
     openingHours,
     locale = 'de',
-    eyebrow = 'Studio & Zeiten',
     heading = 'Öffnungszeiten',
   }: {
     openingHours: OpeningHourItem[];
     locale?: SiteLocale;
-    eyebrow?: string;
     heading?: string;
   } = $props();
 
@@ -34,26 +32,21 @@
   const todayLabel = $derived(TODAY_LABELS[locale] ?? 'Heute');
 </script>
 
-<div class="h-full border border-outline-variant bg-surface p-5 md:p-6">
+<div class="h-full bg-surface p-6">
   <div
-    class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-4"
+    class="flex flex-wrap items-baseline justify-between gap-3 border-b border-outline-variant pb-4"
   >
-    <div>
-      <p class="text-studio-kicker text-on-surface-variant">{eyebrow}</p>
-      <h3 class="mt-1 font-display text-2xl font-bold uppercase tracking-tight text-on-surface">
-        {heading}
-      </h3>
-    </div>
+    <h3 class="font-display text-base font-extrabold tracking-[-0.02em] text-on-surface">
+      {heading}
+    </h3>
 
     <div
-      class="inline-flex items-center gap-2 border px-3 py-1.5 font-mono-num text-[11px] uppercase tracking-[0.1em]"
-      class:border-status-open={status.isOpen}
+      class="inline-flex items-center gap-2 text-sm font-medium tabular-nums"
       class:text-status-open={status.isOpen}
-      class:border-outline-variant={!status.isOpen}
       class:text-on-surface-variant={!status.isOpen}
     >
       <span
-        class="h-2 w-2"
+        class="h-2 w-2 shrink-0"
         class:bg-status-open={status.isOpen}
         class:bg-outline={!status.isOpen}
         aria-hidden="true"
@@ -73,23 +66,21 @@
         lower.includes('ferm') ||
         lower.includes('chiuso')}
       <div
-        class="flex items-center justify-between gap-4 px-3 py-2.5 text-sm transition-colors"
+        class="flex items-center justify-between gap-4 px-3 py-2.5 text-base transition-colors"
         class:bg-surface-subtle={isToday}
         class:border-l-2={isToday}
         class:border-l-accent={isToday}
       >
-        <dt class="flex items-center gap-2.5 font-medium text-on-surface">
+        <dt class="flex items-center gap-2 font-medium text-on-surface">
           <span>{item.day}</span>
           {#if isToday}
-            <span
-              class="bg-accent px-1.5 py-0.5 font-mono-num text-[10px] font-semibold uppercase tracking-wider text-on-accent"
-            >
-              {todayLabel}
+            <span class="text-sm font-semibold text-accent">
+              · {todayLabel}
             </span>
           {/if}
         </dt>
         <dd
-          class="font-mono-num text-[13px] tracking-tight"
+          class="text-base tabular-nums"
           class:text-on-surface-variant={isClosed}
           class:font-semibold={!isClosed}
           class:text-on-surface={!isClosed}

@@ -27,11 +27,11 @@ const year = new Date().getFullYear();
           aria-label={ui.nav.homeAria}
           class="inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <Logo alt={`${settings.name} – ${settings.tagline}`} class="site-logo-footer" />
+          <Logo alt={`${settings.name}, ${settings.tagline}`} class="site-logo-footer" />
         </a>
         <a
           href={`${localePath(locale, '/')}#standort`}
-          class="block font-mono-num text-xs text-on-surface-variant transition-colors hover:text-accent"
+          class="block text-sm text-on-surface-variant transition-colors hover:text-accent"
         >
           {settings.address} · {settings.zipCity}
         </a>
@@ -43,20 +43,20 @@ const year = new Date().getFullYear();
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Instagram"
-          class="flex h-8 w-8 items-center justify-center border border-outline-variant bg-background text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface"
+          class="flex h-9 w-9 items-center justify-center border border-outline-variant bg-background text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface"
         >
-          <InstagramIcon class="h-3.5 w-3.5" />
+          <InstagramIcon class="h-4 w-4" />
         </a>
         <a
           href={settings.tiktokUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="TikTok"
-          class="flex h-8 w-8 items-center justify-center border border-outline-variant bg-background text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface"
+          class="flex h-9 w-9 items-center justify-center border border-outline-variant bg-background text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface"
         >
-          <TikTokIcon class="h-3.5 w-3.5" />
+          <TikTokIcon class="h-4 w-4" />
         </a>
-        <div class="inline-flex h-8 items-center border border-outline-variant bg-background px-3">
+        <div class="inline-flex h-9 items-center border border-outline-variant bg-background px-3">
           <LanguageSwitcher locale={locale} basePath={basePath} />
         </div>
         <ThemeSwitcher
@@ -70,7 +70,7 @@ const year = new Date().getFullYear();
       </div>
     </div>
 
-    <div class="flex flex-col-reverse gap-3 pt-5 font-mono-num text-[11px] uppercase tracking-[0.1em] text-on-surface-variant sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col-reverse gap-3 pt-5 text-sm text-on-surface-variant sm:flex-row sm:items-end sm:justify-between">
       <p>{`© ${year} ${settings.name}`}</p>
 
       <div class="flex items-center gap-6">

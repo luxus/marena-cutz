@@ -27,13 +27,13 @@ const homeHref = localePath(locale, '/');
         aria-label={ui.nav.homeAria}
         class="inline-flex shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <Logo alt={`${settings.name} – ${settings.tagline}`} class="site-logo" priority />
+        <Logo alt={`${settings.name}, ${settings.tagline}`} class="site-logo" priority />
       </a>
     </div>
 
     <nav
       aria-label={ui.nav.menuLabel}
-      class="hidden items-center gap-5 xl:gap-7 font-mono-num text-[11px] font-medium uppercase tracking-[0.12em] text-on-surface/85 lg:flex"
+      class="hidden items-center gap-6 xl:gap-8 text-sm font-medium text-on-surface/95 lg:flex"
     >
       <a href={`${homeHref}#preise`} class="nav-arch-link transition-colors hover:text-accent">
         {ui.nav.prices}
@@ -58,18 +58,18 @@ const homeHref = localePath(locale, '/');
         target="_blank"
         rel="noopener noreferrer"
         aria-label={ui.social.instagramAria}
-        class="flex h-8 w-8 md:h-9 md:w-9 items-center justify-center border border-outline-variant bg-surface/80 text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface"
+        class="flex h-9 w-9 items-center justify-center border border-outline-variant bg-surface/80 text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface"
       >
-        <InstagramIcon class="h-3.5 w-3.5" />
+        <InstagramIcon class="h-4 w-4" />
       </a>
       <a
         href={settings.tiktokUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={ui.social.tiktokAria}
-        class="flex h-8 w-8 md:h-9 md:w-9 items-center justify-center border border-outline-variant bg-surface/80 text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface"
+        class="flex h-9 w-9 items-center justify-center border border-outline-variant bg-surface/80 text-on-surface-variant transition-colors hover:border-on-surface hover:text-on-surface"
       >
-        <TikTokIcon class="h-3.5 w-3.5" />
+        <TikTokIcon class="h-4 w-4" />
       </a>
       <div class="hidden lg:block">
         <BookingTrigger client:media="(min-width: 1024px)" variant="header" label={ui.nav.book} />

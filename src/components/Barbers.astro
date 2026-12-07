@@ -22,19 +22,19 @@ function chairSquareClass(accent: ChairAccent): string {
 const sectionCopy: Record<string, { heading: string; sub: string }> = {
   de: {
     heading: 'Die Barbers',
-    sub: 'Präzise Übergänge, saubere Konturen und persönliche Beratung — direkt im Studio.',
+    sub: 'Präzise Übergänge, saubere Konturen und persönliche Beratung direkt im Studio.',
   },
   en: {
     heading: 'The Barbers',
-    sub: 'Precision fades, sharp lines and personal consultation — right at the studio.',
+    sub: 'Precision fades, sharp lines and personal consultation right at the studio.',
   },
   fr: {
     heading: 'Les Barbers',
-    sub: 'Dégradés précis, contours nets et conseil personnalisé — directement au studio.',
+    sub: 'Dégradés précis, contours nets et conseil personnalisé directement au studio.',
   },
   it: {
     heading: 'I Barbers',
-    sub: 'Sfumature precise, contorni netti e consulenza su misura — direttamente in studio.',
+    sub: 'Sfumature precise, contorni netti e consulenza su misura direttamente in studio.',
   },
 };
 
@@ -44,15 +44,8 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
 <section id="barbers" class="border-b border-outline-variant py-16 md:py-24">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
     <div class="scroll-reveal mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-      <div>
-        <p class="text-studio-kicker text-accent">{ui.barbers.teamLabel}</p>
-        <h2 class="text-studio-heading mt-2 text-4xl uppercase md:text-6xl text-on-surface">
-          {copy.heading}
-        </h2>
-      </div>
-      <p class="max-w-md text-sm leading-relaxed text-on-surface-variant md:text-base">
-        {copy.sub}
-      </p>
+      <h2 class="text-studio-heading text-on-surface">{copy.heading}</h2>
+      <p class="max-w-[65ch] text-base leading-relaxed text-on-surface-variant">{copy.sub}</p>
     </div>
 
     <div
@@ -71,14 +64,14 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
               <Image
                 image={barber.image.cmsImage}
                 alt={barber.image.alt}
-                class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
             ) : (
               <img
                 src={barber.image.src}
                 alt={barber.image.alt}
                 loading="lazy"
-                class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
             )}
           </div>
@@ -91,7 +84,7 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
                   aria-hidden="true"
                 />
                 <h3
-                  class="font-display text-3xl font-extrabold uppercase tracking-tight text-on-surface"
+                  class="font-display text-base font-extrabold tracking-[-0.02em] text-on-surface"
                   {...barber.edit?.name}
                 >
                   {barber.name}
@@ -100,7 +93,7 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
 
               {barber.position && (
                 <p
-                  class="text-studio-kicker mt-1.5 text-on-surface-variant"
+                  class="mt-1 text-sm font-medium text-on-surface-variant"
                   {...barber.edit?.position}
                 >
                   {barber.position}
@@ -109,7 +102,7 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
 
               {barber.bio && (
                 <p
-                  class="mt-4 text-sm leading-relaxed text-on-surface-variant md:text-base"
+                  class="mt-4 max-w-[65ch] text-base leading-relaxed text-on-surface-variant"
                   {...barber.edit?.bio}
                 >
                   {barber.bio}

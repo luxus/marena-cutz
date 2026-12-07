@@ -16,22 +16,15 @@ const enabledPayments = about.paymentMethods.filter((m) => m.enabled !== false);
 
 <section id="preise" class="border-b border-outline-variant py-16 md:py-24">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <div class="scroll-reveal mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div>
-        <p class="text-studio-kicker text-accent">{ui.prices.servicesTitle}</p>
-        <h2 class="text-studio-heading mt-2 text-4xl uppercase md:text-6xl text-on-surface">
-          {ui.prices.servicesHeading}
-        </h2>
-      </div>
+    <div class="scroll-reveal mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <h2 class="text-studio-heading text-on-surface">{ui.prices.servicesHeading}</h2>
 
-      <div class="flex flex-wrap items-center gap-3">
-        <span class="inline-flex items-center gap-2 border border-accent/40 bg-accent-soft px-3.5 py-2 font-mono-num text-[11px] uppercase tracking-[0.08em] text-on-surface">
-          <span class="h-2 w-2 bg-accent" aria-hidden="true"></span>
-          <span {...siteConfigEdit?.booking_payment_note}>
-            {booking.paymentNote || 'Nur Barzahlung möglich'}
-          </span>
-        </span>
-      </div>
+      <p
+        class="text-sm font-medium text-on-surface-variant"
+        {...siteConfigEdit?.booking_payment_note}
+      >
+        {booking.paymentNote || 'Nur Barzahlung möglich'}
+      </p>
     </div>
 
     <div
@@ -58,16 +51,11 @@ const enabledPayments = about.paymentMethods.filter((m) => m.enabled !== false);
     </div>
 
     {enabledPayments.length > 1 && (
-      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border border-outline-variant bg-surface px-5 py-3.5">
-        <span class="text-studio-kicker text-on-surface-variant">{ui.prices.paymentsLabel}</span>
-        <div class="flex flex-wrap items-center gap-2">
-          {enabledPayments.map((method) => (
-            <span class="font-mono-num inline-flex items-center gap-2 border border-outline-variant bg-surface-subtle px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface">
-              <span class="h-1.5 w-1.5 bg-accent" aria-hidden="true" />
-              {method.name}
-            </span>
-          ))}
-        </div>
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant pt-4 text-sm">
+        <span class="font-medium text-on-surface-variant">{ui.prices.paymentsLabel}</span>
+        <span class="font-medium text-on-surface">
+          {enabledPayments.map((method) => method.name).join(' · ')}
+        </span>
       </div>
     )}
   </div>

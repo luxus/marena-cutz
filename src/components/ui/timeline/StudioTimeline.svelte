@@ -17,11 +17,9 @@
   }
 
   let {
-    eyebrow = 'Timeline',
     heading = 'Wie alles begann',
     items = [],
   }: {
-    eyebrow?: string;
     heading?: string;
     items: TimelineMilestone[];
   } = $props();
@@ -33,10 +31,12 @@
   }
 </script>
 
-<div class="border border-outline-variant bg-surface p-6 md:p-8" data-testid="studio-timeline">
+<div
+  class="border-t border-outline-variant pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
+  data-testid="studio-timeline"
+>
   <div class="border-b border-outline-variant pb-4">
-    <p class="text-studio-kicker text-accent">{eyebrow}</p>
-    <h3 class="mt-1 font-display text-2xl font-bold uppercase tracking-tight text-on-surface">
+    <h3 class="font-display text-base font-extrabold tracking-[-0.02em] text-on-surface">
       {heading}
     </h3>
   </div>
@@ -47,24 +47,24 @@
         class="relative pl-7 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
       >
         <TimelineMarker
-          class="absolute left-0 top-1.5 z-10 h-[11px] w-[11px] border border-surface {accentBgClass(
+          class="absolute left-0 top-1.5 z-10 h-[11px] w-[11px] border border-background {accentBgClass(
             item.accent
           )}"
         />
         {#if idx < items.length - 1}
           <TimelineConnector class="absolute left-[5px] top-4 -bottom-6 w-px bg-outline-variant" />
         {/if}
-        <TimelineTime
-          class="font-mono-num block text-[11px] font-semibold uppercase tracking-[0.12em] text-accent"
-        >
+        <TimelineTime class="block text-sm font-semibold tabular-nums text-accent">
           {item.period}
         </TimelineTime>
         <TimelineTitle
-          class="mt-1 font-display text-lg font-bold uppercase tracking-tight text-on-surface"
+          class="mt-1 font-display text-base font-bold tracking-[-0.015em] text-on-surface"
         >
           {item.title}
         </TimelineTitle>
-        <TimelineDescription class="mt-1 text-sm leading-relaxed text-on-surface-variant">
+        <TimelineDescription
+          class="mt-1 max-w-[65ch] text-base leading-relaxed text-on-surface-variant"
+        >
           {item.description}
         </TimelineDescription>
       </TimelineItem>

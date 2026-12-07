@@ -18,10 +18,7 @@ const { locale = DEFAULT_LOCALE, basePath = '/' } = Astro.props;
 const ui = getUiStrings(locale);
 ---
 
-<nav
-  aria-label={ui.nav.languageAria}
-  class="inline-flex items-center font-mono-num text-[11px] tracking-[0.12em]"
->
+<nav aria-label={ui.nav.languageAria} class="inline-flex items-center text-sm font-medium">
   {LOCALES.map((loc, idx) => {
     const active = loc === locale;
     return (

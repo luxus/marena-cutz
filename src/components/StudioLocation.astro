@@ -21,7 +21,6 @@ const locCopy: Record<
   string,
   {
     manifestoHeadline: string;
-    timelineEyebrow: string;
     timelineHeading: string;
     milestones: TimelineMilestone[];
     locationHeading: string;
@@ -30,7 +29,6 @@ const locCopy: Record<
 > = {
   de: {
     manifestoHeadline: 'Seit 2025 in Bülach.',
-    timelineEyebrow: 'Entstehung',
     timelineHeading: 'Vom ersten Stuhl zum Team',
     milestones: [
       {
@@ -58,7 +56,6 @@ const locCopy: Record<
   },
   en: {
     manifestoHeadline: 'In Bülach since 2025.',
-    timelineEyebrow: 'Story',
     timelineHeading: 'From Chair One to Team',
     milestones: [
       {
@@ -85,7 +82,6 @@ const locCopy: Record<
   },
   fr: {
     manifestoHeadline: 'À Bülach depuis 2025.',
-    timelineEyebrow: 'Parcours',
     timelineHeading: 'Du premier fauteuil à l’équipe',
     milestones: [
       {
@@ -114,7 +110,6 @@ const locCopy: Record<
   },
   it: {
     manifestoHeadline: 'A Bülach dal 2025.',
-    timelineEyebrow: 'Storia',
     timelineHeading: 'Dalla prima poltrona al team',
     milestones: [
       {
@@ -149,26 +144,21 @@ const copy = locCopy[locale] ?? locCopy.de;
   <div class="mx-auto max-w-7xl px-4 md:px-6">
     <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
       <div class="scroll-reveal lg:col-span-6 space-y-6">
-        <div>
-          <p class="text-studio-kicker text-accent" {...siteConfigEdit?.about_title}>
-            {about.title}
-          </p>
-          <h2 class="text-studio-heading mt-2 text-3xl uppercase md:text-5xl text-on-surface">
-            {copy.manifestoHeadline}
-          </h2>
-        </div>
+        <h2 class="text-studio-heading text-on-surface">{copy.manifestoHeadline}</h2>
 
         <p
-          class="text-base leading-relaxed text-on-surface-variant md:text-lg"
+          class="max-w-[65ch] text-base leading-relaxed text-on-surface-variant"
           {...siteConfigEdit?.about_text}
         >
           {about.text}
         </p>
 
-        <div class="border border-outline-variant bg-surface">
-          <div class="flex items-center justify-between gap-4 border-b border-outline-variant px-5 py-3.5">
-            <span class="text-studio-kicker text-on-surface-variant">{ui.location.ownerLabel}</span>
-            <span class="font-semibold text-on-surface" {...siteConfigEdit?.owner}>
+        <div class="border-y border-outline-variant divide-y divide-outline-variant">
+          <div class="flex items-center justify-between gap-4 py-3.5">
+            <span class="text-sm font-medium text-on-surface-variant">
+              {ui.location.ownerLabel}
+            </span>
+            <span class="text-base font-semibold text-on-surface" {...siteConfigEdit?.owner}>
               {settings.owner}
             </span>
           </div>
@@ -176,15 +166,15 @@ const copy = locCopy[locale] ?? locCopy.de;
           <div class="grid divide-y divide-outline-variant sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             <a
               href={`tel:${settings.phone}`}
-              class="flex items-center gap-3 px-5 py-3.5 text-sm font-medium text-on-surface transition-colors hover:bg-surface-subtle"
+              class="flex items-center gap-3 py-3.5 sm:pr-4 text-base font-medium tabular-nums text-on-surface transition-colors hover:text-accent"
               {...siteConfigEdit?.phone}
             >
               <PhoneIcon class="h-4 w-4 shrink-0 text-accent" />
-              <span class="font-mono-num text-[13px] truncate">{settings.phone}</span>
+              <span class="truncate">{settings.phone}</span>
             </a>
             <a
               href={`mailto:${settings.email}`}
-              class="flex items-center gap-3 px-5 py-3.5 text-sm font-medium text-on-surface transition-colors hover:bg-surface-subtle"
+              class="flex items-center gap-3 py-3.5 sm:pl-4 text-base font-medium text-on-surface transition-colors hover:text-accent"
               {...siteConfigEdit?.email}
             >
               <MailIcon class="h-4 w-4 shrink-0 text-accent" />
@@ -195,11 +185,7 @@ const copy = locCopy[locale] ?? locCopy.de;
       </div>
 
       <div class="scroll-reveal lg:col-span-6">
-        <StudioTimeline
-          eyebrow={copy.timelineEyebrow}
-          heading={copy.timelineHeading}
-          items={copy.milestones}
-        />
+        <StudioTimeline heading={copy.timelineHeading} items={copy.milestones} />
       </div>
     </div>
   </div>
@@ -209,10 +195,7 @@ const copy = locCopy[locale] ?? locCopy.de;
 <section id="standort" class="border-b border-outline-variant py-12 md:py-16">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
     <div class="scroll-reveal mb-6">
-      <p class="text-studio-kicker text-accent">{ui.location.regionLabel}</p>
-      <h2 class="text-studio-heading mt-2 text-3xl uppercase md:text-5xl text-on-surface">
-        {copy.locationHeading}
-      </h2>
+      <h2 class="text-studio-heading text-on-surface">{copy.locationHeading}</h2>
     </div>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
@@ -225,14 +208,14 @@ const copy = locCopy[locale] ?? locCopy.de;
             <Image
               image={parking.mapImage.cmsImage}
               alt={ui.location.mapAlt}
-              class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.03]"
+              class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
           ) : (
             <img
               src={parking.mapImage.src}
               alt={ui.location.mapAlt}
               loading="lazy"
-              class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.03]"
+              class="h-full w-full object-cover object-[68%_58%] transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
           )}
         </div>
@@ -247,9 +230,9 @@ const copy = locCopy[locale] ?? locCopy.de;
             href={settings.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 border border-outline-variant bg-surface/92 px-3 py-1.5 font-mono-num text-[11px] uppercase tracking-[0.06em] text-on-surface no-underline backdrop-blur-sm transition-colors hover:border-on-surface"
+            class="inline-flex items-center gap-2 border border-outline-variant bg-surface/92 px-3 py-1.5 text-sm font-medium text-on-surface no-underline backdrop-blur-sm transition-colors hover:border-on-surface"
           >
-            <MapPinIcon class="h-3.5 w-3.5 text-accent" />
+            <MapPinIcon class="h-4 w-4 text-accent" />
             <span {...siteConfigEdit?.address}>
               {settings.address}, {settings.zipCity}
             </span>
@@ -263,13 +246,13 @@ const copy = locCopy[locale] ?? locCopy.de;
           <ParkingTrigger
             client:idle
             label={ui.location.parkingButton}
-            extraClass="w-full h-11 justify-center !py-0 !px-3.5 !text-[10.5px] !tracking-[0.07em]"
+            extraClass="w-full h-11 justify-center !py-0 !px-4 text-sm font-semibold"
           />
           <a
             href={settings.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="btn-arch-primary w-full h-11 justify-between !py-0 !px-3.5 !text-[10.5px] !tracking-[0.07em]"
+            class="btn-arch-primary w-full h-11 justify-between !py-0 !px-4 !text-sm font-semibold"
           >
             <span class="truncate">{copy.mapsCta}</span>
             <span aria-hidden="true" class="shrink-0">
@@ -288,7 +271,6 @@ const copy = locCopy[locale] ?? locCopy.de;
           client:visible
           openingHours={about.openingHours}
           locale={locale}
-          eyebrow={ui.location.eyebrow}
           heading={ui.location.hoursLabel}
         />
       </div>

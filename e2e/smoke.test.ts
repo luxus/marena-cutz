@@ -36,11 +36,9 @@ test.describe('Homepage', () => {
     await expect(
       hero.locator('h1 span.text-chair-teal', { hasText: 'Sharp Fades.' })
     ).toBeVisible();
-    const heroTerminBox = await hero.getByTestId('availability-studio').boundingBox();
-    const heroPreiseBox = await hero.getByRole('link', { name: /preise ab/i }).boundingBox();
-    expect(heroTerminBox).not.toBeNull();
-    expect(heroPreiseBox).not.toBeNull();
-    expect(heroTerminBox!.y + heroTerminBox!.height).toBeLessThanOrEqual(heroPreiseBox!.y + 1);
+    // Hero renders one clear primary CTA without a redundant secondary button
+    await expect(hero.getByTestId('availability-studio')).toBeVisible();
+    await expect(hero.getByRole('link', { name: /preise ab/i })).toHaveCount(0);
 
     const reviewsBadge = hero.getByTestId('hero-google-reviews');
     await expect(reviewsBadge).toBeVisible();
@@ -425,7 +423,7 @@ test.describe('Booking and parking drawers', () => {
     releaseSummary();
 
     await expect(heroBadge).toContainText('Termin buchen');
-    await expect(heroBadge).toContainText('Über 10 verfügbar');
+    await expect(heroBadge).toContainText('Über 10 verfügbar, nächster am');
     await expect(heroBadge).toContainText('13:30');
     const loadedHeight = (await heroBadge.boundingBox())?.height ?? 0;
     expect(Math.abs(loadedHeight - loadingHeight)).toBeLessThanOrEqual(1);

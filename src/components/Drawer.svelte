@@ -37,7 +37,7 @@
         ? 'shrink-0 px-4 py-3 sm:px-6 sm:py-4'
         : 'px-6 py-4'}"
     >
-      <DialogTitle class="font-display text-lg font-bold uppercase tracking-tight text-on-surface">
+      <DialogTitle class="font-display text-base font-bold tracking-tight text-on-surface">
         {title}
       </DialogTitle>
       <DialogClose

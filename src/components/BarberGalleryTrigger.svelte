@@ -61,7 +61,7 @@
 
 {#if items.length > 0}
   <div
-    class="group/gallery flex items-center justify-between gap-3 border border-outline-variant bg-surface-subtle/40 p-2 transition-colors hover:border-on-surface/50"
+    class="group/gallery flex items-center justify-between gap-3 bg-surface-subtle/50 p-2.5 transition-colors hover:bg-surface-subtle"
     role="region"
     aria-label={`${barberName} ${openLabel}`}
     onmouseenter={() => (paused = true)}
@@ -78,7 +78,7 @@
             : `${barberName} ${openLabel}`}
           onclick={() => openGalleryDrawer(barberSlug, entry.index)}
           data-testid="barber-mini-carousel-thumb"
-          class="group/thumb relative h-14 w-11 sm:h-16 sm:w-12 shrink-0 overflow-hidden border bg-surface-ink cursor-pointer transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent {slot ===
+          class="group/thumb relative h-14 w-11 sm:h-16 sm:w-12 shrink-0 overflow-hidden border bg-surface-ink cursor-pointer transition-[border-color,opacity] duration-300 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent {slot ===
           0
             ? 'border-on-surface/40'
             : 'border-outline-variant'}"
@@ -94,19 +94,11 @@
             alt={entry.item.alt}
             loading="lazy"
             decoding="async"
-            class="h-full w-full object-cover object-top transition-transform duration-300 group-hover/thumb:scale-105 {slot >
+            class="h-full w-full object-cover object-top transition-transform duration-300 group-hover/thumb:scale-105 motion-reduce:transition-none motion-reduce:group-hover/thumb:scale-100 {slot >
             0
               ? 'brightness-[0.88] saturate-[0.85] group-hover/thumb:brightness-105 group-hover/thumb:saturate-100'
               : ''}"
           />
-          {#if slot === 2 && items.length > 3}
-            <span
-              aria-hidden="true"
-              class="pointer-events-none absolute bottom-1 right-1 bg-surface-ink/85 px-1 py-0.5 font-mono-num text-[9px] font-semibold leading-none tracking-wider text-white"
-            >
-              +{items.length - 3}
-            </span>
-          {/if}
         </Button>
       {/each}
     </div>
@@ -119,20 +111,20 @@
     >
       <span class="min-w-0">
         <span
-          class="inline-flex max-w-full items-center gap-2 font-mono-num text-[11px] font-semibold uppercase tracking-[0.1em] text-on-surface transition-colors group-hover/gallery:text-accent"
+          class="inline-flex max-w-full items-center gap-2 text-sm font-semibold text-on-surface transition-colors group-hover/gallery:text-accent"
         >
           <span class="h-1.5 w-1.5 shrink-0 {chairSquareClass}" aria-hidden="true"></span>
           <span class="truncate">{openLabel}</span>
         </span>
         {#if visibleItems[0]?.item.caption}
-          <span class="mt-0.5 block truncate text-[11px] text-on-surface-variant">
+          <span class="mt-0.5 block truncate text-sm text-on-surface-variant">
             {visibleItems[0].item.caption}
           </span>
         {/if}
       </span>
       <span
         aria-hidden="true"
-        class="grid h-7 w-7 shrink-0 place-items-center border border-outline-variant bg-surface font-mono-num text-xs text-on-surface-variant transition-colors group-hover/gallery:border-accent group-hover/gallery:text-accent"
+        class="shrink-0 px-1 text-sm text-on-surface-variant transition-colors group-hover/gallery:text-accent"
       >
         ↗
       </span>

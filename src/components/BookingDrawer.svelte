@@ -58,7 +58,7 @@
     availabilityText = '',
     cancellationTitle = 'Terminvereinbarungen',
     cancellationText = '',
-    ctaLabel = 'Ich habe verstanden — Termin buchen',
+    ctaLabel = 'Ich habe verstanden, Termin buchen',
     cancelLabel = 'Abbrechen',
     closeAria = 'Schließen',
   }: {
@@ -174,7 +174,7 @@
   });
 
   function formatServiceOptionLabel(svc: BookingService): string {
-    return `${svc.name} — ${formatDurationShort(svc.duration)} · ${Math.round(svc.price)} ${svc.currency}`;
+    return `${svc.name} · ${formatDurationShort(svc.duration)} · ${Math.round(svc.price)} ${svc.currency}`;
   }
 
   const serviceSelectItems = $derived<ListData<string>>(

@@ -36,11 +36,10 @@ const ui = getUiStrings(locale);
   >
     <div class="mx-auto max-w-7xl px-4 md:px-6">
       <div class="max-w-2xl space-y-6">
-        <p class="text-studio-kicker text-accent">{ui.notFound.code}</p>
-        <h1 class="text-studio-display text-5xl uppercase md:text-8xl text-on-surface">
-          {ui.notFound.title}.
+        <h1 class="text-studio-display text-5xl md:text-8xl text-on-surface">
+          {ui.notFound.code} · {ui.notFound.title}.
         </h1>
-        <p class="text-lg text-on-surface-variant">{ui.notFound.description}</p>
+        <p class="max-w-[65ch] text-base text-on-surface-variant">{ui.notFound.description}</p>
         <div class="flex flex-wrap gap-3 pt-2">
           <a href={localePath(locale, '/')} class="btn-arch-primary">
             <span>{ui.notFound.backHome}</span>

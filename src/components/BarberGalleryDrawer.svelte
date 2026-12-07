@@ -128,7 +128,7 @@
                 class="h-2.5 w-2.5 shrink-0 {chairSquareClass(barber.chairAccent)}"
                 aria-hidden="true"
               ></span>
-              <span class="truncate font-display text-sm font-bold uppercase tracking-tight">
+              <span class="truncate font-display text-sm font-bold tracking-tight">
                 {barber.name}
               </span>
             </SegmentedControlItem>
@@ -155,7 +155,7 @@
               onclick={() => stepPhoto(-1)}
               aria-label={ui.barbers.galleryPrev}
               data-testid="gallery-prev-btn"
-              class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center border border-outline-variant bg-surface/90 font-mono-num text-sm text-on-surface backdrop-blur-sm transition-colors hover:border-on-surface hover:bg-surface cursor-pointer"
+              class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center border border-outline-variant bg-surface/90 text-sm text-on-surface backdrop-blur-sm transition-colors hover:border-on-surface hover:bg-surface cursor-pointer"
             >
               ←
             </Button>
@@ -163,7 +163,7 @@
               onclick={() => stepPhoto(1)}
               aria-label={ui.barbers.galleryNext}
               data-testid="gallery-next-btn"
-              class="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center border border-outline-variant bg-surface/90 font-mono-num text-sm text-on-surface backdrop-blur-sm transition-colors hover:border-on-surface hover:bg-surface cursor-pointer"
+              class="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center border border-outline-variant bg-surface/90 text-sm text-on-surface backdrop-blur-sm transition-colors hover:border-on-surface hover:bg-surface cursor-pointer"
             >
               →
             </Button>
@@ -173,11 +173,11 @@
         <div
           class="shrink-0 flex items-center justify-between gap-3 border-t border-outline-variant bg-surface px-3.5 py-2 sm:px-4 sm:py-2.5"
         >
-          <p class="truncate text-xs text-on-surface-variant" data-testid="gallery-photo-caption">
+          <p class="truncate text-sm text-on-surface-variant" data-testid="gallery-photo-caption">
             {currentPhoto.caption ?? currentPhoto.alt}
           </p>
           <span
-            class="shrink-0 font-mono-num text-[11px] uppercase tracking-[0.1em] text-on-surface"
+            class="shrink-0 text-sm tabular-nums text-on-surface"
             data-testid="gallery-photo-counter"
           >
             {safeIndex + 1} / {photos.length}
@@ -194,7 +194,7 @@
               onclick={() => (activeIndex = i)}
               aria-label={photo.caption || photo.alt}
               aria-current={isSelected ? 'true' : undefined}
-              class="h-12 w-10 sm:h-14 sm:w-12 shrink-0 overflow-hidden border bg-surface-subtle transition-all cursor-pointer {isSelected
+              class="h-12 w-10 sm:h-14 sm:w-12 shrink-0 overflow-hidden border bg-surface-subtle transition-[border-color,opacity] motion-reduce:transition-none cursor-pointer {isSelected
                 ? `${chairBorderClass(activeBarber.chairAccent)} border-2 opacity-100`
                 : 'border-outline-variant opacity-55 hover:opacity-100'}"
             >

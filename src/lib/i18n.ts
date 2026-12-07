@@ -307,14 +307,14 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       pickTimePrompt: 'Datum & Zeit im Kalender wählen.',
       noTimesForDate: 'Keine freien Zeiten an diesem Tag.',
       deepLinkHint:
-        'Barber, Service und Datum sind bei localsearch bereits vorgewählt — dort nur noch Zeit bestätigen & Angaben ausfüllen.',
+        'Barber, Service und Datum sind bei localsearch bereits vorgewählt. Dort nur noch Zeit bestätigen & Angaben ausfüllen.',
       continueAtPortal: 'Buchung auf localsearch abschliessen',
       windowNote: 'Nächste 3 Wochen',
       backToPoliciesLabel: 'Richtlinien',
       calendarDrawerTitle: 'Termin wählen',
       inquiryButtonLabel: 'Andere Termine auf Anfrage',
       inquiryHint:
-        'Für diesen Service sind online aktuell keine Termine frei — sende uns gerne eine unverbindliche Terminanfrage per E-Mail.',
+        'Für diesen Service sind online aktuell keine Termine frei. Sende uns gerne eine unverbindliche Terminanfrage per E-Mail.',
       continueToDetails: 'Weiter zu deinen Angaben',
       continueAtPortalBackup: 'Oder direkt auf localsearch buchen',
       detailsDrawerTitle: 'Deine Angaben',
@@ -325,7 +325,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       phoneLabel: 'Telefon',
       phoneOptionalHint: 'Optional (für SMS-Erinnerung)',
       marketingOptInLabel: 'Aktuelle Informationen & Aktionen erhalten',
-      cashOnlyReminder: 'Zahlung vor Ort — nur Barzahlung möglich.',
+      cashOnlyReminder: 'Zahlung vor Ort: nur Barzahlung möglich.',
       submitBookingLabel: 'Termin verbindlich buchen',
       submittingBookingLabel: 'Termin wird gebucht…',
       backupPortalInlineLabel: 'Lieber auf localsearch buchen',
@@ -344,7 +344,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpVerifiedLabel: 'Verifiziert',
       otpInvalidError: 'Dieser Code ist ungültig. Bitte prüfe die 6 Ziffern.',
       otpExpiredError: 'Der Code ist abgelaufen. Bitte fordere einen neuen Code an.',
-      otpMultipleClientsError: 'Mehrere Profile gefunden — bitte sende den Code direkt per E-Mail.',
+      otpMultipleClientsError: 'Mehrere Profile gefunden: bitte sende den Code direkt per E-Mail.',
       otpGenericError:
         'Code konnte gerade nicht verarbeitet werden. Du kannst direkt über localsearch buchen.',
       slotUnavailableError:
@@ -354,7 +354,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       bookingLimitError:
         'Das Buchungslimit wurde erreicht. Bitte kontaktiere das Studio oder buche über localsearch.',
       unsupportedFormNotice:
-        'Für diesen Service werden weitere Angaben benötigt — bitte schliesse die Buchung direkt auf localsearch ab.',
+        'Für diesen Service werden weitere Angaben benötigt. Bitte schliesse die Buchung direkt auf localsearch ab.',
       bookingGenericError:
         'Die direkte Buchung ist fehlgeschlagen. Deine Angaben sind unten für localsearch vorbereitet.',
       fallbackPortalCta: 'Mit Angaben auf localsearch abschliessen',
@@ -373,7 +373,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpContactPlaceholder: 'name@beispiel.ch oder 079 123 45 67',
       otpInvalidContactError: 'Bitte gib eine gültige E-Mail-Adresse oder Telefonnummer ein.',
       otpNotFoundError:
-        'Kein Profil zu dieser E-Mail oder Nummer gefunden — du kannst einfach unten direkt buchen.',
+        'Kein Profil zu dieser E-Mail oder Nummer gefunden. Du kannst einfach unten direkt buchen.',
       otpChangeContactLabel: 'Andere E-Mail/Nummer',
       otpLogoutLabel: 'Abmelden',
       otpVerifiedAs: (target) => `Angemeldet als ${target}`,
@@ -482,14 +482,14 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       pickTimePrompt: 'Select a date & time in the calendar.',
       noTimesForDate: 'No open times on this day.',
       deepLinkHint:
-        'Barber, service and date are pre-selected on localsearch — just confirm the time & enter your details.',
+        'Barber, service and date are pre-selected on localsearch. Just confirm the time & enter your details.',
       continueAtPortal: 'Complete booking on localsearch',
       windowNote: 'Next 3 weeks',
       backToPoliciesLabel: 'Policies',
       calendarDrawerTitle: 'Select Appointment',
       inquiryButtonLabel: 'Other dates on request',
       inquiryHint:
-        'No online slots are currently available for this service — feel free to send us a booking inquiry by email.',
+        'No online slots are currently available for this service. Feel free to send us a booking inquiry by email.',
       continueToDetails: 'Continue to your details',
       continueAtPortalBackup: 'Or book directly on localsearch',
       detailsDrawerTitle: 'Your Details',
@@ -500,7 +500,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       phoneLabel: 'Phone',
       phoneOptionalHint: 'Optional (for SMS reminders)',
       marketingOptInLabel: 'Receive updates & promotions',
-      cashOnlyReminder: 'Payment on site — cash only.',
+      cashOnlyReminder: 'Payment on site: cash only.',
       submitBookingLabel: 'Confirm booking',
       submittingBookingLabel: 'Booking appointment…',
       backupPortalInlineLabel: 'Book on localsearch instead',
@@ -520,7 +520,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpInvalidError: 'That code is invalid. Please check the 6 digits.',
       otpExpiredError: 'This code has expired. Please request a new one.',
       otpMultipleClientsError:
-        'Multiple profiles matched — please send the verification code via email.',
+        'Multiple profiles matched. Please send the verification code via email.',
       otpGenericError:
         'Could not process the code right now. You can complete booking directly on localsearch.',
       slotUnavailableError: 'This time slot is no longer available. Please pick another time.',
@@ -528,7 +528,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       alreadyRegisteredError: 'A booking already exists for this slot.',
       bookingLimitError: 'Booking limit reached. Please contact the shop or book on localsearch.',
       unsupportedFormNotice:
-        'This service requires additional fields — please complete your booking on localsearch.',
+        'This service requires additional fields. Please complete your booking on localsearch.',
       bookingGenericError:
         'Direct booking could not be completed. Your details are ready for localsearch below.',
       fallbackPortalCta: 'Continue with details on localsearch',
@@ -546,7 +546,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpContactLabel: 'Email or mobile number',
       otpContactPlaceholder: 'name@example.com or 079 123 45 67',
       otpInvalidContactError: 'Please enter a valid email address or phone number.',
-      otpNotFoundError: 'No profile found for that email or number — you can book directly below.',
+      otpNotFoundError: 'No profile found for that email or number. You can book directly below.',
       otpChangeContactLabel: 'Change email/number',
       otpLogoutLabel: 'Sign out',
       otpVerifiedAs: (target) => `Signed in as ${target}`,
@@ -661,14 +661,14 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       pickTimePrompt: 'Choisissez une date et un horaire.',
       noTimesForDate: 'Aucun créneau libre ce jour.',
       deepLinkHint:
-        'Barber, prestation et date sont présélectionnés sur localsearch — confirmez l’heure et vos coordonnées.',
+        'Barber, prestation et date sont présélectionnés sur localsearch. Confirmez l’heure et vos coordonnées.',
       continueAtPortal: 'Finaliser la réservation sur localsearch',
       windowNote: '3 prochaines semaines',
       backToPoliciesLabel: 'Conditions',
       calendarDrawerTitle: 'Choisir un créneau',
       inquiryButtonLabel: 'Autres créneaux sur demande',
       inquiryHint:
-        'Aucun créneau en ligne n’est disponible actuellement pour cette prestation — envoyez-nous une demande par e-mail.',
+        'Aucun créneau en ligne n’est disponible actuellement pour cette prestation. Envoyez-nous une demande par e-mail.',
       continueToDetails: 'Continuer vers vos coordonnées',
       continueAtPortalBackup: 'Ou réserver directement sur localsearch',
       detailsDrawerTitle: 'Vos coordonnées',
@@ -679,7 +679,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       phoneLabel: 'Téléphone',
       phoneOptionalHint: 'Optionnel (pour rappel SMS)',
       marketingOptInLabel: 'Recevoir les actualités et offres',
-      cashOnlyReminder: 'Paiement sur place — espèces uniquement.',
+      cashOnlyReminder: 'Paiement sur place : espèces uniquement.',
       submitBookingLabel: 'Confirmer le rendez-vous',
       submittingBookingLabel: 'Réservation en cours…',
       backupPortalInlineLabel: 'Réserver plutôt sur localsearch',
@@ -698,7 +698,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpVerifiedLabel: 'Vérifié',
       otpInvalidError: 'Code invalide. Veuillez vérifier les 6 chiffres.',
       otpExpiredError: 'Ce code a expiré. Veuillez en demander un nouveau.',
-      otpMultipleClientsError: 'Plusieurs profils trouvés — veuillez envoyer le code par e-mail.',
+      otpMultipleClientsError: 'Plusieurs profils trouvés. Veuillez envoyer le code par e-mail.',
       otpGenericError:
         'Impossible de vérifier le code pour le moment. Vous pouvez réserver sur localsearch.',
       slotUnavailableError: 'Ce créneau n’est plus disponible. Veuillez choisir un autre horaire.',
@@ -707,7 +707,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       bookingLimitError:
         'Limite de réservation atteinte. Contactez le salon ou réservez sur localsearch.',
       unsupportedFormNotice:
-        'Cette prestation demande des informations supplémentaires — finalisez sur localsearch.',
+        'Cette prestation demande des informations supplémentaires. Finalisez sur localsearch.',
       bookingGenericError:
         'La réservation directe a échoué. Vos coordonnées sont prêtes pour localsearch ci-dessous.',
       fallbackPortalCta: 'Finaliser avec vos infos sur localsearch',
@@ -726,7 +726,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpContactPlaceholder: 'nom@exemple.ch ou 079 123 45 67',
       otpInvalidContactError: 'Veuillez saisir une adresse e-mail ou un numéro valide.',
       otpNotFoundError:
-        'Aucun profil trouvé pour cet e-mail ou numéro — vous pouvez réserver directement ci-dessous.',
+        'Aucun profil trouvé pour cet e-mail ou numéro. Vous pouvez réserver directement ci-dessous.',
       otpChangeContactLabel: 'Autre e-mail/numéro',
       otpLogoutLabel: 'Déconnexion',
       otpVerifiedAs: (target) => `Connecté en tant que ${target}`,
@@ -837,14 +837,14 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       pickTimePrompt: 'Seleziona una data e un orario.',
       noTimesForDate: 'Nessun orario disponibile in questa data.',
       deepLinkHint:
-        'Barber, servizio e data sono già preselezionati su localsearch — conferma solo l’orario e i tuoi dati.',
+        'Barber, servizio e data sono già preselezionati su localsearch. Conferma solo l’orario e i tuoi dati.',
       continueAtPortal: 'Completa prenotazione su localsearch',
       windowNote: 'Prossime 3 settimane',
       backToPoliciesLabel: 'Regole',
       calendarDrawerTitle: 'Scegli appuntamento',
       inquiryButtonLabel: 'Altre date su richiesta',
       inquiryHint:
-        'Al momento non ci sono orari online per questo servizio — inviaci una richiesta via e-mail.',
+        'Al momento non ci sono orari online per questo servizio. Inviaci una richiesta via e-mail.',
       continueToDetails: 'Continua con i tuoi dati',
       continueAtPortalBackup: 'Oppure prenota direttamente su localsearch',
       detailsDrawerTitle: 'I tuoi dati',
@@ -855,7 +855,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       phoneLabel: 'Telefono',
       phoneOptionalHint: 'Opzionale (per promemoria SMS)',
       marketingOptInLabel: 'Ricevi aggiornamenti e promozioni',
-      cashOnlyReminder: 'Pagamento in sede — solo contanti.',
+      cashOnlyReminder: 'Pagamento in sede: solo contanti.',
       submitBookingLabel: 'Conferma appuntamento',
       submittingBookingLabel: 'Prenotazione in corso…',
       backupPortalInlineLabel: 'Prenota su localsearch',
@@ -874,7 +874,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpVerifiedLabel: 'Verificato',
       otpInvalidError: 'Codice non valido. Controlla le 6 cifre.',
       otpExpiredError: 'Il codice è scaduto. Richiedine uno nuovo.',
-      otpMultipleClientsError: 'Trovati più profili — invia il codice direttamente via e-mail.',
+      otpMultipleClientsError: 'Trovati più profili. Invia il codice direttamente via e-mail.',
       otpGenericError:
         'Impossibile elaborare il codice ora. Puoi prenotare direttamente su localsearch.',
       slotUnavailableError: 'Questo orario non è più disponibile. Scegli un altro orario.',
@@ -883,7 +883,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       bookingLimitError:
         'Limite di prenotazioni raggiunto. Contatta il salone o prenota su localsearch.',
       unsupportedFormNotice:
-        'Questo servizio richiede campi aggiuntivi — completa la prenotazione su localsearch.',
+        'Questo servizio richiede campi aggiuntivi. Completa la prenotazione su localsearch.',
       bookingGenericError:
         'Prenotazione diretta non riuscita. I tuoi dati sono pronti per localsearch qui sotto.',
       fallbackPortalCta: 'Completa con i dati su localsearch',
@@ -902,7 +902,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       otpContactPlaceholder: 'nome@esempio.ch o 079 123 45 67',
       otpInvalidContactError: 'Inserisci un indirizzo e-mail o un numero di telefono valido.',
       otpNotFoundError:
-        'Nessun profilo trovato per questa e-mail o numero — puoi prenotare direttamente qui sotto.',
+        'Nessun profilo trovato per questa e-mail o numero. Puoi prenotare direttamente qui sotto.',
       otpChangeContactLabel: 'Altra e-mail/numero',
       otpLogoutLabel: 'Esci',
       otpVerifiedAs: (target) => `Accesso effettuato come ${target}`,

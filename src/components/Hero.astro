@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { data } = Astro.props;
-const { locale, hero, barbers, reviews, siteConfigEdit } = data;
+const { locale, hero, reviews, siteConfigEdit } = data;
 const ui = getUiStrings(locale);
 
 const hasReviews = reviews.rating > 0 && reviews.count > 0;
@@ -22,23 +22,6 @@ const headlineParts = hero.headline
   .split(/(?<=\.)\s+/)
   .map((part) => part.trim())
   .filter(Boolean);
-
-const lowestPrice =
-  barbers
-    .flatMap((b) =>
-      b.services
-        .filter((s) => !s.name.toLowerCase().includes('15'))
-        .map((s) => Number.parseInt(s.price, 10))
-    )
-    .filter((n) => !Number.isNaN(n) && n > 0)
-    .sort((a, b) => a - b)[0] ?? 35;
-
-const pricesCtaText: Record<string, string> = {
-  de: `Preise ab ${lowestPrice} CHF`,
-  en: `Prices from ${lowestPrice} CHF`,
-  fr: `Tarifs dès ${lowestPrice} CHF`,
-  it: `Prezzi da ${lowestPrice} CHF`,
-};
 ---
 
 <section
@@ -91,7 +74,7 @@ const pricesCtaText: Record<string, string> = {
     <div class="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
       <div class="min-w-0 lg:col-span-8">
         <h1
-          class="text-studio-display text-[clamp(2.75rem,8vw,6.25rem)] uppercase text-on-surface"
+          class="text-studio-display text-[clamp(2.75rem,8vw,6.25rem)] text-on-surface"
           {...siteConfigEdit?.headline}
         >
           {headlineParts.length > 1 ? (
@@ -121,24 +104,17 @@ const pricesCtaText: Record<string, string> = {
             aria-hidden="true"
           ></span>
           <div class="hero-eyebrow-reveal flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div class="flex items-center gap-3">
-              <a
-                href="#standort"
-                class="text-studio-kicker text-accent transition-opacity hover:opacity-80 underline-offset-4 hover:underline"
-                {...siteConfigEdit?.eyebrow}
-              >
-                {hero.eyebrow}
-              </a>
-              <span class="flex items-center gap-1" aria-hidden="true">
-                <span class="h-1.5 w-4 bg-chair-teal"></span>
-                <span class="h-1.5 w-4 bg-chair-pink"></span>
-                <span class="h-1.5 w-4 bg-chair-orange"></span>
-              </span>
-            </div>
+            <a
+              href="#standort"
+              class="text-sm font-medium text-accent transition-opacity hover:opacity-80 underline-offset-4 hover:underline"
+              {...siteConfigEdit?.eyebrow}
+            >
+              {hero.eyebrow}
+            </a>
             {hasReviews && (
               <>
                 <span
-                  class="hidden sm:inline-block h-3 w-px bg-outline-variant"
+                  class="hidden sm:inline-block h-3.5 w-px bg-outline-variant"
                   aria-hidden="true"
                 />
                 <a
@@ -147,7 +123,7 @@ const pricesCtaText: Record<string, string> = {
                   rel="noopener noreferrer"
                   data-testid="hero-google-reviews"
                   aria-label={ui.hero.googleReviewsAria}
-                  class="inline-flex max-w-full items-baseline gap-1.5 font-mono-num text-[11px] font-medium uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug text-on-surface/85 transition-colors hover:text-accent underline-offset-4 hover:underline"
+                  class="inline-flex max-w-full items-baseline gap-1.5 text-sm font-medium tabular-nums leading-snug text-on-surface/90 transition-colors hover:text-accent underline-offset-4 hover:underline"
                   {...siteConfigEdit?.google_rating}
                 >
                   <span class="shrink-0 text-accent" aria-hidden="true">
@@ -156,7 +132,7 @@ const pricesCtaText: Record<string, string> = {
                   <span class="min-w-0">
                     {ui.hero.googleReviews(formattedRating, formattedReviewCount)}
                   </span>
-                  <span aria-hidden="true" class="shrink-0 opacity-65">
+                  <span aria-hidden="true" class="shrink-0 opacity-70">
                     ↗
                   </span>
                 </a>
@@ -169,20 +145,14 @@ const pricesCtaText: Record<string, string> = {
       <div class="hero-cta-reveal lg:col-span-4 flex flex-col gap-4">
         {hero.showSubheadline && hero.subheadline && (
           <p
-            class="text-sm leading-relaxed text-on-surface/90 md:text-base"
+            class="text-base leading-relaxed text-on-surface/90 max-w-[65ch]"
             {...siteConfigEdit?.subheadline}
           >
             {hero.subheadline}
           </p>
         )}
 
-        <div class="flex flex-col gap-2.5">
-          <HeroBookingButton client:idle locale={locale} label={ui.booking.bookButtonTitle} />
-          <a href="#preise" class="btn-arch-secondary w-full justify-between">
-            <span>{pricesCtaText[locale] ?? pricesCtaText.de}</span>
-            <span aria-hidden="true">↓</span>
-          </a>
-        </div>
+        <HeroBookingButton client:idle locale={locale} label={ui.booking.bookButtonTitle} />
       </div>
     </div>
   </div>

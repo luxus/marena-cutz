@@ -93,14 +93,14 @@
       value={activeTheme}
       onValueChange={selectTheme}
       data-testid="theme-switcher"
-      class="h-8 border border-outline-variant bg-background p-0.5"
+      class="h-9 border border-outline-variant bg-background p-0.5"
     >
       <SegmentedControlIndicator class="border border-outline-variant bg-surface-subtle" />
       {#each THEMES as item (item.id)}
         <SegmentedControlItem
           value={item.id}
           data-testid={`theme-option-${item.id}`}
-          class="relative z-10 inline-flex h-full items-center gap-1.5 px-2.5 font-mono-num text-[10px] font-medium uppercase tracking-[0.1em] text-on-surface-variant transition-colors cursor-pointer data-[checked]:text-on-surface hover:text-on-surface"
+          class="relative z-10 inline-flex h-full items-center gap-1.5 px-2.5 text-sm font-medium text-on-surface-variant transition-colors cursor-pointer data-[checked]:text-on-surface hover:text-on-surface"
         >
           <span
             class="h-2 w-2 shrink-0 border border-outline/60"
@@ -113,12 +113,12 @@
     </SegmentedControl>
 
     <Button
-      class="flex h-8 w-8 items-center justify-center rounded-none border border-outline-variant bg-background text-on-surface hover:border-on-surface hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors cursor-pointer"
+      class="flex h-9 w-9 items-center justify-center rounded-none border border-outline-variant bg-background text-on-surface hover:border-on-surface hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors cursor-pointer"
       aria-label={activeAriaLabel}
       onclick={toggleMode}
       data-testid="mode-switcher"
     >
-      <span class="text-xs leading-none" aria-hidden="true">{modeIcon}</span>
+      <span class="text-sm leading-none" aria-hidden="true">{modeIcon}</span>
     </Button>
   </div>
 </Preferences>
