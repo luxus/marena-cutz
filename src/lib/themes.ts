@@ -1,7 +1,7 @@
 import { createLocalStorage, createPreference } from '@ui-sdk/core';
 
 export interface ThemeMeta {
-  id: 'studio' | 'pale';
+  id: 'pale' | 'studio';
   label: string;
   swatch: string;
   metaDark: string;
@@ -10,29 +10,86 @@ export interface ThemeMeta {
 
 export const THEMES: readonly ThemeMeta[] = [
   {
-    id: 'studio',
-    label: 'Studio',
-    swatch: '#ff6b2c',
-    metaDark: '#0b0b0c',
-    metaLight: '#f5f4f0',
-  },
-  {
     id: 'pale',
     label: 'Pale',
     swatch: '#ffb68b',
     metaDark: '#131313',
     metaLight: '#f5f3f0',
   },
+  {
+    id: 'studio',
+    label: 'Studio',
+    swatch: '#ff6b2c',
+    metaDark: '#0b0b0c',
+    metaLight: '#f5f4f0',
+  },
 ] as const;
 
 export type ThemeName = (typeof THEMES)[number]['id'];
 export type ThemeMode = 'dark' | 'light';
 
-export const VALID_THEMES = ['studio', 'pale'] as const;
+export const VALID_THEMES = ['pale', 'studio'] as const;
 export const VALID_MODES = ['dark', 'light'] as const;
 
-export const defaultTheme: ThemeName = 'studio';
+export const defaultTheme: ThemeName = 'pale';
 export const defaultMode: ThemeMode = 'dark';
+
+export interface FontMeta {
+  id: 'gantari' | 'space-grotesk' | 'overpass' | 'open-sauce-one' | 'metropolis';
+  label: string;
+}
+
+export const FONTS: readonly FontMeta[] = [
+  { id: 'gantari', label: 'Gantari Light' },
+  { id: 'space-grotesk', label: 'Space Grotesk' },
+  { id: 'overpass', label: 'Overpass ExtraLight' },
+  { id: 'open-sauce-one', label: 'Open Sauce One Light' },
+  { id: 'metropolis', label: 'Metropolis Light' },
+] as const;
+
+export type FontName = (typeof FONTS)[number]['id'];
+
+export const VALID_FONTS = [
+  'gantari',
+  'space-grotesk',
+  'overpass',
+  'open-sauce-one',
+  'metropolis',
+] as const;
+
+export const defaultFont: FontName = 'gantari';
+
+const FONTSOURCE_WEIGHTS = ['300', '400', '500', '600', '700'] as const;
+
+export const FONT_STYLESHEETS: Record<FontName, readonly string[]> = {
+  // Gantari is already loaded globally in BaseLayout.astro
+  gantari: [],
+  'space-grotesk': [
+    'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap',
+  ],
+  overpass: ['https://fonts.googleapis.com/css2?family=Overpass:wght@200..700&display=swap'],
+  'open-sauce-one': FONTSOURCE_WEIGHTS.map(
+    (w) => `https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one/${w}.css`
+  ),
+  metropolis: FONTSOURCE_WEIGHTS.map(
+    (w) => `https://cdn.jsdelivr.net/npm/@fontsource/metropolis/${w}.css`
+  ),
+};
+
+export function ensureFontStylesheets(font: FontName): void {
+  if (typeof document === 'undefined') return;
+  const urls = FONT_STYLESHEETS[font];
+  if (!urls || urls.length === 0) return;
+
+  for (const href of urls) {
+    if (document.querySelector(`link[data-font-sheet="${font}"][href="${href}"]`)) continue;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset.fontSheet = font;
+    document.head.appendChild(link);
+  }
+}
 
 export function getThemeMetaColor(theme: string, mode: string): string {
   const entry = THEMES.find((t) => t.id === theme) ?? THEMES[0];
@@ -53,4 +110,12 @@ export const modePreference = createPreference({
   attribute: 'data-mode',
   global: true,
   storage: createLocalStorage('mode'),
+});
+
+export const fontPreference = createPreference({
+  values: VALID_FONTS,
+  defaultValue: defaultFont,
+  attribute: 'data-font',
+  global: true,
+  storage: createLocalStorage('font'),
 });

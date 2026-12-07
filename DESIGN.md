@@ -10,15 +10,15 @@ description: Dark-first Swiss architectural design system for Marena Cutz (Büla
 
 Marena Architectural translates the physical studio of Marena Cutz at Kasernenstrasse 4 in Bülach into a disciplined, high-contrast web interface. The aesthetic balances sharp architectural structure (`0px` corners, hairline dividers, full-bleed viewport photography) with effortless legibility and warm editorial restraint.
 
-Two complete color themes are supported natively via `@ui-sdk/core` preferences (`data-theme` and `data-mode`, initialized without FOUC before first paint): **Studio** (default obsidian `#0b0b0c` dark mode and crisp `#f5f4f0` paper light mode) and **Pale** (a warmer, softer `#131313` charcoal dark mode with `#ffb68b` peach accents, alongside `#f5f3f0` light paper). Both themes adapt the full-bleed hero photography seamlessly through EmDash `darkVariant` media switching and serve four locales (`de`, `en`, `fr`, `it`) under a unified visual grammar.
+Two complete color themes are supported natively via `@ui-sdk/core` preferences (`data-theme` and `data-mode`, initialized without FOUC before first paint): **Pale** (default warmer charcoal `#131313` dark mode with `#ffb68b` peach accents, plus `#f5f3f0` light paper) and **Studio** (high-contrast obsidian `#0b0b0c` dark mode and crisp `#f5f4f0` paper light mode). Users can also switch typography live in the footer between **Gantari Light** (default), **Space Grotesk**, **Overpass ExtraLight**, **Open Sauce One Light**, and **Metropolis Light**. Both themes adapt the full-bleed hero photography seamlessly through EmDash `darkVariant` media switching and serve four locales (`de`, `en`, `fr`, `it`) under a unified visual grammar.
 
 ## Colors
 
 Color tokens organize surface elevation, readable foreground contrast (WCAG AA `>= 4.5:1`), interactive emphasis, and physical studio chair coding across **Studio** (`studio`) and **Pale** (`pale`) presets in dark and light modes.
 
-- **Studio Dark (Default):** Pure obsidian ground (`#0b0b0c`), deep graphite cards (`#121215` / `#19191e`), bone white foreground (`#f4f3ef`), muted warm stone copy (`#9e9b93`), and vibrant signal orange accent (`#ff6b2c`) paired with obsidian button labels (`#0b0b0c`).
+- **Pale Dark (Default) & Light:** Warmer charcoal ground (`#131313`) and `#1c1b1b` surface paired with pale peach (`#ffb68b`) accents and muted sandstone grey (`#c7b4a8`) secondary copy, complemented by warm parchment paper (`#f5f3f0`) and `#b85226` accents in light mode.
+- **Studio Dark:** Pure obsidian ground (`#0b0b0c`), deep graphite cards (`#121215` / `#19191e`), bone white foreground (`#f4f3ef`), muted warm stone copy (`#9e9b93`), and vibrant signal orange accent (`#ff6b2c`) paired with obsidian button labels (`#0b0b0c`).
 - **Studio Light:** Matte architectural paper ground (`#f5f4f0`), elevated linen white (`#fcfcfa`), deep charcoal ink (`#111112`), and darkened terracotta orange (`#c4410c`) for high contrast on white text.
-- **Pale Dark & Light:** Softer charcoal ground (`#131313`) and `#1c1b1b` surface paired with pale peach (`#ffb68b`) accents and muted sandstone grey (`#c7b4a8`) secondary copy, complemented by warm parchment paper (`#f5f3f0`) and `#b85226` accents in light mode.
 - **Chair Accents & Semantics:** Each barber station carries its physical chair color (**Teal** `#20b2a3`, **Pink** `#dc7aa4`, **Orange** `#ff6b2c`) while semantic states reserve green (`#34d399`) strictly for live opening hours and coral (`#ff7b6b`) for validation feedback.
 
 ```yaml

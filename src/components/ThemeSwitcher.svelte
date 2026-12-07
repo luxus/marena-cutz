@@ -7,10 +7,23 @@
     SegmentedControlItem,
   } from '@ui-sdk/svelte/segmented-control';
   import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectItemIndicator,
+    SelectTrigger,
+    SelectValue,
+  } from '@ui-sdk/svelte/select';
+  import {
+    ensureFontStylesheets,
+    fontPreference,
+    FONTS,
     getThemeMetaColor,
     modePreference,
     themePreference,
     THEMES,
+    VALID_FONTS,
+    type FontName,
     type ThemeMode,
     type ThemeName,
   } from '../lib/themes';
@@ -19,27 +32,37 @@
     toLightLabel = 'Zum Hellmodus wechseln',
     toDarkLabel = 'Zum Dunkelmodus wechseln',
     pickerAria = 'Farbschema wählen',
+    fontPickerAria = 'Schriftart wählen',
     studioLabel = 'Studio',
     paleLabel = 'Pale',
   }: {
     toLightLabel?: string;
     toDarkLabel?: string;
     pickerAria?: string;
+    fontPickerAria?: string;
     studioLabel?: string;
     paleLabel?: string;
   } = $props();
 
   const themeState = usePreference(themePreference);
   const modeState = usePreference(modePreference);
+  const fontState = usePreference(fontPreference);
 
-  const activeTheme = $derived<ThemeName>((themeState.current.value as ThemeName) ?? 'studio');
+  const activeTheme = $derived<ThemeName>((themeState.current.value as ThemeName) ?? 'pale');
   const activeMode = $derived<ThemeMode>((modeState.current.value as ThemeMode) ?? 'dark');
+  const activeFont = $derived<FontName>((fontState.current.value as FontName) ?? 'gantari');
   const modeIcon = $derived(activeMode === 'dark' ? '☀︎' : '☾');
   const activeAriaLabel = $derived(activeMode === 'dark' ? toLightLabel : toDarkLabel);
 
+  const fontItems = FONTS.map((f) => ({ value: f.id, label: f.label }));
+
   const themeLabels = $derived<Record<ThemeName, string>>({
-    studio: studioLabel,
     pale: paleLabel,
+    studio: studioLabel,
+  });
+
+  $effect(() => {
+    ensureFontStylesheets(activeFont);
   });
 
   function withTransition(fn: () => void) {
@@ -53,11 +76,12 @@
     }
   }
 
-  function syncDocumentMeta(nextTheme: ThemeName, nextMode: ThemeMode) {
+  function syncDocumentMeta(nextTheme: ThemeName, nextMode: ThemeMode, nextFont = activeFont) {
     if (typeof document === 'undefined') return;
     const html = document.documentElement;
     html.dataset.theme = nextTheme;
     html.dataset.mode = nextMode;
+    html.dataset.font = nextFont;
     html.classList.remove('light', 'dark');
     html.classList.add(nextMode);
     document.cookie = `theme=${nextMode}; path=/; max-age=31536000; SameSite=Lax`;
@@ -77,6 +101,17 @@
     });
   }
 
+  function selectFont(next: string | null) {
+    if (!next || !(VALID_FONTS as readonly string[]).includes(next)) return;
+    const fontName = next as FontName;
+    if (fontName === activeFont) return;
+    ensureFontStylesheets(fontName);
+    withTransition(() => {
+      fontPreference.set(fontName, { reason: 'press' });
+      syncDocumentMeta(activeTheme, activeMode, fontName);
+    });
+  }
+
   function toggleMode(event: MouseEvent) {
     const nextMode: ThemeMode = activeMode === 'dark' ? 'light' : 'dark';
     withTransition(() => {
@@ -86,8 +121,47 @@
   }
 </script>
 
-<Preferences preferences={[themePreference, modePreference]}>
-  <div class="flex items-center gap-1.5">
+<Preferences preferences={[themePreference, modePreference, fontPreference]}>
+  <div class="flex flex-wrap items-center gap-1.5">
+    <Select items={fontItems} value={activeFont} onValueChange={selectFont}>
+      <SelectTrigger
+        aria-label={fontPickerAria}
+        data-testid="font-switcher"
+        class="inline-flex h-9 items-center justify-between gap-2 rounded-none border border-outline-variant bg-background px-3 text-sm font-medium text-on-surface transition-colors hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+      >
+        <SelectValue class="min-w-0 truncate" />
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+          class="shrink-0 text-on-surface-variant"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </SelectTrigger>
+      <SelectContent
+        class="z-[120] min-w-48 border border-outline-variant bg-surface p-1 shadow-2xl"
+      >
+        {#each FONTS as item (item.id)}
+          <SelectItem
+            value={item.id}
+            label={item.label}
+            data-testid={`font-option-${item.id}`}
+            class="flex items-center justify-between gap-3 px-2.5 py-2 text-sm text-on-surface cursor-pointer data-[highlighted]:bg-surface-subtle data-[selected]:bg-accent-soft data-[selected]:text-accent"
+          >
+            <span class="min-w-0 truncate">{item.label}</span>
+            <SelectItemIndicator class="shrink-0 text-accent" aria-hidden="true">
+              ✓
+            </SelectItemIndicator>
+          </SelectItem>
+        {/each}
+      </SelectContent>
+    </Select>
+
     <SegmentedControl
       aria-label={pickerAria}
       value={activeTheme}

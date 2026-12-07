@@ -76,6 +76,7 @@ export interface UiStrings {
     toLight: string;
     toDark: string;
     pickerAria: string;
+    fontPickerAria: string;
     studioLabel: string;
     paleLabel: string;
   };
@@ -243,6 +244,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       toLight: 'Zum Hellmodus wechseln',
       toDark: 'Zum Dunkelmodus wechseln',
       pickerAria: 'Farbschema wählen',
+      fontPickerAria: 'Schriftart wählen',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
     },
@@ -420,6 +422,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       toLight: 'Switch to light mode',
       toDark: 'Switch to dark mode',
       pickerAria: 'Select theme',
+      fontPickerAria: 'Choose typeface',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
     },
@@ -593,6 +596,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       toLight: 'Passer en mode clair',
       toDark: 'Passer en mode sombre',
       pickerAria: 'Choisir un thème',
+      fontPickerAria: 'Choisir la police',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
     },
@@ -773,6 +777,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       toLight: 'Passa alla modalità chiara',
       toDark: 'Passa alla modalità scura',
       pickerAria: 'Seleziona tema',
+      fontPickerAria: 'Scegli il carattere',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
     },

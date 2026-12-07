@@ -6,7 +6,7 @@ import { createPublicPageContext } from 'emdash/page';
 import LocalePrompt from '../components/LocalePrompt.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { parseTimeRange } from '../lib/hours';
-import { modePreference, themePreference } from '../lib/themes';
+import { fontPreference, modePreference, themePreference } from '../lib/themes';
 import {
   DEFAULT_LOCALE,
   getUiStrings,
@@ -55,7 +55,7 @@ const canonicalUrl = is404 ? undefined : `${siteUrl}${Astro.url.pathname}`;
 
 const rawPath = Astro.url.pathname;
 const cleanBasePath = rawPath.replace(/^\/(en|fr|it)(?=\/|$)/, '') || '/';
-const prefInitScript = preferencesScript([themePreference, modePreference]);
+const prefInitScript = preferencesScript([themePreference, modePreference, fontPreference]);
 const fontsHref =
   'https://fonts.googleapis.com/css2?family=Gantari:ital,wght@0,300..800;1,300..500&display=swap';
 
@@ -158,12 +158,12 @@ const localBusinessJsonLd =
 ---
 
 <!doctype html>
-<html lang={htmlLang} data-theme="studio" data-mode="dark" class="dark">
+<html lang={htmlLang} data-theme="pale" data-mode="dark" data-font="gantari" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="theme-color" content="#131313" />
 
     {!content && !is404 && (
       <>
@@ -225,7 +225,7 @@ const localBusinessJsonLd =
       />
     )}
 
-    <!-- Theme initialization (ui-sdk global preferences + URL/cookie/class sync) -->
+    <!-- Theme & Font initialization (ui-sdk global preferences + URL/cookie/class sync) -->
     {prefInitScript && <script is:inline set:html={prefInitScript} />}
     <script is:inline>
       (function () {
@@ -233,27 +233,54 @@ const localBusinessJsonLd =
           const params = new URLSearchParams(window.location.search);
           let theme = params.get('theme');
           let mode = params.get('mode');
+          let font = params.get('font');
 
-          const validThemes = ['studio', 'pale'];
+          const validThemes = ['pale', 'studio'];
           const validModes = ['light', 'dark', 'system'];
+          const validFonts = [
+            'gantari',
+            'space-grotesk',
+            'overpass',
+            'open-sauce-one',
+            'metropolis',
+          ];
+          const fontSheets = {
+            gantari: [],
+            'space-grotesk': [
+              'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap',
+            ],
+            overpass: [
+              'https://fonts.googleapis.com/css2?family=Overpass:wght@200..700&display=swap',
+            ],
+            'open-sauce-one': ['300', '400', '500', '600', '700'].map(
+              (w) => 'https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one/' + w + '.css'
+            ),
+            metropolis: ['300', '400', '500', '600', '700'].map(
+              (w) => 'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/' + w + '.css'
+            ),
+          };
           const metaColors = {
-            studio: { dark: '#0b0b0c', light: '#f5f4f0' },
             pale: { dark: '#131313', light: '#f5f3f0' },
+            studio: { dark: '#0b0b0c', light: '#f5f4f0' },
           };
 
           if (!theme || !validThemes.includes(theme)) {
-            theme = document.documentElement.dataset.theme || localStorage.getItem('theme');
+            theme = localStorage.getItem('theme') || document.documentElement.dataset.theme;
           }
           if (!mode || !validModes.includes(mode)) {
             const cookieMatch = document.cookie.match(/(?:^|;\s*)theme=(dark|light)/);
             mode =
               (cookieMatch && cookieMatch[1]) ||
-              document.documentElement.dataset.mode ||
-              localStorage.getItem('mode');
+              localStorage.getItem('mode') ||
+              document.documentElement.dataset.mode;
+          }
+          if (!font || !validFonts.includes(font)) {
+            font = localStorage.getItem('font') || document.documentElement.dataset.font;
           }
 
-          if (!theme || !validThemes.includes(theme)) theme = 'studio';
+          if (!theme || !validThemes.includes(theme)) theme = 'pale';
           if (!mode || !validModes.includes(mode)) mode = 'dark';
+          if (!font || !validFonts.includes(font)) font = 'gantari';
 
           if (mode === 'system') {
             mode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -261,17 +288,33 @@ const localBusinessJsonLd =
 
           localStorage.setItem('theme', theme);
           localStorage.setItem('mode', mode);
+          localStorage.setItem('font', font);
           document.cookie = 'theme=' + mode + '; path=/; max-age=31536000; SameSite=Lax';
 
           const root = document.documentElement;
           root.dataset.theme = theme;
           root.dataset.mode = mode;
+          root.dataset.font = font;
           root.classList.remove('light', 'dark');
           root.classList.add(mode);
 
+          const sheets = fontSheets[font] || [];
+          for (let i = 0; i < sheets.length; i++) {
+            const href = sheets[i];
+            if (
+              !document.querySelector('link[data-font-sheet="' + font + '"][href="' + href + '"]')
+            ) {
+              const link = document.createElement('link');
+              link.rel = 'stylesheet';
+              link.href = href;
+              link.dataset.fontSheet = font;
+              document.head.appendChild(link);
+            }
+          }
+
           const metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) {
-            const pair = metaColors[theme] || metaColors.studio;
+            const pair = metaColors[theme] || metaColors.pale;
             metaTheme.setAttribute('content', mode === 'light' ? pair.light : pair.dark);
           }
         } catch (e) {}

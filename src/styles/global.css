@@ -32,10 +32,57 @@
 }
 
 /* --------------------------------------------------------------------------
-   Theme Tokens: Architectural Dark (Default) + Studio Paper Light
+   Theme Tokens: Pale Dark (Default) & Light, plus Studio Obsidian & Paper
    -------------------------------------------------------------------------- */
 :root,
 html,
+[data-theme="pale"][data-mode="dark"] {
+  color-scheme: dark;
+  --color-background: #131313;
+  --color-surface: #1c1b1b;
+  --color-surface-subtle: #252424;
+  --color-surface-ink: #0e0e0e;
+  --color-on-surface: #e5e2e1;
+  --color-on-surface-variant: #c7b4a8;
+  --color-primary: #ffb68b;
+  --color-on-primary: #3b1900;
+  --color-accent: #ffb68b;
+  --color-on-accent: #3b1900;
+  --color-accent-soft: #2a211c;
+  --color-chair-teal: #8ce4df;
+  --color-chair-pink: #e2a4bf;
+  --color-chair-orange: #ffb68b;
+  --color-status-open: #7dd3a8;
+  --color-outline: #7c675b;
+  --color-outline-variant: #3a312c;
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+
+  --hero-veil: rgba(19, 19, 19, 0.34);
+  --hero-scrim-top: linear-gradient(
+    to bottom,
+    rgba(19, 19, 19, 0.94) 0%,
+    rgba(19, 19, 19, 0.74) 44%,
+    rgba(19, 19, 19, 0.28) 76%,
+    transparent 100%
+  );
+  --hero-scrim-bottom: linear-gradient(
+    to top,
+    rgba(19, 19, 19, 0.96) 0%,
+    rgba(19, 19, 19, 0.78) 46%,
+    rgba(19, 19, 19, 0.26) 78%,
+    transparent 100%
+  );
+
+  --font-display: 'Gantari', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Gantari', ui-sans-serif, system-ui, sans-serif;
+  --font-display-weight: 500;
+  --font-heading-weight: 300;
+  --text-heading: clamp(2rem, 3.8vw, 3rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+}
+
 [data-theme="studio"][data-mode="dark"] {
   color-scheme: dark;
   --color-background: #0b0b0c;
@@ -73,12 +120,6 @@ html,
     rgba(11, 11, 12, 0.26) 78%,
     transparent 100%
   );
-
-  --font-display: 'Gantari', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Gantari', ui-sans-serif, system-ui, sans-serif;
-  --text-heading: clamp(2rem, 3.8vw, 3rem);
-  --text-body: 1rem;
-  --text-sm: 0.875rem;
 }
 
 [data-theme="studio"][data-mode="light"] {
@@ -121,45 +162,6 @@ html,
   );
 }
 
-[data-theme="pale"][data-mode="dark"] {
-  color-scheme: dark;
-  --color-background: #131313;
-  --color-surface: #1c1b1b;
-  --color-surface-subtle: #252424;
-  --color-surface-ink: #0e0e0e;
-  --color-on-surface: #e5e2e1;
-  --color-on-surface-variant: #c7b4a8;
-  --color-primary: #ffb68b;
-  --color-on-primary: #3b1900;
-  --color-accent: #ffb68b;
-  --color-on-accent: #3b1900;
-  --color-accent-soft: #2a211c;
-  --color-chair-teal: #8ce4df;
-  --color-chair-pink: #e2a4bf;
-  --color-chair-orange: #ffb68b;
-  --color-status-open: #7dd3a8;
-  --color-outline: #7c675b;
-  --color-outline-variant: #3a312c;
-  --color-error: #ffb4ab;
-  --color-on-error: #690005;
-
-  --hero-veil: rgba(19, 19, 19, 0.34);
-  --hero-scrim-top: linear-gradient(
-    to bottom,
-    rgba(19, 19, 19, 0.94) 0%,
-    rgba(19, 19, 19, 0.74) 44%,
-    rgba(19, 19, 19, 0.28) 76%,
-    transparent 100%
-  );
-  --hero-scrim-bottom: linear-gradient(
-    to top,
-    rgba(19, 19, 19, 0.96) 0%,
-    rgba(19, 19, 19, 0.78) 46%,
-    rgba(19, 19, 19, 0.26) 78%,
-    transparent 100%
-  );
-}
-
 [data-theme="pale"][data-mode="light"] {
   color-scheme: light;
   --color-background: #f5f3f0;
@@ -198,6 +200,34 @@ html,
     rgba(245, 243, 240, 0.2) 82%,
     transparent 100%
   );
+}
+
+[data-font="space-grotesk"] {
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-display-weight: 500;
+  --font-heading-weight: 300;
+}
+
+[data-font="overpass"] {
+  --font-display: 'Overpass', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Overpass', ui-sans-serif, system-ui, sans-serif;
+  --font-display-weight: 300;
+  --font-heading-weight: 200;
+}
+
+[data-font="open-sauce-one"] {
+  --font-display: 'Open Sauce One', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Open Sauce One', ui-sans-serif, system-ui, sans-serif;
+  --font-display-weight: 500;
+  --font-heading-weight: 300;
+}
+
+[data-font="metropolis"] {
+  --font-display: 'Metropolis', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Metropolis', ui-sans-serif, system-ui, sans-serif;
+  --font-display-weight: 500;
+  --font-heading-weight: 300;
 }
 
 @layer base {
@@ -261,7 +291,7 @@ html,
 
   .text-studio-display {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: var(--font-display-weight, 500);
     letter-spacing: -0.03em;
     line-height: 0.94;
   }
@@ -269,7 +299,7 @@ html,
   .text-studio-heading {
     font-family: var(--font-display);
     font-size: var(--text-heading);
-    font-weight: 300;
+    font-weight: var(--font-heading-weight, 300);
     letter-spacing: -0.025em;
     line-height: 1.06;
   }

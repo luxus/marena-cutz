@@ -881,14 +881,13 @@ test.describe('Booking and parking drawers', () => {
 // ─── Dark / Light toggle & dual hero image swap ────────────────────────────
 
 test.describe('Dark/Light toggle and hero image swap', () => {
-  test('defaults to dark obsidian mode and swaps hero image cleanly on toggle', async ({
-    page,
-  }) => {
+  test('defaults to dark pale mode and swaps hero image cleanly on toggle', async ({ page }) => {
     await page.goto('/');
 
     const html = page.locator('html');
-    await expect(html).toHaveAttribute('data-theme', 'studio');
+    await expect(html).toHaveAttribute('data-theme', 'pale');
     await expect(html).toHaveAttribute('data-mode', 'dark');
+    await expect(html).toHaveAttribute('data-font', 'gantari');
     await expect(html).toHaveClass(/dark/);
 
     const darkImg = page.locator('#hero img.hero-img--dark, #hero img.emdash-image--dark');
@@ -925,28 +924,37 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(darkImg).toBeVisible();
   });
 
-  test('switches between studio and pale theme presets and persists across reload', async ({
+  test('switches between pale and studio theme presets and font switcher persists across reload', async ({
     page,
   }) => {
     await page.goto('/');
 
     const html = page.locator('html');
     const body = page.locator('body');
-    await expect(html).toHaveAttribute('data-theme', 'studio');
+    await expect(html).toHaveAttribute('data-theme', 'pale');
     await expect(html).toHaveAttribute('data-mode', 'dark');
+    await expect(html).toHaveAttribute('data-font', 'gantari');
+    await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+
+    const studioBtn = page.getByTestId('theme-option-studio');
+    await studioBtn.scrollIntoViewIfNeeded();
+    await studioBtn.click();
+
+    await expect(html).toHaveAttribute('data-theme', 'studio');
     await expect(body).toHaveCSS('background-color', 'rgb(11, 11, 12)');
 
-    const paleBtn = page.getByTestId('theme-option-pale');
-    await paleBtn.scrollIntoViewIfNeeded();
-    await paleBtn.click();
-
-    await expect(html).toHaveAttribute('data-theme', 'pale');
-    await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+    // Switch font via footer dropdown switcher and verify on-demand stylesheet injection
+    await page.getByTestId('font-switcher').click();
+    await page.getByTestId('font-option-overpass').click();
+    await expect(html).toHaveAttribute('data-font', 'overpass');
+    await expect(page.locator('head link[data-font-sheet="overpass"]')).toHaveCount(1);
 
     await page.reload();
-    await expect(html).toHaveAttribute('data-theme', 'pale');
+    await expect(html).toHaveAttribute('data-theme', 'studio');
     await expect(html).toHaveAttribute('data-mode', 'dark');
-    await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+    await expect(html).toHaveAttribute('data-font', 'overpass');
+    await expect(body).toHaveCSS('background-color', 'rgb(11, 11, 12)');
+    await expect(page.locator('head link[data-font-sheet="overpass"]')).toHaveCount(1);
 
     const modeBtn = page.getByTestId('mode-switcher');
     await modeBtn.scrollIntoViewIfNeeded();
@@ -956,14 +964,18 @@ test.describe('Dark/Light toggle and hero image swap', () => {
       }
       await expect(html).toHaveAttribute('data-mode', 'light', { timeout: 500 });
     }).toPass();
-    await expect(body).toHaveCSS('background-color', 'rgb(245, 243, 240)');
+    await expect(body).toHaveCSS('background-color', 'rgb(245, 244, 240)');
 
     await modeBtn.click();
     await expect(html).toHaveAttribute('data-mode', 'dark');
 
-    await page.getByTestId('theme-option-studio').click();
-    await expect(html).toHaveAttribute('data-theme', 'studio');
-    await expect(body).toHaveCSS('background-color', 'rgb(11, 11, 12)');
+    await page.getByTestId('theme-option-pale').click();
+    await expect(html).toHaveAttribute('data-theme', 'pale');
+    await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+
+    await page.getByTestId('font-switcher').click();
+    await page.getByTestId('font-option-gantari').click();
+    await expect(html).toHaveAttribute('data-font', 'gantari');
   });
 });
 
