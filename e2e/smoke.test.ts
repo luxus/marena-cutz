@@ -40,7 +40,12 @@ test.describe('Homepage', () => {
     await expect(hero.getByTestId('availability-studio')).toBeVisible();
     await expect(hero.getByRole('link', { name: /preise ab/i })).toHaveCount(0);
 
-    const reviewsBadge = hero.getByTestId('hero-google-reviews');
+    // Google reviews link moved out of hero into closing CTA band
+    await expect(hero.getByTestId('hero-google-reviews')).toHaveCount(0);
+    await expect(hero.getByTestId('google-reviews-link')).toHaveCount(0);
+
+    const closingCta = page.getByTestId('closing-cta-band');
+    const reviewsBadge = closingCta.getByTestId('google-reviews-link');
     await expect(reviewsBadge).toBeVisible();
     await expect(reviewsBadge).toContainText('5.0');
     await expect(reviewsBadge).toContainText('46');
@@ -112,10 +117,10 @@ test.describe('Homepage', () => {
     expect(hoverColors.bg).not.toBe(hoverColors.color);
 
     await expect(page.getByTestId('closing-booking-cta')).toBeVisible();
+    const closingBand = page.getByTestId('closing-cta-band');
+    await expect(closingBand.getByTestId('google-reviews-link')).toBeVisible();
+    await expect(closingBand.getByText('Kasernenstrasse 4')).toHaveCount(0);
     await expect(page.locator('#hero a[href="#standort"]')).toBeVisible();
-    await expect(
-      page.locator('main a[href="#standort"]', { hasText: 'Kasernenstrasse 4' }).last()
-    ).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
     await expect(page.locator('footer a[href="/#standort"]')).toBeVisible();
 
@@ -971,7 +976,7 @@ test.describe('Multilingual routes', () => {
       await expect(page.locator('#preise')).toContainText(check.heading);
       if (check.path === '/en') {
         await expect(page.getByTestId('availability-barber-eros')).toBeVisible();
-        await expect(page.getByTestId('hero-google-reviews')).toContainText(
+        await expect(page.getByTestId('google-reviews-link')).toContainText(
           '5.0 average across 46 Google reviews'
         );
       }

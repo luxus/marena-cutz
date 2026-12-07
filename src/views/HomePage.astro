@@ -13,7 +13,7 @@ import StickyMobileNav from '../components/StickyMobileNav.astro';
 import StudioLocation from '../components/StudioLocation.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { collectInquiryServiceTargets, loadSiteData } from '../lib/cms';
-import { DEFAULT_LOCALE, getUiStrings, type SiteLocale } from '../lib/i18n';
+import { DEFAULT_LOCALE, getUiStrings, LOCALE_HTML_LANG, type SiteLocale } from '../lib/i18n';
 
 interface Props {
   locale?: SiteLocale;
@@ -29,7 +29,12 @@ if (Astro.cache?.enabled) {
   }
 }
 
-const { settings, booking, parking, siteConfigId, barbers } = data;
+const { settings, booking, parking, reviews, siteConfigId, siteConfigEdit, barbers } = data;
+const hasReviews = reviews.rating > 0 && reviews.count > 0;
+const formattedRating = reviews.rating.toFixed(1);
+const formattedReviewCount = new Intl.NumberFormat(LOCALE_HTML_LANG[locale] ?? 'de-CH').format(
+  reviews.count
+);
 const inquiryTargets = collectInquiryServiceTargets(barbers);
 const barberAccents = Object.fromEntries(barbers.map((b) => [b.slug, b.chairAccent]));
 const galleryBarbers = barbers.map((b) => ({
@@ -86,7 +91,10 @@ const copy = closingCopy[locale] ?? closingCopy.de;
     <StudioLocation {data} />
 
     <!-- Closing Architectural CTA Band -->
-    <section class="border-b border-outline-variant bg-surface py-16 md:py-24">
+    <section
+      class="border-b border-outline-variant bg-surface py-16 md:py-24"
+      data-testid="closing-cta-band"
+    >
       <div class="mx-auto max-w-7xl px-4 md:px-6">
         <div class="scroll-reveal grid gap-8 lg:grid-cols-12 lg:items-center">
           <div class="lg:col-span-8">
@@ -94,12 +102,27 @@ const copy = closingCopy[locale] ?? closingCopy.de;
             <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-on-surface-variant">
               {copy.sub}
             </p>
-            <a
-              href="#standort"
-              class="mt-4 inline-block text-sm font-medium text-accent transition-opacity hover:opacity-80 underline-offset-4 hover:underline"
-            >
-              {settings.address} · {settings.zipCity}
-            </a>
+            {hasReviews && (
+              <a
+                href={reviews.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="google-reviews-link"
+                aria-label={ui.hero.googleReviewsAria}
+                class="mt-4 inline-flex max-w-full items-baseline gap-1.5 text-sm font-medium tabular-nums leading-snug text-on-surface/90 transition-colors hover:text-accent underline-offset-4 hover:underline"
+                {...siteConfigEdit?.google_rating}
+              >
+                <span class="shrink-0 text-accent" aria-hidden="true">
+                  ★
+                </span>
+                <span class="min-w-0">
+                  {ui.hero.googleReviews(formattedRating, formattedReviewCount)}
+                </span>
+                <span aria-hidden="true" class="shrink-0 opacity-70">
+                  ↗
+                </span>
+              </a>
+            )}
           </div>
 
           <div class="lg:col-span-4 flex flex-col gap-3">

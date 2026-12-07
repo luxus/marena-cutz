@@ -2,21 +2,15 @@
 import { Image } from 'emdash/ui';
 import HeroBookingButton from './HeroBookingButton.svelte';
 import type { StudioSiteData } from '../lib/cms';
-import { getUiStrings, LOCALE_HTML_LANG } from '../lib/i18n';
+import { getUiStrings } from '../lib/i18n';
 
 interface Props {
   data: StudioSiteData;
 }
 
 const { data } = Astro.props;
-const { locale, hero, reviews, siteConfigEdit } = data;
+const { locale, hero, siteConfigEdit } = data;
 const ui = getUiStrings(locale);
-
-const hasReviews = reviews.rating > 0 && reviews.count > 0;
-const formattedRating = reviews.rating.toFixed(1);
-const formattedReviewCount = new Intl.NumberFormat(LOCALE_HTML_LANG[locale] ?? 'de-CH').format(
-  reviews.count
-);
 
 const headlineParts = hero.headline
   .split(/(?<=\.)\s+/)
@@ -111,33 +105,6 @@ const headlineParts = hero.headline
             >
               {hero.eyebrow}
             </a>
-            {hasReviews && (
-              <>
-                <span
-                  class="hidden sm:inline-block h-3.5 w-px bg-outline-variant"
-                  aria-hidden="true"
-                />
-                <a
-                  href={reviews.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="hero-google-reviews"
-                  aria-label={ui.hero.googleReviewsAria}
-                  class="inline-flex max-w-full items-baseline gap-1.5 text-sm font-medium tabular-nums leading-snug text-on-surface/90 transition-colors hover:text-accent underline-offset-4 hover:underline"
-                  {...siteConfigEdit?.google_rating}
-                >
-                  <span class="shrink-0 text-accent" aria-hidden="true">
-                    ★
-                  </span>
-                  <span class="min-w-0">
-                    {ui.hero.googleReviews(formattedRating, formattedReviewCount)}
-                  </span>
-                  <span aria-hidden="true" class="shrink-0 opacity-70">
-                    ↗
-                  </span>
-                </a>
-              </>
-            )}
           </div>
         </div>
       </div>
