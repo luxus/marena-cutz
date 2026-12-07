@@ -150,6 +150,20 @@ test.describe('Homepage', () => {
     await expect(haarschnittRow).toContainText('35 CHF');
     await expect(haarschnittRow.locator('[data-chair-accent="teal"]')).toHaveCount(1);
     await expect(haarschnittRow.locator('[data-chair-accent="orange"]')).toHaveCount(1);
+    await expect(preiseSection.getByTestId('price-row-detail')).toHaveCount(0);
+
+    // Clicking product row expands photo, short description, and booking links; clicking again collapses back to overview
+    await haarschnittRow.getByTestId('price-row-toggle').click();
+    const haarschnittDetail = haarschnittRow.getByTestId('price-row-detail');
+    await expect(haarschnittDetail).toBeVisible();
+    await expect(haarschnittDetail.locator('img')).toBeVisible();
+    await expect(haarschnittDetail).toContainText('Präziser Haarschnitt');
+    await expect(haarschnittDetail).toContainText('Bei Angelo buchen');
+    await expect(haarschnittDetail).toContainText('Bei Eros buchen');
+    await expect(haarschnittDetail).toContainText('Beliebiger Barber');
+
+    await haarschnittRow.getByTestId('price-row-toggle').click();
+    await expect(preiseSection.getByTestId('price-row-detail')).toHaveCount(0);
 
     const exclusiveRow = preiseSection
       .getByTestId('merged-price-row')
@@ -585,18 +599,24 @@ test.describe('Booking and parking drawers', () => {
       drawer.getByTestId('booking-times-section').getByRole('button', { name: /13:30/ })
     ).toBeVisible();
 
-    // Direct service linking from #preise preselects & collapses both barber & service immediately
+    // Direct service linking from #preise: expand product accordion and pick Angelo or Eros
     await page.getByRole('button', { name: /schlie(ss|ß)en|close/i }).click();
     await expect(drawer).not.toBeVisible();
 
     await page.locator('#preise').scrollIntoViewIfNeeded();
-    const serviceRow = page.getByTestId('service-link-angelo-pvgoejpc9ucae1w0');
-    await serviceRow.scrollIntoViewIfNeeded();
-    await serviceRow.hover();
+    const beardToggle = page
+      .locator('#preise')
+      .getByTestId('price-row-toggle')
+      .filter({ hasText: 'Haarschnitt inkl. Vollbart' });
+    await beardToggle.scrollIntoViewIfNeeded();
+    await beardToggle.hover();
     await expect(
       page.locator('#preise [data-testid="service-bg-preview"][data-active="true"]')
     ).toHaveCount(1);
-    await serviceRow.click();
+    await beardToggle.click();
+    const serviceLink = page.getByTestId('service-link-angelo-pvgoejpc9ucae1w0');
+    await expect(serviceLink).toBeVisible();
+    await serviceLink.click();
 
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Angelo Marena');
@@ -625,11 +645,16 @@ test.describe('Booking and parking drawers', () => {
       /^mailto:marenacutz@gmail\.com\?subject=.*Dauerwelle/
     );
 
-    // Clicking Eros's 35 CHF price button on merged Haarschnitt row preselects Eros + Haarschnitt
+    // Expanding Haarschnitt and clicking Eros's 35 CHF booking button preselects Eros + Haarschnitt
     await page.getByRole('button', { name: /schlie(ss|ß)en|close/i }).click();
     await expect(drawer).not.toBeVisible();
+    const haarschnittToggle = page.locator(
+      '#preise [data-testid="price-row-toggle"][data-service-key="haarschnitt"]'
+    );
+    await haarschnittToggle.scrollIntoViewIfNeeded();
+    await haarschnittToggle.click();
     const erosCutPriceBtn = page.getByTestId('service-link-eros-p8elzfyucg67fzpy');
-    await erosCutPriceBtn.scrollIntoViewIfNeeded();
+    await expect(erosCutPriceBtn).toBeVisible();
     await erosCutPriceBtn.click();
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Eros');

@@ -148,8 +148,39 @@ describe('cms helpers', () => {
       ['angelo', '45 CHF', 'teal'],
       ['eros', '35 CHF', 'orange'],
     ]);
+    expect(merged[0].description).toContain('Präziser Haarschnitt');
     expect(merged[1].offers).toHaveLength(1);
     expect(merged[2].durationLabel).toBe('2 Stunden 30 min / 3 Stunden 30 min');
     expect(merged[2].offers).toHaveLength(2);
+
+    const english = mergeBarberPriceRows(
+      [
+        {
+          slug: 'angelo',
+          name: 'Angelo',
+          chairAccent: 'teal',
+          services: [
+            {
+              serviceId: 'svc-a-cut',
+              name: 'Haircut',
+              canonicalName: 'Haarschnitt',
+              duration: '30 min',
+              price: '45 CHF',
+            },
+            {
+              serviceId: 'svc-a-custom',
+              name: 'Custom Service',
+              canonicalName: 'Custom Service',
+              duration: '45 min',
+              price: '70 CHF',
+              description: 'Explicit custom description.',
+            },
+          ],
+        },
+      ],
+      'en'
+    );
+    expect(english[0].description).toContain('Precision haircut');
+    expect(english[1].description).toBe('Explicit custom description.');
   });
 });

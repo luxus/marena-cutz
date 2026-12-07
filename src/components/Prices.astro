@@ -21,7 +21,7 @@ const legendBarbers = barbers.map((barber) => ({
   nameEdit: barber.edit?.name as Record<string, unknown> | undefined,
   positionEdit: barber.edit?.position as Record<string, unknown> | undefined,
 }));
-const mergedRows = mergeBarberPriceRows(barbers);
+const mergedRows = mergeBarberPriceRows(barbers, locale);
 ---
 
 <section id="preise" class="border-b border-outline-variant py-16 md:py-24">
@@ -42,6 +42,7 @@ const mergedRows = mergeBarberPriceRows(barbers);
         client:idle
         barbers={legendBarbers}
         rows={mergedRows}
+        {locale}
         bookActionLabel={ui.prices.bookAction}
         selectServiceHint={ui.prices.selectServiceHint}
       />

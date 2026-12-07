@@ -738,6 +738,21 @@ html[data-font="metropolis"] {
   animation: drawerFadeIn 160ms ease both;
 }
 
+@keyframes priceDetailReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.price-detail-reveal {
+  animation: priceDetailReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -763,6 +778,7 @@ html[data-font="metropolis"] {
   .scroll-reveal.reveal-prep,
   .scroll-reveal.in-view,
   .section-anchor-arrive,
+  .price-detail-reveal,
   .drawer-sheet,
   .drawer-backdrop {
     animation: none !important;

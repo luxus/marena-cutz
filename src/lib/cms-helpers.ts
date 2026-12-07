@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type SiteLocale } from './i18n';
+
 export interface EmDashImageValue {
   id: string;
   src?: string;
@@ -25,6 +27,7 @@ export interface BarberServiceRow {
   canonicalName?: string;
   duration?: string;
   price: string;
+  description?: string;
   featured?: boolean;
   inquiryOnEmpty?: boolean;
   imageUrl?: string;
@@ -214,9 +217,117 @@ export interface MergedPriceRow {
   name: string;
   canonicalName: string;
   durationLabel: string;
+  description: string;
   featured: boolean;
   imageUrl?: string;
   offers: MergedPriceOffer[];
+}
+
+const SERVICE_DESCRIPTION_COPY: Record<
+  SiteLocale,
+  {
+    cut: string;
+    chinBeard: string;
+    fullBeardCut: string;
+    beardCut: string;
+    beardFade: string;
+    youth: string;
+    highlights: string;
+    perm: string;
+    fullBlonde: string;
+    fallback: string;
+  }
+> = {
+  de: {
+    cut: 'Präziser Haarschnitt mit sauberem Skin- oder Taper-Fade, klarer Kontur und Styling nach Wunsch.',
+    chinBeard:
+      'Typgerechter Haarschnitt mit Fade nach Wahl inklusive sauber definierter Kinnbart-Linie.',
+    fullBeardCut:
+      'Kompletter Haarschnitt mit sauberem Übergang sowie präziser Vollbart-Rasur, Kontur und Pflege.',
+    beardCut:
+      'Sauberer Haarschnitt nach Wahl inklusive präziser Bartform, Konturen und Pflegefinish.',
+    beardFade: 'Präzises Trimmen, nahtloser Übergang an den Wangen und gestochen scharfe Konturen.',
+    youth: 'Sauberer Haarschnitt für Kinder und Jugendliche bis 15 Jahre mit klaren Übergängen.',
+    highlights:
+      'Individuelle blonde Akzente oder Strähnen inklusive präzisem Haarschnitt und Finish.',
+    perm: 'Natürliche Locken oder definierte Textur für das Oberhaar inklusive abgestimmtem Haarschnitt.',
+    fullBlonde:
+      'Komplette Blondierung auf Wunschton inklusive Pflege und präzisem Styling im Studio.',
+    fallback: 'Individuelle Beratung, präzise Schnitttechnik und sauberes Finish direkt im Studio.',
+  },
+  en: {
+    cut: 'Precision haircut with a clean skin or taper fade, sharp outlines and styling tailored to you.',
+    chinBeard: 'Tailored haircut with your choice of fade including crisp chin beard shaping.',
+    fullBeardCut: 'Full haircut and seamless fade paired with complete beard sculpting and trim.',
+    beardCut: 'Tailored haircut with seamless fade plus sharp beard shaping and line work.',
+    beardFade: 'Clean beard trim with seamless cheek fade blending and sharp razor lines.',
+    youth: 'Clean, age-appropriate haircut and fade for kids and teens up to 15 years.',
+    highlights: 'Custom blonde highlights combined with a precision haircut and clean fade finish.',
+    perm: 'Defined curls or natural top texture paired with a precision fade or scissor cut.',
+    fullBlonde: 'Full head blonde lifting to your target tone with conditioning care and styling.',
+    fallback: 'Personal consultation, sharp scissor or clipper work and clean finishing in studio.',
+  },
+  fr: {
+    cut: 'Coupe précise avec dégradé net, contours travaillés et coiffage adapté à votre style.',
+    chinBeard: 'Coupe sur mesure avec dégradé au choix incluant la taille nette du bouc.',
+    fullBeardCut: 'Coupe complète avec dégradé fondu ainsi que taille et contours de barbe.',
+    beardCut: 'Coupe soignée avec dégradé fondu et mise en forme précise de la barbe.',
+    beardFade: 'Taille de barbe soignée avec fondu progressif sur les joues et contours nets.',
+    youth: 'Coupe nette et dégradé soigné pour les enfants et jeunes jusqu’à 15 ans.',
+    highlights: 'Mèches blondes sur mesure combinées à une coupe précise et un coiffage propre.',
+    perm: 'Boucles définies ou texture naturelle sur le dessus avec coupe et dégradé inclus.',
+    fullBlonde: 'Décoloration complète jusqu’au ton souhaité avec soin protecteur et coiffage.',
+    fallback: 'Conseil personnalisé, technique précise et finition soignée au studio.',
+  },
+  it: {
+    cut: 'Taglio preciso con sfumatura pulita, contorni definiti e styling su misura.',
+    chinBeard: 'Taglio personalizzato con sfumatura a scelta inclusa definizione del pizzetto.',
+    fullBeardCut: 'Taglio completo con sfumatura pulita abbinato a cura, taglio e contorni barba.',
+    beardCut: 'Taglio su misura con sfumatura pulita e regolazione precisa della barba.',
+    beardFade: 'Regolazione barba precisa con sfumatura morbida sulle guance e contorni netti.',
+    youth: 'Taglio curato e sfumatura pulita per ragazzi fino ai 15 anni.',
+    highlights: 'Colpi di sole biondi personalizzati inclusivi di taglio preciso e styling.',
+    perm: 'Ricci definiti o texture naturale sulla parte superiore con taglio incluso.',
+    fullBlonde:
+      'Decolorazione completa nella tonalità desiderata con trattamento e styling finale.',
+    fallback: 'Consulenza su misura, taglio preciso e finitura curata direttamente in studio.',
+  },
+};
+
+export function inferServiceDescription(
+  canonicalName: string,
+  locale: SiteLocale = DEFAULT_LOCALE
+): string {
+  const lower = canonicalName.trim().toLowerCase();
+  const copy = SERVICE_DESCRIPTION_COPY[locale] ?? SERVICE_DESCRIPTION_COPY.de;
+
+  if (lower.includes('dauerwelle') || lower.includes('perm')) return copy.perm;
+  if (lower.includes('full blond')) return copy.fullBlonde;
+  if (lower.includes('strähnen') || lower.includes('blonde')) return copy.highlights;
+  if (lower.includes('kinnbart') || lower.includes('chin')) return copy.chinBeard;
+  if (lower.includes('vollbart mit') || lower === 'vollbart mit übergang') return copy.beardFade;
+  if (lower.includes('vollbart') || lower.includes('full beard')) return copy.fullBeardCut;
+  if (lower.includes('bart') || lower.includes('beard') || lower.includes('barbe')) {
+    return copy.beardCut;
+  }
+  if (
+    lower.includes('15') ||
+    lower.includes('15j') ||
+    lower.includes('15 yrs') ||
+    lower.includes('15 ans') ||
+    lower.includes('15 anni')
+  ) {
+    return copy.youth;
+  }
+  if (
+    lower.includes('haarschnitt') ||
+    lower.includes('haircut') ||
+    lower.includes('coupe') ||
+    lower.includes('taglio')
+  ) {
+    return copy.cut;
+  }
+  return copy.fallback;
 }
 
 export function mergeBarberPriceRows(
@@ -225,7 +336,8 @@ export function mergeBarberPriceRows(
     name: string;
     chairAccent: ChairAccent;
     services: readonly BarberServiceRow[];
-  }>
+  }>,
+  locale: SiteLocale = DEFAULT_LOCALE
 ): MergedPriceRow[] {
   const byKey = new Map<
     string,
@@ -234,6 +346,7 @@ export function mergeBarberPriceRows(
       name: string;
       canonicalName: string;
       durations: string[];
+      description: string;
       featured: boolean;
       imageUrl?: string;
       offers: MergedPriceOffer[];
@@ -245,6 +358,8 @@ export function mergeBarberPriceRows(
       const canonical = (svc.canonicalName || svc.name).trim();
       const key = canonical.toLowerCase();
       if (!key) continue;
+
+      const explicitDesc = svc.description?.trim() ?? '';
 
       const offer: MergedPriceOffer = {
         barberSlug: barber.slug,
@@ -266,6 +381,7 @@ export function mergeBarberPriceRows(
           name: svc.name.trim(),
           canonicalName: canonical,
           durations: svc.duration?.trim() ? [svc.duration.trim()] : [],
+          description: explicitDesc || inferServiceDescription(canonical, locale),
           featured: Boolean(svc.featured),
           imageUrl: svc.imageUrl,
           offers: [offer],
@@ -275,6 +391,9 @@ export function mergeBarberPriceRows(
         const dur = svc.duration?.trim();
         if (dur && !existing.durations.includes(dur)) {
           existing.durations.push(dur);
+        }
+        if (explicitDesc) {
+          existing.description = explicitDesc;
         }
         if (svc.featured) {
           existing.featured = true;
@@ -291,6 +410,7 @@ export function mergeBarberPriceRows(
     name: entry.name,
     canonicalName: entry.canonicalName,
     durationLabel: entry.durations.join(' / '),
+    description: entry.description,
     featured: entry.featured,
     imageUrl: entry.imageUrl,
     offers: entry.offers,

@@ -2,21 +2,32 @@
   import { Button } from '@ui-sdk/svelte/button';
   import { ANY_BARBER_ID } from '../lib/booking';
   import type { ChairAccent, MergedPriceBarber, MergedPriceRow } from '../lib/cms-helpers';
+  import { DEFAULT_LOCALE, getUiStrings, type SiteLocale } from '../lib/i18n';
   import { openBookingDrawer } from '../lib/ui.svelte.js';
 
   let {
     barbers,
     rows,
+    locale = DEFAULT_LOCALE,
     bookActionLabel = 'Buchen',
     selectServiceHint = 'Service auswählen zum Termin vereinbaren',
   }: {
     barbers: MergedPriceBarber[];
     rows: MergedPriceRow[];
+    locale?: SiteLocale;
     bookActionLabel?: string;
     selectServiceHint?: string;
   } = $props();
 
-  let activeImageUrl = $state<string | null>(null);
+  const ui = $derived(getUiStrings(locale));
+
+  let hoveredImageUrl = $state<string | null>(null);
+  let expandedKey = $state<string | null>(null);
+
+  const expandedRow = $derived(
+    expandedKey ? (rows.find((row) => row.key === expandedKey) ?? null) : null
+  );
+  const previewImageUrl = $derived(hoveredImageUrl ?? expandedRow?.imageUrl ?? null);
 
   const uniqueImages = $derived.by(() => {
     const urls = new Set<string>();
@@ -35,20 +46,24 @@
     return 'bg-chair-orange';
   }
 
+  function toggleRow(key: string) {
+    expandedKey = expandedKey === key ? null : key;
+  }
+
   function handleListFocusOut(event: FocusEvent) {
     const current = event.currentTarget as HTMLElement | null;
     const next = event.relatedTarget as Node | null;
     if (current && (!next || !current.contains(next))) {
-      activeImageUrl = null;
+      hoveredImageUrl = null;
     }
   }
 </script>
 
 <div class="relative min-w-0 overflow-hidden border border-outline-variant bg-surface p-6 md:p-8">
-  <!-- Ambient background photo fade on service hover/focus -->
+  <!-- Ambient background photo fade on hover or open row -->
   <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
     {#each uniqueImages as imgUrl (imgUrl)}
-      {@const isActive = activeImageUrl === imgUrl}
+      {@const isActive = previewImageUrl === imgUrl}
       <img
         src={imgUrl}
         alt=""
@@ -101,75 +116,29 @@
 
     <div
       class="divide-y divide-outline-variant/80"
-      onmouseleave={() => (activeImageUrl = null)}
+      onmouseleave={() => (hoveredImageUrl = null)}
       onfocusout={handleListFocusOut}
     >
       {#each rows as row (row.key)}
-        {#if row.offers.length === 1}
-          {@const offer = row.offers[0]}
-          <div data-testid="merged-price-row">
-            <Button
-              aria-haspopup="dialog"
-              aria-label={`${row.name}${row.durationLabel ? `, ${row.durationLabel}` : ''}, ${offer.price} (${offer.barberName}), ${bookActionLabel}`}
-              onmouseenter={() => (activeImageUrl = offer.imageUrl ?? row.imageUrl ?? null)}
-              onfocus={() => (activeImageUrl = offer.imageUrl ?? row.imageUrl ?? null)}
-              onclick={() =>
-                openBookingDrawer({
-                  barberSlug: offer.barberSlug,
-                  serviceId: offer.serviceId ?? null,
-                  serviceName: offer.canonicalName,
-                })}
-              class="group flex w-full items-baseline justify-between gap-4 py-3.5 px-2 -mx-2 rounded-none text-left transition-colors hover:bg-surface-subtle/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
-              data-testid={`service-link-${offer.barberSlug}-${offer.serviceId ?? 'name'}`}
-            >
-              <span class="min-w-0">
-                <span
-                  class="block text-base font-medium text-on-surface transition-colors group-hover:text-accent"
-                >
-                  {row.name}
-                </span>
-                {#if row.durationLabel}
-                  <span class="block text-sm text-on-surface-variant">
-                    {row.durationLabel}
-                  </span>
-                {/if}
-              </span>
-              <span class="flex items-baseline gap-2 shrink-0">
-                <span
-                  class="text-base font-semibold tabular-nums {row.featured
-                    ? 'text-accent'
-                    : 'text-on-surface'}"
-                >
-                  {offer.price}
-                </span>
-                <span
-                  class="text-sm text-on-surface-variant opacity-50 transition-[opacity,color] group-hover:opacity-100 group-hover:text-accent motion-reduce:transition-none"
-                  aria-hidden="true"
-                >
-                  ↗
-                </span>
-              </span>
-            </Button>
-          </div>
-        {:else}
-          <div
-            data-testid="merged-price-row"
-            class="flex flex-col gap-2.5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+        {@const isExpanded = expandedKey === row.key}
+        {@const detailId = `price-detail-${row.key.replace(/[^a-z0-9]+/gi, '-')}`}
+        <div data-testid="merged-price-row" data-expanded={isExpanded ? 'true' : 'false'}>
+          <Button
+            aria-expanded={isExpanded}
+            aria-controls={detailId}
+            aria-label={`${row.name}${row.durationLabel ? `, ${row.durationLabel}` : ''}, ${row.offers.map((o) => `${o.price}${row.offers.length > 1 ? ` (${o.barberName})` : ''}`).join(', ')}`}
+            onmouseenter={() => (hoveredImageUrl = row.imageUrl ?? null)}
+            onfocus={() => (hoveredImageUrl = row.imageUrl ?? null)}
+            onclick={() => toggleRow(row.key)}
+            data-testid="price-row-toggle"
+            data-service-key={row.key}
+            class="group flex w-full items-center justify-between gap-3 py-3.5 px-2 -mx-2 rounded-none text-left transition-colors hover:bg-surface-subtle/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
           >
-            <Button
-              aria-haspopup="dialog"
-              aria-label={`${row.name}${row.durationLabel ? `, ${row.durationLabel}` : ''}, ${bookActionLabel}`}
-              onmouseenter={() => (activeImageUrl = row.imageUrl ?? null)}
-              onfocus={() => (activeImageUrl = row.imageUrl ?? null)}
-              onclick={() =>
-                openBookingDrawer({
-                  barberSlug: ANY_BARBER_ID,
-                  serviceName: row.canonicalName,
-                })}
-              class="group min-w-0 flex-1 text-left px-2 -mx-2 py-0.5 rounded-none transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
-            >
+            <span class="min-w-0">
               <span
-                class="block text-base font-medium text-on-surface transition-colors group-hover:text-accent"
+                class="block text-base font-medium transition-colors {isExpanded
+                  ? 'text-accent'
+                  : 'text-on-surface group-hover:text-accent'}"
               >
                 {row.name}
               </span>
@@ -178,37 +147,123 @@
                   {row.durationLabel}
                 </span>
               {/if}
-            </Button>
+            </span>
 
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              {#each row.offers as offer (`${offer.barberSlug}-${offer.serviceId ?? offer.price}`)}
-                <Button
-                  aria-haspopup="dialog"
-                  aria-label={`${row.name}${offer.duration ? `, ${offer.duration}` : ''}, ${offer.price} (${offer.barberName}), ${bookActionLabel}`}
-                  onmouseenter={() => (activeImageUrl = offer.imageUrl ?? row.imageUrl ?? null)}
-                  onfocus={() => (activeImageUrl = offer.imageUrl ?? row.imageUrl ?? null)}
-                  onclick={() =>
-                    openBookingDrawer({
-                      barberSlug: offer.barberSlug,
-                      serviceId: offer.serviceId ?? null,
-                      serviceName: offer.canonicalName,
-                    })}
-                  data-testid={`service-link-${offer.barberSlug}-${offer.serviceId ?? 'name'}`}
-                  class="inline-flex items-center gap-2 rounded-none border border-outline-variant bg-surface-subtle/60 px-3 py-1.5 text-base font-semibold tabular-nums transition-colors hover:border-accent hover:bg-accent-soft/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer {offer.featured
+            <span class="flex items-center gap-2.5 shrink-0">
+              {#if row.offers.length === 1}
+                <span
+                  class="text-base font-semibold tabular-nums {row.featured
                     ? 'text-accent'
                     : 'text-on-surface'}"
                 >
-                  <span>{offer.price}</span>
-                  <span
-                    class="h-2.5 w-2.5 shrink-0 {chairSquareClass(offer.chairAccent)}"
-                    data-chair-accent={offer.chairAccent}
-                    aria-hidden="true"
-                  ></span>
-                </Button>
-              {/each}
+                  {row.offers[0].price}
+                </span>
+              {:else}
+                <span class="flex flex-wrap items-center justify-end gap-2">
+                  {#each row.offers as offer (`${offer.barberSlug}-${offer.serviceId ?? offer.price}`)}
+                    <span
+                      class="inline-flex items-center gap-1.5 border border-outline-variant bg-surface-subtle/60 px-2.5 py-1 text-sm font-semibold tabular-nums {offer.featured
+                        ? 'text-accent'
+                        : 'text-on-surface'}"
+                    >
+                      <span>{offer.price}</span>
+                      <span
+                        class="h-2.5 w-2.5 shrink-0 {chairSquareClass(offer.chairAccent)}"
+                        data-chair-accent={offer.chairAccent}
+                        aria-hidden="true"
+                      ></span>
+                    </span>
+                  {/each}
+                </span>
+              {/if}
+
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+                class="shrink-0 text-on-surface-variant transition-transform duration-200 motion-reduce:transition-none {isExpanded
+                  ? 'rotate-180 text-accent'
+                  : ''}"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </span>
+          </Button>
+
+          {#if isExpanded}
+            <div id={detailId} data-testid="price-row-detail" class="price-detail-reveal pb-5 pt-2">
+              <div
+                class="grid gap-4 border-t border-outline-variant/60 pt-4 sm:grid-cols-[160px_1fr] sm:items-start"
+              >
+                {#if row.imageUrl}
+                  <div
+                    class="aspect-[4/3] sm:aspect-square w-full overflow-hidden border border-outline-variant bg-surface-subtle"
+                  >
+                    <img
+                      src={row.imageUrl}
+                      alt={row.name}
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                {/if}
+
+                <div class="flex min-w-0 flex-col gap-3.5">
+                  <p class="max-w-[60ch] text-sm leading-relaxed text-on-surface-variant">
+                    {row.description}
+                  </p>
+
+                  <div class="flex flex-wrap gap-2.5">
+                    {#each row.offers as offer (`book-${offer.barberSlug}-${offer.serviceId ?? offer.price}`)}
+                      <Button
+                        aria-haspopup="dialog"
+                        aria-label={`${row.name}${offer.duration ? `, ${offer.duration}` : ''}, ${offer.price} (${offer.barberName}), ${bookActionLabel}`}
+                        onclick={() =>
+                          openBookingDrawer({
+                            barberSlug: offer.barberSlug,
+                            serviceId: offer.serviceId ?? null,
+                            serviceName: offer.canonicalName,
+                          })}
+                        data-testid={`service-link-${offer.barberSlug}-${offer.serviceId ?? 'name'}`}
+                        class="inline-flex items-center gap-2.5 rounded-none border border-accent bg-accent-soft/50 px-3.5 py-2 text-sm font-semibold text-on-surface transition-colors hover:bg-accent hover:text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+                      >
+                        <span
+                          class="h-2.5 w-2.5 shrink-0 {chairSquareClass(offer.chairAccent)}"
+                          data-chair-accent={offer.chairAccent}
+                          aria-hidden="true"
+                        ></span>
+                        <span>{ui.barbers.bookWith(offer.barberName)}</span>
+                        <span class="tabular-nums opacity-85">· {offer.price}</span>
+                        <span aria-hidden="true">→</span>
+                      </Button>
+                    {/each}
+
+                    {#if row.offers.length > 1}
+                      <Button
+                        aria-haspopup="dialog"
+                        onclick={() =>
+                          openBookingDrawer({
+                            barberSlug: ANY_BARBER_ID,
+                            serviceName: row.canonicalName,
+                          })}
+                        data-testid={`service-link-any-${row.key}`}
+                        class="inline-flex items-center gap-2 rounded-none border border-outline-variant bg-surface-subtle/60 px-3.5 py-2 text-sm font-medium text-on-surface transition-colors hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+                      >
+                        <span>{ui.booking.anyBarberTitle}</span>
+                        <span aria-hidden="true">→</span>
+                      </Button>
+                    {/if}
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        {/if}
+          {/if}
+        </div>
       {/each}
     </div>
   </div>
