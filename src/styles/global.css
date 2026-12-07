@@ -46,7 +46,7 @@
 :root {
   --font-display: 'Hubot Sans', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Hubot Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display-weight: 500;
+  --font-display-weight: 300;
   --font-heading-weight: 300;
   --header-height: 60px;
   --text-heading: clamp(2rem, 3.8vw, 3rem);
@@ -223,7 +223,7 @@ html,
 html[data-font="hubot-sans"] {
   --font-display: 'Hubot Sans', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Hubot Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display-weight: 500;
+  --font-display-weight: 300;
   --font-heading-weight: 300;
 }
 
@@ -518,7 +518,7 @@ html[data-logo-accent="orange"] {
   position: relative;
   display: inline-flex;
   align-items: center;
-  aspect-ratio: 1024 / 149;
+  aspect-ratio: 1024 / 156;
   line-height: 0;
 }
 
@@ -528,14 +528,14 @@ html[data-logo-accent="orange"] {
   height: 100%;
   max-width: 100%;
   object-fit: fill;
-  clip-path: inset(0 0 34.5% 0);
+  clip-path: inset(0 0 35% 0);
 }
 
 .brand-logo__sub {
   pointer-events: none;
   position: absolute;
   inset: 0;
-  clip-path: inset(65.5% 0 0 0);
+  clip-path: inset(65% 0 0 0);
   background-color: var(--logo-sub-color, var(--color-chair-teal));
   -webkit-mask-image: url('/images/logo.webp');
   mask-image: url('/images/logo.webp');
@@ -685,6 +685,28 @@ html[data-logo-accent="orange"] {
   }
 }
 
+@keyframes heroSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-64px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(64px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .hero-photo-reveal {
   animation: heroPhotoSettle 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -702,6 +724,14 @@ html[data-logo-accent="orange"] {
   animation: heroLineRise 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.hero-slide-left {
+  animation: heroSlideFromLeft 540ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
+}
+
+.hero-slide-right {
+  animation: heroSlideFromRight 540ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+}
+
 .hero-line-delay-1 {
   animation-delay: 0ms;
 }
@@ -711,7 +741,7 @@ html[data-logo-accent="orange"] {
 }
 
 .hero-cta-reveal {
-  animation: heroFadeUp 380ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+  animation: heroFadeUp 440ms cubic-bezier(0.16, 1, 0.3, 1) 360ms both;
 }
 
 ::view-transition-old(root),
@@ -840,6 +870,8 @@ html[data-logo-accent="orange"] {
   .hero-rule-draw,
   .hero-eyebrow-reveal,
   .hero-line-rise,
+  .hero-slide-left,
+  .hero-slide-right,
   .hero-cta-reveal,
   .scroll-reveal,
   .scroll-reveal.reveal-prep,

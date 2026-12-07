@@ -17,9 +17,18 @@ test.describe('Homepage', () => {
 
     const headline = page.locator('main h1');
     await expect(headline).toBeVisible();
-    await page.waitForTimeout(450);
-    const opacity = await headline.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
-    expect(opacity).toBeGreaterThan(0.9);
+    await page.waitForTimeout(750);
+    const headlineStyle = await headline.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        opacity: parseFloat(style.opacity),
+        textTransform: style.textTransform,
+        fontWeight: style.fontWeight,
+      };
+    });
+    expect(headlineStyle.opacity).toBeGreaterThan(0.9);
+    expect(headlineStyle.textTransform).toBe('uppercase');
+    expect(headlineStyle.fontWeight).toBe('300');
 
     // Hero subheadline is disabled by default, eyebrow links to #standort above h1 in orange, 2nd headline line is teal, no LiveStatus pill in hero
     await expect(hero).not.toContainText('Präzise Fades, klare Konturen');
