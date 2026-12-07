@@ -105,7 +105,7 @@ colors:
 
 ## Typography
 
-The type system centers on a single cohesive variable typeface, **Gantari** (loaded via Google Fonts `300..800`), bridging the wordmark and the entire page UI. Display headlines (`<h1>` and `<h2>`) use **Gantari Light (`300`)** with crisp architectural tracking (`-0.025em` to `-0.03em`) to echo the light geometric strokes of the MARENA CUTZ logo, while body copy (`400`), navigation/metadata (`500`), and subheadings/CTAs (`600`) step cleanly in weight across **Gantari**. Numeric values (CHF prices, durations, opening hours, and phone numbers) apply `font-variant-numeric: tabular-nums` directly on **Gantari**.
+The type system centers on a single cohesive variable typeface, **Gantari** (loaded via Google Fonts `300..800`), bridging the wordmark and the entire page UI. Hero photography display lettering (`<h1>`) uses **Gantari Medium (`500`)** for confident mobile and desktop contrast over studio lighting, while solid-ground section headings (`<h2>`) use **Gantari Light (`300`)** with crisp architectural tracking (`-0.025em`) to echo the light geometric strokes of the MARENA CUTZ logo. Body copy (`400`), navigation/metadata (`500`), and subheadings/CTAs (`600`) step cleanly in weight across **Gantari**, with numeric values (CHF prices, durations, opening hours, and phone numbers) styled via `font-variant-numeric: tabular-nums`.
 
 Below the exempt above-the-fold hero display `<h1>`, the entire interface locks onto **3 body scale steps** (`48px` desktop / `32px` mobile section headings, `16px` body prose and subheadings differentiated by `600` weight, and `14px` navigation and metadata). No text rendered above the fold drops below `13px`, and all UI copy avoids tracked-out `ALL CAPS` in favor of clean sentence case with a comfortable `65ch` maximum line measure.
 
@@ -114,8 +114,8 @@ typography:
   hero-display:
     fontFamily: Gantari
     fontSize: 64px
-    fontWeight: 300
-    lineHeight: 0.96
+    fontWeight: 500
+    lineHeight: 0.94
     letterSpacing: -0.03em
   headline-section-lg:
     fontFamily: Gantari
@@ -151,7 +151,7 @@ typography:
 
 ## Layout
 
-Pages sit inside a centered `1280px` (`max-w-7xl`) architectural container with responsive `16px` mobile and `24px` desktop horizontal padding (`12`-column CSS Grid on desktop sections). The opening hero bleeds directly to the top edge (`y = 0`) behind a transparent, borderless single-line navigation header (`header-top`); on mobile viewports (`< 1024px`), a fixed 4-slot sticky bottom bar provides immediate thumb reach to prices, barbers, studio location, and booking.
+Pages sit inside a centered `1280px` (`max-w-7xl`) architectural container with responsive `16px` mobile and `24px` desktop horizontal padding (`12`-column CSS Grid on desktop sections). The opening hero bleeds directly to the top edge (`y = 0`) behind a transparent, borderless single-line navigation header (`header-top`); on mobile viewports (`< 1024px`), a fixed 5-slot dock centers the primary booking trigger between navigation anchors for immediate thumb reach.
 
 Sections separate vertically using `1px` `outline-variant` horizontal rules and generous section breathing room (`64px` mobile / `96px` desktop) rather than stacked outer card borders. Grids collapse multi-column splits via `gap-px` hairline dividers (`bg-outline-variant` grids) so pricing panels and barber portraits align edge-to-edge cleanly on every viewport with zero horizontal overflow.
 

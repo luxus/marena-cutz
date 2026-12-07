@@ -58,17 +58,19 @@ html,
   --color-error: #ff7b6b;
   --color-on-error: #1a0604;
 
+  --hero-veil: rgba(11, 11, 12, 0.34);
   --hero-scrim-top: linear-gradient(
     to bottom,
-    rgba(11, 11, 12, 0.72) 0%,
-    rgba(11, 11, 12, 0.22) 65%,
+    rgba(11, 11, 12, 0.94) 0%,
+    rgba(11, 11, 12, 0.74) 44%,
+    rgba(11, 11, 12, 0.28) 76%,
     transparent 100%
   );
   --hero-scrim-bottom: linear-gradient(
     to top,
     rgba(11, 11, 12, 0.96) 0%,
-    rgba(11, 11, 12, 0.72) 45%,
-    rgba(11, 11, 12, 0.16) 80%,
+    rgba(11, 11, 12, 0.78) 46%,
+    rgba(11, 11, 12, 0.26) 78%,
     transparent 100%
   );
 
@@ -102,10 +104,12 @@ html,
   --color-error: #c83222;
   --color-on-error: #ffffff;
 
+  --hero-veil: transparent;
   --hero-scrim-top: linear-gradient(
     to bottom,
-    rgba(245, 244, 240, 0.88) 0%,
-    rgba(245, 244, 240, 0.35) 65%,
+    rgba(245, 244, 240, 0.94) 0%,
+    rgba(245, 244, 240, 0.65) 48%,
+    rgba(245, 244, 240, 0.22) 78%,
     transparent 100%
   );
   --hero-scrim-bottom: linear-gradient(
@@ -139,17 +143,19 @@ html,
   --color-error: #ffb4ab;
   --color-on-error: #690005;
 
+  --hero-veil: rgba(19, 19, 19, 0.34);
   --hero-scrim-top: linear-gradient(
     to bottom,
-    rgba(19, 19, 19, 0.68) 0%,
-    rgba(19, 19, 19, 0.2) 65%,
+    rgba(19, 19, 19, 0.94) 0%,
+    rgba(19, 19, 19, 0.74) 44%,
+    rgba(19, 19, 19, 0.28) 76%,
     transparent 100%
   );
   --hero-scrim-bottom: linear-gradient(
     to top,
-    rgba(19, 19, 19, 0.94) 0%,
-    rgba(19, 19, 19, 0.68) 45%,
-    rgba(19, 19, 19, 0.14) 80%,
+    rgba(19, 19, 19, 0.96) 0%,
+    rgba(19, 19, 19, 0.78) 46%,
+    rgba(19, 19, 19, 0.26) 78%,
     transparent 100%
   );
 }
@@ -177,10 +183,12 @@ html,
   --color-error: #b83227;
   --color-on-error: #ffffff;
 
+  --hero-veil: transparent;
   --hero-scrim-top: linear-gradient(
     to bottom,
-    rgba(245, 243, 240, 0.86) 0%,
-    rgba(245, 243, 240, 0.32) 65%,
+    rgba(245, 243, 240, 0.94) 0%,
+    rgba(245, 243, 240, 0.65) 48%,
+    rgba(245, 243, 240, 0.22) 78%,
     transparent 100%
   );
   --hero-scrim-bottom: linear-gradient(
@@ -253,9 +261,9 @@ html,
 
   .text-studio-display {
     font-family: var(--font-display);
-    font-weight: 300;
+    font-weight: 500;
     letter-spacing: -0.03em;
-    line-height: 0.96;
+    line-height: 0.94;
   }
 
   .text-studio-heading {
@@ -421,6 +429,10 @@ html,
   height: 100%;
   max-width: none;
   object-fit: cover;
+}
+
+.hero-veil {
+  background: var(--hero-veil);
 }
 
 .hero-scrim-top {
