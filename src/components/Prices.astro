@@ -28,33 +28,27 @@ function chairSquareClass(accent: ChairAccent): string {
       <h2 class="text-studio-heading text-on-surface">{ui.prices.servicesHeading}</h2>
 
       <div
-        class="flex flex-wrap items-start gap-x-6 gap-y-2 sm:gap-x-8"
+        class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-x-7"
         data-testid="prices-barber-legend"
       >
         {barbers.map((barber) => (
-          <div>
-            <div class="flex items-center gap-2.5">
-              <span
-                class:list={['h-2.5 w-2.5 shrink-0', chairSquareClass(barber.chairAccent)]}
-                data-chair-accent={barber.chairAccent}
-                aria-hidden="true"
-              />
-              <h3
-                class="font-display text-base font-semibold tracking-[-0.02em] text-on-surface"
-                {...barber.edit?.name}
-              >
-                {barber.name}
-              </h3>
-            </div>
-            {barber.position && (
-              <p
-                class="mt-0.5 text-sm font-medium text-on-surface-variant"
-                {...barber.edit?.position}
-              >
-                {barber.position}
-              </p>
-            )}
-          </div>
+          <a
+            href={`#barber-${barber.slug}`}
+            data-testid={`prices-barber-link-${barber.slug}`}
+            class="group inline-flex items-center gap-2 text-on-surface transition-colors hover:text-accent underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <span
+              class:list={['h-2.5 w-2.5 shrink-0', chairSquareClass(barber.chairAccent)]}
+              data-chair-accent={barber.chairAccent}
+              aria-hidden="true"
+            />
+            <span
+              class="font-display text-sm sm:text-base font-medium tracking-[-0.015em]"
+              {...barber.edit?.name}
+            >
+              {barber.name}
+            </span>
+          </a>
         ))}
       </div>
     </div>

@@ -81,6 +81,18 @@ test.describe('Homepage', () => {
     await expect(legend).toBeVisible();
     await expect(legend).toContainText('Angelo');
     await expect(legend).toContainText('Eros');
+    await expect(legend).not.toContainText('Master Barber');
+    await expect(legend).not.toContainText('Barber');
+    await expect(legend.getByTestId('prices-barber-link-angelo')).toHaveAttribute(
+      'href',
+      '#barber-angelo'
+    );
+    await expect(legend.getByTestId('prices-barber-link-eros')).toHaveAttribute(
+      'href',
+      '#barber-eros'
+    );
+    await expect(page.locator('#barbers #barber-angelo')).toHaveCount(1);
+    await expect(page.locator('#barbers #barber-eros')).toHaveCount(1);
     await expect(page.locator('#preise [data-testid="prices-currency-note"]')).toHaveCount(0);
     await expect(page.locator('#preise')).not.toContainText('Alle Preise in CHF');
     // Redundant Zahlungsmittel bar stays hidden while only Bar is enabled
@@ -195,7 +207,7 @@ test.describe('Homepage', () => {
     await expect(haarschnittRow).toHaveCount(1);
     await expect(haarschnittRow).toContainText('CHF 45');
     await expect(haarschnittRow).toContainText('CHF 35');
-    await expect(haarschnittRow.getByTestId('price-row-duration')).toHaveText('30 min');
+    await expect(haarschnittRow.getByTestId('price-row-duration')).toHaveCount(0);
     const haarschnittChips = haarschnittRow.locator('[data-testid^="price-quick-book-"]');
     await expect(haarschnittChips).toHaveCount(2);
     await expect(haarschnittChips.nth(0)).toHaveAttribute('data-chair-accent', 'teal');
@@ -279,7 +291,7 @@ test.describe('Homepage', () => {
 
     await haarschnittRow.getByTestId('price-row-toggle').click();
     await expect(preiseSection.getByTestId('price-row-detail')).toHaveCount(0);
-    await expect(haarschnittRow.getByTestId('price-row-duration')).toHaveText('30 min');
+    await expect(haarschnittRow.getByTestId('price-row-duration')).toHaveCount(0);
     await expect(haarschnittRow.locator('[data-testid^="price-quick-book-"]')).toHaveCount(2);
 
     const exclusiveRow = preiseSection
@@ -293,8 +305,16 @@ test.describe('Homepage', () => {
     await expect(exclusiveQuickBook).toHaveClass(/text-chair-teal/);
     await expect(exclusiveQuickBook).toHaveClass(/border-outline-variant/);
 
-    // Barber name + position lockup matches unified flush-left alignment across sections
-    const preisePosAlign = await page.locator('#preise').evaluate((el) => {
+    // Clicking a barber in #preise legend scrolls to and reveals their profile in #barbers
+    await legend.getByTestId('prices-barber-link-angelo').click();
+    await expect(async () => {
+      const angeloBox = await page.locator('#barbers #barber-angelo').boundingBox();
+      expect(angeloBox).not.toBeNull();
+      expect(angeloBox!.y).toBeLessThan(900);
+    }).toPass({ timeout: 3000 });
+
+    // Barber name + position lockup matches unified flush-left alignment in #barbers
+    const barbersPosAlign = await page.locator('#barbers').evaluate((el) => {
       const square = el.querySelector('.bg-chair-teal')!;
       const heading = el.querySelector('h3')!;
       const pos = heading.parentElement?.nextElementSibling as HTMLElement | null;
@@ -303,7 +323,7 @@ test.describe('Homepage', () => {
         posX: pos ? pos.getBoundingClientRect().x : -1,
       };
     });
-    expect(Math.abs(preisePosAlign.posX - preisePosAlign.squareX)).toBeLessThanOrEqual(1);
+    expect(Math.abs(barbersPosAlign.posX - barbersPosAlign.squareX)).toBeLessThanOrEqual(1);
   });
 
   test('section anchor jump aligns cleanly without double divider gap and highlights active nav link', async ({
@@ -1435,8 +1455,8 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await page.getByTestId('logo-accent-teal').scrollIntoViewIfNeeded();
     await page.getByTestId('logo-accent-teal').click();
     await expect(html).toHaveAttribute('data-logo-accent', 'teal');
-    await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(140, 228, 223)');
-    await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(140, 228, 223)');
+    await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(166, 212, 208)');
+    await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(166, 212, 208)');
 
     // Switch font in default Pale Dark mode first to ensure [data-theme="pale"][data-mode="dark"] does not override font CSS variables
     await page.getByTestId('font-switcher').scrollIntoViewIfNeeded();

@@ -129,8 +129,13 @@ export function initSectionNavigation(): void {
     }
   };
 
-  const revealSectionImmediately = (section: HTMLElement) => {
-    const innerReveals = section.querySelectorAll<HTMLElement>('.scroll-reveal');
+  const revealSectionImmediately = (targetEl: HTMLElement) => {
+    const scope = targetEl.closest('section') ?? targetEl;
+    if (targetEl.classList.contains('scroll-reveal')) {
+      targetEl.classList.remove('reveal-prep');
+      targetEl.classList.add('in-view');
+    }
+    const innerReveals = scope.querySelectorAll<HTMLElement>('.scroll-reveal');
     innerReveals.forEach((el) => {
       el.classList.remove('reveal-prep');
       el.classList.add('in-view');

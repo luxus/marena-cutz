@@ -55,7 +55,10 @@ const copy = sectionCopy[locale] ?? sectionCopy.de;
       ]}
     >
       {barbers.map((barber) => (
-        <article class="scroll-reveal group flex min-w-0 flex-col bg-surface">
+        <article
+          id={`barber-${barber.slug}`}
+          class="scroll-reveal group flex min-w-0 flex-col bg-surface"
+        >
           <div
             class="media-fill scroll-reveal-media aspect-[4/5] w-full overflow-hidden border-b border-outline-variant bg-surface-subtle"
             {...barber.edit?.portrait}

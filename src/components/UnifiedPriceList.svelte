@@ -268,14 +268,6 @@
               >
                 {row.name}
               </span>
-              {#if !isExpanded && row.durationLabel}
-                <span
-                  data-testid="price-row-duration"
-                  class="mt-0.5 block text-sm text-on-surface-variant"
-                >
-                  {row.durationLabel}
-                </span>
-              {/if}
             </Button>
 
             <!-- Right: Direct-clickable bordered price box(es) when collapsed + chevron toggle -->
@@ -295,7 +287,7 @@
                       })}
                     data-testid={`price-quick-book-${offer.barberSlug}-${offer.serviceId ?? 'name'}`}
                     data-chair-accent={offer.chairAccent}
-                    class="price-chip-return inline-flex min-h-9 items-center rounded-none border border-outline-variant bg-surface-subtle/60 px-2.5 sm:px-3 py-1.5 text-sm font-semibold tabular-nums transition-colors hover:border-accent hover:bg-accent-soft/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer {chairTextClass(
+                    class="price-chip-return inline-flex min-h-8 items-center rounded-none border border-outline-variant bg-surface-subtle/60 px-2 sm:px-2.5 py-1 text-xs font-medium tabular-nums transition-colors hover:border-accent hover:bg-accent-soft/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer {chairTextClass(
                       offer.chairAccent
                     )}"
                   >
@@ -383,7 +375,7 @@
                             ></span>
                             <span>{ui.barbers.bookWith(offer.barberName)}</span>
                           </span>
-                          <span class="tabular-nums opacity-90">
+                          <span class="text-xs font-medium tabular-nums opacity-90">
                             {formatChfPrice(offer.price)}
                           </span>
                         </span>
