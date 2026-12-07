@@ -53,7 +53,7 @@
     availabilityText = '',
     cancellationTitle = 'Terminvereinbarungen',
     cancellationText = '',
-    ctaLabel = 'Ich habe verstanden, Termin buchen',
+    ctaLabel: _ctaLabel = 'Ich habe verstanden, Termin buchen',
     cancelLabel = 'Abbrechen',
     closeAria = 'Schließen',
   }: {
@@ -443,14 +443,18 @@
     });
   }
 
-  function openPolicies() {
+  function goToPolicies() {
+    if (!resolvedStaff || !resolvedService || !selectedSlot) return;
+    bookingErrorCode = null;
+    bookingErrorMessage = '';
     step = 'policies';
+    ensureFormLoadedForService(selectedSlot.serviceId || resolvedService.id);
+    requestAnimationFrame(scrollDrawerTop);
     focusDialogStep();
   }
 
   function acceptPolicies() {
-    step = 'schedule';
-    focusDialogStep();
+    goToDetails();
   }
 
   function ensureFormLoadedForService(serviceId: string) {
@@ -481,6 +485,7 @@
     bookingErrorMessage = '';
     step = 'details';
     ensureFormLoadedForService(selectedSlot.serviceId || resolvedService.id);
+    requestAnimationFrame(scrollDrawerTop);
     focusDialogStep();
   }
 
@@ -1025,8 +1030,48 @@
   fullScreenMobile={true}
 >
   {#if step === 'policies'}
-    <!-- Hinweise & Konditionen -->
-    <div bind:this={drawerRoot} class="flex flex-1 flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
+    <!-- Zusammenfassung + Hinweise & Konditionen vor Kundendaten -->
+    <div
+      bind:this={drawerRoot}
+      class="flex flex-1 flex-col gap-3.5 pb-[env(safe-area-inset-bottom)]"
+    >
+      {#if resolvedStaff && resolvedService && selectedSlot}
+        <div
+          data-testid="booking-policies-summary"
+          class="flex items-center justify-between gap-3 border border-outline-variant bg-surface-subtle/60 px-3.5 py-3"
+        >
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span
+                class="h-2 w-2 shrink-0 {getChairSquareClass(
+                  resolvedStaff.slugHint,
+                  resolvedStaff.displayName
+                )}"
+                aria-hidden="true"
+              ></span>
+              <span class="truncate font-display text-xs font-semibold text-on-surface">
+                {resolvedStaff.displayName} · {resolvedService.name}
+              </span>
+            </div>
+            <p class="pl-4 text-xs text-on-surface-variant tabular-nums">
+              <span class="font-semibold text-accent">{selectedDateTimeText}</span>
+              <span>
+                · {formatDurationShort(resolvedService.duration)} · {resolvedService.currency}{' '}
+                {Math.round(resolvedService.price)}
+              </span>
+            </p>
+          </div>
+
+          <Button
+            onclick={backToSchedule}
+            data-testid="booking-policies-back"
+            class="text-xs font-medium text-on-surface-variant underline underline-offset-4 hover:text-on-surface shrink-0 cursor-pointer"
+          >
+            {ui.booking.changeSlotLabel}
+          </Button>
+        </div>
+      {/if}
+
       {#if paymentNote}
         <div class="flex items-center gap-3 border border-accent/40 bg-accent-soft px-4 py-3.5">
           <span class="h-2 w-2 bg-accent shrink-0" aria-hidden="true"></span>
@@ -1056,7 +1101,7 @@
           class="btn-arch-primary w-full justify-center"
           data-testid="booking-accept-policies"
         >
-          <span>{ctaLabel}</span>
+          <span>{ui.booking.acceptPoliciesLabel}</span>
         </Button>
 
         <Button
@@ -1073,24 +1118,6 @@
       bind:this={drawerRoot}
       class="flex flex-1 flex-col gap-3.5 pb-[env(safe-area-inset-bottom)]"
     >
-      {#if paymentNote || availabilityText || cancellationText}
-        <div class="flex items-center justify-between gap-3 border-b border-outline-variant pb-2.5">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="h-1.5 w-1.5 bg-accent shrink-0" aria-hidden="true"></span>
-            <p class="truncate text-sm font-medium text-on-surface-variant">
-              {paymentNote || ui.booking.cashOnlyReminder}
-            </p>
-          </div>
-          <Button
-            onclick={openPolicies}
-            data-testid="booking-open-policies"
-            class="shrink-0 text-sm font-medium text-accent underline underline-offset-4 hover:text-on-surface cursor-pointer"
-          >
-            {ui.booking.backToPoliciesLabel}
-          </Button>
-        </div>
-      {/if}
-
       {#if bookingStore.catalogError}
         <div class="border border-error/50 bg-surface-subtle p-4 space-y-3">
           <p class="text-sm text-on-surface">{ui.booking.loadErrorLabel}</p>
@@ -1539,37 +1566,11 @@
           </a>
         {:else if !barberPickerOpen && !servicePickerOpen && resolvedStaff && resolvedService && selectedSlot}
           <Button
-            onclick={goToDetails}
-            class="group flex w-full flex-col overflow-hidden rounded-none border border-accent bg-surface text-left transition-colors hover:border-on-surface cursor-pointer"
+            onclick={goToPolicies}
+            class="btn-arch-primary w-full justify-center"
             data-testid="booking-continue-checkout"
           >
-            <span
-              class="flex w-full items-center justify-between gap-3 bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition-colors group-hover:bg-primary group-hover:text-on-primary"
-            >
-              <span class="truncate">{ui.booking.continueToDetails}</span>
-            </span>
-
-            <span
-              class="flex w-full items-center justify-between gap-2 border-t border-outline-variant bg-surface/95 px-5 py-2 text-xs leading-snug"
-            >
-              <span class="flex items-center gap-2 min-w-0">
-                <span
-                  class="h-2 w-2 shrink-0 {getChairSquareClass(
-                    resolvedStaff.slugHint,
-                    resolvedStaff.displayName
-                  )}"
-                  aria-hidden="true"
-                ></span>
-                <span class="truncate font-semibold text-on-surface">
-                  {isAnyBarberMode
-                    ? `${resolvedStaff.displayName} · ${resolvedService.name}`
-                    : resolvedService.name}
-                </span>
-              </span>
-              <span class="shrink-0 font-semibold text-accent tabular-nums">
-                {selectedDateTimeText}
-              </span>
-            </span>
+            <span class="truncate">{ui.booking.continueToDetails}</span>
           </Button>
 
           <a

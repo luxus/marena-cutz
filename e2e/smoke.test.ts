@@ -394,8 +394,8 @@ test.describe('Booking and parking drawers', () => {
 
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
-    await expect(drawer).toContainText('Nur Barzahlung möglich');
-    await expect(drawer.getByTestId('booking-open-policies')).toBeVisible();
+    await expect(drawer.getByTestId('booking-open-policies')).toHaveCount(0);
+    await expect(drawer).not.toContainText('Nur Barzahlung möglich');
 
     await page.getByRole('button', { name: /schlie(ss|ß)en|close/i }).click();
     await expect(drawer).not.toBeVisible();
@@ -684,7 +684,8 @@ test.describe('Booking and parking drawers', () => {
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
     await expect(drawer.locator('h2')).toContainText('Termin wählen');
-    await expect(drawer).toContainText('Nur Barzahlung möglich');
+    await expect(drawer.getByTestId('booking-open-policies')).toHaveCount(0);
+    await expect(drawer).not.toContainText('Nur Barzahlung möglich');
     // Direct barber deep-link collapses barber row and shows direct service list (no dropdown)
     await expect(drawer.locator('#booking-service-select')).toHaveCount(0);
     await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Eros');
@@ -707,9 +708,20 @@ test.describe('Booking and parking drawers', () => {
 
     await drawer.getByRole('button', { name: /10:30/ }).click();
     const checkoutBtn = drawer.getByTestId('booking-continue-checkout');
-    await expect(checkoutBtn).toContainText('Weiter zu deinen Angaben');
-    await expect(checkoutBtn).toContainText('Haarschnitt');
-    await expect(checkoutBtn).toContainText('10:30');
+    await expect(checkoutBtn).toHaveText('Weiter');
+    await expect(checkoutBtn).not.toContainText('Haarschnitt');
+    await expect(checkoutBtn).not.toContainText('10:30');
+
+    // Clicking "Weiter" opens summary + policies screen with "Akzeptieren" before customer details
+    await checkoutBtn.click();
+    const policiesSummary = drawer.getByTestId('booking-policies-summary');
+    await expect(policiesSummary).toContainText('Eros');
+    await expect(policiesSummary).toContainText('Haarschnitt');
+    await expect(policiesSummary).toContainText('10:30');
+    await expect(drawer).toContainText('Nur Barzahlung möglich');
+    await expect(drawer.getByTestId('booking-accept-policies')).toContainText('Akzeptieren');
+    await drawer.getByTestId('booking-policies-back').click();
+    await expect(drawer.getByRole('button', { name: /10:30/ })).toBeVisible();
 
     const portalLink = drawer.getByTestId('booking-portal-cta');
     await expect(portalLink).toContainText('Oder direkt auf localsearch buchen');
@@ -1276,6 +1288,7 @@ test.describe('Booking and parking drawers', () => {
     await drawer.getByTestId('drawer-barber-angelo').click();
     await drawer.getByTestId('drawer-service-option').filter({ hasText: 'Haarschnitt' }).click();
     await drawer.getByTestId('booking-continue-checkout').click();
+    await drawer.getByTestId('booking-accept-policies').click();
 
     await expect(drawer.locator('h2')).toHaveText('Deine Angaben');
     await drawer.getByTestId('booking-input-email').fill('neu@example.ch');
@@ -1299,6 +1312,7 @@ test.describe('Booking and parking drawers', () => {
     await drawer.getByTestId('drawer-barber-angelo').click();
     await drawer.getByTestId('drawer-service-option').filter({ hasText: 'Haarschnitt' }).click();
     await drawer.getByTestId('booking-continue-checkout').click();
+    await drawer.getByTestId('booking-accept-policies').click();
 
     await drawer.getByTestId('booking-input-email').fill('returning@example.ch');
     await drawer.getByTestId('booking-input-email').blur();
@@ -1325,6 +1339,7 @@ test.describe('Booking and parking drawers', () => {
     await drawer.getByTestId('drawer-barber-angelo').click();
     await drawer.getByTestId('drawer-service-option').filter({ hasText: 'Haarschnitt' }).click();
     await drawer.getByTestId('booking-continue-checkout').click();
+    await drawer.getByTestId('booking-accept-policies').click();
 
     await drawer.getByTestId('booking-otp-logout').click();
     await drawer.getByTestId('booking-input-email').fill('');
@@ -1361,6 +1376,7 @@ test.describe('Booking and parking drawers', () => {
     await drawer.getByTestId('drawer-barber-angelo').click();
     await drawer.getByTestId('drawer-service-option').filter({ hasText: 'Haarschnitt' }).click();
     await drawer.getByTestId('booking-continue-checkout').click();
+    await drawer.getByTestId('booking-accept-policies').click();
 
     await drawer.getByTestId('booking-input-email').fill('backup@example.ch');
     await drawer.getByTestId('booking-input-firstname').fill('Anna');

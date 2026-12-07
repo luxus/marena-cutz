@@ -147,6 +147,7 @@ export interface UiStrings {
     inquiryButtonLabel: string;
     inquiryHint: string;
     continueToDetails: string;
+    acceptPoliciesLabel: string;
     continueAtPortalBackup: string;
     detailsDrawerTitle: string;
     changeSlotLabel: string;
@@ -326,7 +327,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       inquiryButtonLabel: 'Andere Termine auf Anfrage',
       inquiryHint:
         'Für diesen Service sind online aktuell keine Termine frei. Sende uns gerne eine unverbindliche Terminanfrage per E-Mail.',
-      continueToDetails: 'Weiter zu deinen Angaben',
+      continueToDetails: 'Weiter',
+      acceptPoliciesLabel: 'Akzeptieren',
       continueAtPortalBackup: 'Oder direkt auf localsearch buchen',
       detailsDrawerTitle: 'Deine Angaben',
       changeSlotLabel: 'Ändern',
@@ -509,7 +511,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       inquiryButtonLabel: 'Other dates on request',
       inquiryHint:
         'No online slots are currently available for this service. Feel free to send us a booking inquiry by email.',
-      continueToDetails: 'Continue to your details',
+      continueToDetails: 'Continue',
+      acceptPoliciesLabel: 'Accept',
       continueAtPortalBackup: 'Or book directly on localsearch',
       detailsDrawerTitle: 'Your Details',
       changeSlotLabel: 'Change',
@@ -696,7 +699,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       inquiryButtonLabel: 'Autres créneaux sur demande',
       inquiryHint:
         'Aucun créneau en ligne n’est disponible actuellement pour cette prestation. Envoyez-nous une demande par e-mail.',
-      continueToDetails: 'Continuer vers vos coordonnées',
+      continueToDetails: 'Continuer',
+      acceptPoliciesLabel: 'Accepter',
       continueAtPortalBackup: 'Ou réserver directement sur localsearch',
       detailsDrawerTitle: 'Vos coordonnées',
       changeSlotLabel: 'Modifier',
@@ -880,7 +884,8 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       inquiryButtonLabel: 'Altre date su richiesta',
       inquiryHint:
         'Al momento non ci sono orari online per questo servizio. Inviaci una richiesta via e-mail.',
-      continueToDetails: 'Continua con i tuoi dati',
+      continueToDetails: 'Continua',
+      acceptPoliciesLabel: 'Accetta',
       continueAtPortalBackup: 'Oppure prenota direttamente su localsearch',
       detailsDrawerTitle: 'I tuoi dati',
       changeSlotLabel: 'Modifica',
