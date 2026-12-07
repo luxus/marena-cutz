@@ -117,6 +117,7 @@
   let drawerRoot: HTMLDivElement | undefined = $state();
   let calendarSectionEl: HTMLDivElement | undefined = $state();
   let timesSectionEl: HTMLDivElement | undefined = $state();
+  let actionFooterEl: HTMLDivElement | undefined = $state();
   let calendarModulePromise = $state<Promise<
     typeof import('./ui/calendar/Calendar.svelte')
   > | null>(null);
@@ -413,6 +414,29 @@
         const clamped = Math.max(0, Math.min(desired, maxScroll));
         scroller.scrollTo({
           top: clamped,
+          behavior: reduced ? 'auto' : 'smooth',
+        });
+      });
+    });
+  }
+
+  function selectTimeSlot(time: string) {
+    selectedTime = time;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const scroller = drawerRoot?.closest<HTMLElement>('[data-drawer-scroll]');
+        if (!scroller || !actionFooterEl) return;
+        const scrollerRect = scroller.getBoundingClientRect();
+        const footerRect = actionFooterEl.getBoundingClientRect();
+        const overflowBottom = footerRect.bottom - scrollerRect.bottom;
+        if (overflowBottom <= -8) return;
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        const stepDown = Math.max(overflowBottom + 12, 48);
+        const desired = scroller.scrollTop + stepDown;
+        scroller.scrollTo({
+          top: Math.max(0, Math.min(desired, maxScroll)),
           behavior: reduced ? 'auto' : 'smooth',
         });
       });
@@ -1463,7 +1487,7 @@
                       {#each daySlots as slot (slot.startTime)}
                         {@const isSlotActive = selectedTime === slot.time}
                         <Button
-                          onclick={() => (selectedTime = slot.time)}
+                          onclick={() => selectTimeSlot(slot.time)}
                           aria-pressed={isSlotActive}
                           class="rounded-none border px-2.5 py-2 text-xs font-medium tabular-nums transition-colors cursor-pointer {isSlotActive
                             ? 'border-accent bg-accent text-on-accent font-semibold'
@@ -1482,7 +1506,7 @@
       {/if}
 
       <!-- Action Footer -->
-      <div class="mt-auto pt-2 flex flex-col gap-2.5">
+      <div bind:this={actionFooterEl} class="mt-auto pt-2 flex flex-col gap-2.5">
         {#if showInquiryCta}
           <a
             href={inquiryMailtoUrl}

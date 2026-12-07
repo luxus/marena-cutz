@@ -74,21 +74,21 @@
     <div
       class="flex flex-wrap items-baseline justify-between gap-4 border-b border-outline-variant pb-5"
     >
-      <div class="flex items-center gap-3">
-        <span class="h-2.5 w-2.5 shrink-0 {chairSquareClass}" aria-hidden="true"></span>
-        <div>
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="h-2.5 w-2.5 shrink-0 {chairSquareClass}" aria-hidden="true"></span>
           <h3
             class="font-display text-base font-semibold tracking-[-0.02em] text-on-surface"
             {...nameEdit}
           >
             {barberName}
           </h3>
-          {#if barberPosition}
-            <p class="mt-0.5 text-sm text-on-surface-variant" {...positionEdit}>
-              {barberPosition}
-            </p>
-          {/if}
         </div>
+        {#if barberPosition}
+          <p class="mt-1 text-sm font-medium text-on-surface-variant" {...positionEdit}>
+            {barberPosition}
+          </p>
+        {/if}
       </div>
 
       <p class="text-sm text-on-surface-variant" data-testid="service-select-hint">

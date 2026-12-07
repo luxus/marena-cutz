@@ -139,59 +139,7 @@ const locCopy: Record<
 const copy = locCopy[locale] ?? locCopy.de;
 ---
 
-<!-- Band 1: Über uns, Kontakt & Studio Timeline -->
-<section id="ueber" class="border-b border-outline-variant py-16 md:py-24">
-  <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-      <div class="scroll-reveal lg:col-span-6 space-y-6">
-        <h2 class="text-studio-heading text-on-surface">{copy.manifestoHeadline}</h2>
-
-        <p
-          class="max-w-[65ch] text-base leading-relaxed text-on-surface-variant"
-          {...siteConfigEdit?.about_text}
-        >
-          {about.text}
-        </p>
-
-        <div class="border-y border-outline-variant divide-y divide-outline-variant">
-          <div class="flex items-center justify-between gap-4 py-3.5">
-            <span class="text-sm font-medium text-on-surface-variant">
-              {ui.location.ownerLabel}
-            </span>
-            <span class="text-base font-semibold text-on-surface" {...siteConfigEdit?.owner}>
-              {settings.owner}
-            </span>
-          </div>
-
-          <div class="grid divide-y divide-outline-variant sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-            <a
-              href={`tel:${settings.phone}`}
-              class="flex items-center gap-3 py-3.5 sm:pr-4 text-base font-medium tabular-nums text-on-surface transition-colors hover:text-accent"
-              {...siteConfigEdit?.phone}
-            >
-              <PhoneIcon class="h-4 w-4 shrink-0 text-accent" />
-              <span class="truncate">{settings.phone}</span>
-            </a>
-            <a
-              href={`mailto:${settings.email}`}
-              class="flex items-center gap-3 py-3.5 sm:pl-4 text-base font-medium text-on-surface transition-colors hover:text-accent"
-              {...siteConfigEdit?.email}
-            >
-              <MailIcon class="h-4 w-4 shrink-0 text-accent" />
-              <span class="truncate">{settings.email}</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="scroll-reveal lg:col-span-6">
-        <StudioTimeline heading={copy.timelineHeading} items={copy.milestones} />
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Band 2: Kompakter Standort mit Map-Links & Öffnungszeiten nebeneinander -->
+<!-- Band 1: Kompakter Standort mit Map-Links & Öffnungszeiten nebeneinander -->
 <section id="standort" class="border-b border-outline-variant py-12 md:py-16">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
     <div class="scroll-reveal mb-6">
@@ -273,6 +221,58 @@ const copy = locCopy[locale] ?? locCopy.de;
           locale={locale}
           heading={ui.location.hoursLabel}
         />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Band 2: Über uns, Kontakt & Studio Timeline -->
+<section id="ueber" class="border-b border-outline-variant py-16 md:py-24">
+  <div class="mx-auto max-w-7xl px-4 md:px-6">
+    <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+      <div class="scroll-reveal lg:col-span-6 space-y-6">
+        <h2 class="text-studio-heading text-on-surface">{copy.manifestoHeadline}</h2>
+
+        <p
+          class="max-w-[65ch] text-base leading-relaxed text-on-surface-variant"
+          {...siteConfigEdit?.about_text}
+        >
+          {about.text}
+        </p>
+
+        <div class="border-y border-outline-variant divide-y divide-outline-variant">
+          <div class="flex items-center justify-between gap-4 py-3.5">
+            <span class="text-sm font-medium text-on-surface-variant">
+              {ui.location.ownerLabel}
+            </span>
+            <span class="text-base font-semibold text-on-surface" {...siteConfigEdit?.owner}>
+              {settings.owner}
+            </span>
+          </div>
+
+          <div class="grid divide-y divide-outline-variant sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <a
+              href={`tel:${settings.phone}`}
+              class="flex items-center gap-3 py-3.5 sm:pr-4 text-base font-medium tabular-nums text-on-surface transition-colors hover:text-accent"
+              {...siteConfigEdit?.phone}
+            >
+              <PhoneIcon class="h-4 w-4 shrink-0 text-accent" />
+              <span class="truncate">{settings.phone}</span>
+            </a>
+            <a
+              href={`mailto:${settings.email}`}
+              class="flex items-center gap-3 py-3.5 sm:pl-4 text-base font-medium text-on-surface transition-colors hover:text-accent"
+              {...siteConfigEdit?.email}
+            >
+              <MailIcon class="h-4 w-4 shrink-0 text-accent" />
+              <span class="truncate">{settings.email}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-reveal lg:col-span-6">
+        <StudioTimeline heading={copy.timelineHeading} items={copy.milestones} />
       </div>
     </div>
   </div>

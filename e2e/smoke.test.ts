@@ -91,7 +91,13 @@ test.describe('Homepage', () => {
     await expect(timeline).toContainText('Sommer 2026');
 
     const standort = page.locator('#standort');
+    const ueber = page.locator('#ueber');
     await expect(standort).toBeVisible();
+    const standortBox = await standort.boundingBox();
+    const ueberBox = await ueber.boundingBox();
+    expect(standortBox).not.toBeNull();
+    expect(ueberBox).not.toBeNull();
+    expect(standortBox!.y).toBeLessThan(ueberBox!.y);
     await expect(standort.locator('#oeffnungszeiten')).toBeVisible();
     // Section header no longer repeats Kasernenstrasse 4 (only appears once inside the map badge)
     await expect(standort.locator('h2').locator('..').getByText('Kasernenstrasse 4')).toHaveCount(
@@ -136,6 +142,18 @@ test.describe('Homepage', () => {
     await expect(page.locator('#preise')).toContainText('Dauerwelle inkl. Haarschnitt');
     await expect(page.locator('#preise')).toContainText('Eros');
     await expect(page.locator('#preise')).toContainText('35 CHF');
+
+    // Barber name + position lockup matches unified flush-left alignment across sections
+    const preisePosAlign = await page.locator('#preise').evaluate((el) => {
+      const square = el.querySelector('.bg-chair-teal')!;
+      const heading = el.querySelector('h3')!;
+      const pos = heading.parentElement?.nextElementSibling as HTMLElement | null;
+      return {
+        squareX: square.getBoundingClientRect().x,
+        posX: pos ? pos.getBoundingClientRect().x : -1,
+      };
+    });
+    expect(Math.abs(preisePosAlign.posX - preisePosAlign.squareX)).toBeLessThanOrEqual(1);
   });
 
   test('section anchor jump aligns cleanly without double divider gap and highlights active nav link', async ({
@@ -787,6 +805,10 @@ test.describe('Booking and parking drawers', () => {
       expect(state.calendarVisible).toBe(true);
       expect(state.timesVisible).toBe(true);
     }).toPass({ timeout: 4000 });
+
+    // Selecting a time slot gently scrolls the primary continue CTA into comfortable view
+    await drawer.getByRole('button', { name: '14:30' }).click();
+    await expect(drawer.getByTestId('booking-continue-checkout')).toBeInViewport();
   });
 
   test('completes direct booking for new customers, OTP booking for returning customers, and offers prefilled backup on error', async ({
