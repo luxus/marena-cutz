@@ -72,9 +72,8 @@ test.describe('Homepage', () => {
     await expect(legend).toBeVisible();
     await expect(legend).toContainText('Angelo');
     await expect(legend).toContainText('Eros');
-    await expect(page.locator('#preise [data-testid="prices-currency-note"]')).toHaveText(
-      'Alle Preise in CHF'
-    );
+    await expect(page.locator('#preise [data-testid="prices-currency-note"]')).toHaveCount(0);
+    await expect(page.locator('#preise')).not.toContainText('Alle Preise in CHF');
     // Redundant Zahlungsmittel bar stays hidden while only Bar is enabled
     await expect(page.locator('#preise')).not.toContainText('Zahlungsmittel');
 
@@ -148,7 +147,7 @@ test.describe('Homepage', () => {
     await expect(closingBand.getByTestId('google-reviews-link')).toContainText('↗');
     await expect(mapsLink).toContainText('↗');
 
-    // Unified #preise merges shared services into 1 row with colored chair squares on all items and no per-row CHF
+    // Unified #preise merges shared services into 1 row with colored "CHF <price>" chips on collapsed items
     const preiseSection = page.locator('#preise');
     await expect(preiseSection).toContainText('Angelo');
     await expect(preiseSection).toContainText('Eros');
@@ -158,22 +157,29 @@ test.describe('Homepage', () => {
       .getByTestId('merged-price-row')
       .filter({ has: page.getByText('Haarschnitt', { exact: true }) });
     await expect(haarschnittRow).toHaveCount(1);
-    await expect(haarschnittRow).toContainText('45');
-    await expect(haarschnittRow).toContainText('35');
-    await expect(haarschnittRow).not.toContainText('CHF');
-    await expect(haarschnittRow.locator('[data-chair-accent="teal"]')).toHaveCount(1);
-    await expect(haarschnittRow.locator('[data-chair-accent="orange"]')).toHaveCount(1);
-    await expect(haarschnittRow.locator('[data-testid^="price-quick-book-"]')).toHaveCount(2);
+    await expect(haarschnittRow).toContainText('CHF 45');
+    await expect(haarschnittRow).toContainText('CHF 35');
+    await expect(haarschnittRow.getByTestId('price-row-duration')).toHaveText('30 min');
+    const haarschnittChips = haarschnittRow.locator('[data-testid^="price-quick-book-"]');
+    await expect(haarschnittChips).toHaveCount(2);
+    await expect(haarschnittChips.nth(0)).toHaveAttribute('data-chair-accent', 'teal');
+    await expect(haarschnittChips.nth(0)).toHaveClass(/text-chair-teal/);
+    await expect(haarschnittChips.nth(1)).toHaveAttribute('data-chair-accent', 'orange');
+    await expect(haarschnittChips.nth(1)).toHaveClass(/text-chair-orange/);
+    await expect(haarschnittChips.locator('span.bg-chair-teal, span.bg-chair-orange')).toHaveCount(
+      0
+    );
     await expect(preiseSection.getByTestId('price-row-detail')).toHaveCount(0);
 
     const collapsedTitleSize = await haarschnittRow
       .getByTestId('price-row-title')
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
-    // Clicking product row grows title, scrolls headline below header, moves prices down with 2-line duration buttons + photo + description, and collapsing restores prices
+    // Clicking product row grows title, hides header duration, scrolls headline below header, keeps 2-line duration buttons + photo + description, and collapsing restores header duration & chips
     await haarschnittRow.getByTestId('price-row-toggle').click();
     const haarschnittDetail = haarschnittRow.getByTestId('price-row-detail');
     await expect(haarschnittDetail).toBeVisible();
+    await expect(haarschnittRow.getByTestId('price-row-duration')).toHaveCount(0);
     await expect(haarschnittRow.locator('[data-testid^="price-quick-book-"]')).toHaveCount(0);
     await expect(haarschnittDetail.locator('img')).toBeVisible();
     await expect(haarschnittDetail).toContainText('Präziser Haarschnitt');
@@ -214,17 +220,18 @@ test.describe('Homepage', () => {
 
     await haarschnittRow.getByTestId('price-row-toggle').click();
     await expect(preiseSection.getByTestId('price-row-detail')).toHaveCount(0);
+    await expect(haarschnittRow.getByTestId('price-row-duration')).toHaveText('30 min');
     await expect(haarschnittRow.locator('[data-testid^="price-quick-book-"]')).toHaveCount(2);
 
     const exclusiveRow = preiseSection
       .getByTestId('merged-price-row')
       .filter({ hasText: 'Haarschnitt inkl. Vollbart' });
     await expect(exclusiveRow).toHaveCount(1);
-    await expect(exclusiveRow).toContainText('60');
-    await expect(exclusiveRow).not.toContainText('CHF');
-    await expect(exclusiveRow.locator('[data-chair-accent="teal"]')).toHaveCount(1);
+    await expect(exclusiveRow).toContainText('CHF 60');
     const exclusiveQuickBook = exclusiveRow.getByTestId('price-quick-book-angelo-pvgoejpc9ucae1w0');
     await expect(exclusiveQuickBook).toBeVisible();
+    await expect(exclusiveQuickBook).toHaveAttribute('data-chair-accent', 'teal');
+    await expect(exclusiveQuickBook).toHaveClass(/text-chair-teal/);
     await expect(exclusiveQuickBook).toHaveClass(/border-outline-variant/);
 
     // Barber name + position lockup matches unified flush-left alignment across sections

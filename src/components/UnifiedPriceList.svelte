@@ -10,12 +10,10 @@
     rows,
     locale = DEFAULT_LOCALE,
     bookActionLabel = 'Buchen',
-    allPricesNote = 'Alle Preise in CHF',
   }: {
     rows: MergedPriceRow[];
     locale?: SiteLocale;
     bookActionLabel?: string;
-    allPricesNote?: string;
   } = $props();
 
   const ui = $derived(getUiStrings(locale));
@@ -46,8 +44,19 @@
     return 'bg-chair-orange';
   }
 
+  function chairTextClass(accent: ChairAccent): string {
+    if (accent === 'teal') return 'text-chair-teal';
+    if (accent === 'pink') return 'text-chair-pink';
+    return 'text-chair-orange';
+  }
+
   function formatPriceAmount(price: string): string {
     return price.replace(/\s*CHF\b/gi, '').trim();
+  }
+
+  function formatChfPrice(price: string): string {
+    const amount = formatPriceAmount(price);
+    return amount ? `CHF ${amount}` : price;
   }
 
   function getLayoutTop(el: HTMLElement): number {
@@ -143,8 +152,11 @@
               >
                 {row.name}
               </span>
-              {#if row.durationLabel}
-                <span class="mt-0.5 block text-sm text-on-surface-variant">
+              {#if !isExpanded && row.durationLabel}
+                <span
+                  data-testid="price-row-duration"
+                  class="mt-0.5 block text-sm text-on-surface-variant"
+                >
                   {row.durationLabel}
                 </span>
               {/if}
@@ -166,16 +178,12 @@
                         serviceName: offer.canonicalName,
                       })}
                     data-testid={`price-quick-book-${offer.barberSlug}-${offer.serviceId ?? 'name'}`}
-                    class="price-chip-return inline-flex min-h-9 items-center gap-1.5 rounded-none border border-outline-variant bg-surface-subtle/60 px-2.5 sm:px-3 py-1.5 text-sm font-semibold tabular-nums transition-colors hover:border-accent hover:bg-accent-soft/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer {offer.featured
-                      ? 'text-accent'
-                      : 'text-on-surface'}"
+                    data-chair-accent={offer.chairAccent}
+                    class="price-chip-return inline-flex min-h-9 items-center rounded-none border border-outline-variant bg-surface-subtle/60 px-2.5 sm:px-3 py-1.5 text-sm font-semibold tabular-nums transition-colors hover:border-accent hover:bg-accent-soft/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer {chairTextClass(
+                      offer.chairAccent
+                    )}"
                   >
-                    <span>{formatPriceAmount(offer.price)}</span>
-                    <span
-                      class="h-2.5 w-2.5 shrink-0 {chairSquareClass(offer.chairAccent)}"
-                      data-chair-accent={offer.chairAccent}
-                      aria-hidden="true"
-                    ></span>
+                    <span>{formatChfPrice(offer.price)}</span>
                   </Button>
                 {/each}
               {/if}
@@ -299,12 +307,6 @@
           {/if}
         </div>
       {/each}
-    </div>
-
-    <div class="mt-1 border-t border-outline-variant/60 pt-2.5 pb-1">
-      <p class="text-xs font-medium text-on-surface-variant" data-testid="prices-currency-note">
-        {allPricesNote}
-      </p>
     </div>
   </div>
 </div>
