@@ -25,7 +25,7 @@ test.describe('Homepage', () => {
     await expect(hero).not.toContainText('Präzise Fades, klare Konturen');
     await expect(hero.locator('a[href$="#oeffnungszeiten"]')).toHaveCount(0);
     const eyebrowLink = hero.locator('a[href="#standort"]', {
-      hasText: 'Bülach · Kasernenstrasse 4',
+      hasText: 'Modern Barbers in Bülach',
     });
     await expect(eyebrowLink).toHaveClass(/text-chair-orange/);
     const h1Box = await headline.boundingBox();
