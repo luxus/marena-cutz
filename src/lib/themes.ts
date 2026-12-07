@@ -65,12 +65,12 @@ export const VALID_FONTS = [
   'metropolis',
 ] as const;
 
-export const defaultFont: FontName = 'metropolis';
+export const defaultFont: FontName = 'open-sauce-one';
 
 const FONTSOURCE_WEIGHTS = ['300', '400', '500', '600', '700'] as const;
 
 export const FONT_STYLESHEETS: Record<FontName, readonly string[]> = {
-  // Metropolis is loaded globally by default in BaseLayout.astro
+  // Open Sauce One is loaded globally by default in BaseLayout.astro
   gantari: [
     'https://fonts.googleapis.com/css2?family=Gantari:ital,wght@0,300..800;1,300..500&display=swap',
   ],
@@ -78,10 +78,10 @@ export const FONT_STYLESHEETS: Record<FontName, readonly string[]> = {
     'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap',
   ],
   overpass: ['https://fonts.googleapis.com/css2?family=Overpass:wght@200..700&display=swap'],
-  'open-sauce-one': FONTSOURCE_WEIGHTS.map(
-    (w) => `https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one/${w}.css`
+  'open-sauce-one': [],
+  metropolis: FONTSOURCE_WEIGHTS.map(
+    (w) => `https://cdn.jsdelivr.net/npm/@fontsource/metropolis/${w}.css`
   ),
-  metropolis: [],
 };
 
 export function ensureFontStylesheets(font: FontName): void {

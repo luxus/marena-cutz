@@ -309,7 +309,7 @@ interface LocalFallbackCopy {
 const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>> = {
   en: {
     tagline: 'Modern Barber',
-    eyebrow: 'Modern Barber in Bülach',
+    eyebrow: 'Modern Barbers in Bülach',
     headline: 'Clean Cuts. Sharp Fades.',
     subheadline: 'Precision fades, sharp lines, perms and styling — right in the studio in Bülach.',
     metaDescription:
@@ -376,7 +376,7 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
   },
   fr: {
     tagline: 'Modern Barber',
-    eyebrow: 'Modern Barber à Bülach',
+    eyebrow: 'Modern Barbers à Bülach',
     headline: 'Clean Cuts. Sharp Fades.',
     subheadline: 'Dégradés précis, contours nets, permanentes et styling — au studio à Bülach.',
     metaDescription:
@@ -443,7 +443,7 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
   },
   it: {
     tagline: 'Modern Barber',
-    eyebrow: 'Modern Barber a Bülach',
+    eyebrow: 'Modern Barbers a Bülach',
     headline: 'Clean Cuts. Sharp Fades.',
     subheadline:
       'Sfumature precise, contorni netti, permanenti e styling — direttamente in studio a Bülach.',
@@ -510,6 +510,12 @@ const LOCAL_FALLBACK_TRANSLATIONS: Partial<Record<SiteLocale, LocalFallbackCopy>
     legalTitles: { impressum: 'Note legali', datenschutz: 'Privacy' },
   },
 };
+
+const LEGACY_HERO_EYEBROWS = new Set([
+  'Modern Barber in Bülach',
+  'Modern Barber à Bülach',
+  'Modern Barber a Bülach',
+]);
 
 const LEGACY_ABOUT_TEXTS = new Set([
   'Details machen den Unterschied. Jeder Cut sitzt: saubere Übergänge, klare Konturen und ein Look, der zu dir passt. Kein Zufall. Nur Qualität.',
@@ -782,7 +788,10 @@ export async function loadSiteData(
         twitterDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.twitterDescription,
       },
       hero: {
-        eyebrow: cfg?.eyebrow || tr?.eyebrow || 'Modern Barber in Bülach',
+        eyebrow:
+          cfg?.eyebrow && !LEGACY_HERO_EYEBROWS.has(cfg.eyebrow.trim())
+            ? cfg.eyebrow
+            : tr?.eyebrow || 'Modern Barbers in Bülach',
         headline: cfg?.headline || tr?.headline || DEFAULT_SITE_DEFAULTS.headline,
         subheadline:
           cfg?.subheadline ||
@@ -899,7 +908,7 @@ export async function loadSiteData(
         twitterDescription: tr?.metaDescription ?? DEFAULT_SITE_DEFAULTS.twitterDescription,
       },
       hero: {
-        eyebrow: tr?.eyebrow ?? 'Modern Barber in Bülach',
+        eyebrow: tr?.eyebrow ?? 'Modern Barbers in Bülach',
         headline: tr?.headline ?? DEFAULT_SITE_DEFAULTS.headline,
         subheadline:
           tr?.subheadline ??

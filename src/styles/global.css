@@ -8,35 +8,35 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: 'Metropolis';
+  font-family: 'Open Sauce One';
   font-style: normal;
   font-display: swap;
   font-weight: 300;
-  src: url('/fonts/metropolis-latin-300-normal.woff2') format('woff2');
+  src: url('/fonts/open-sauce-one-latin-300-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Metropolis';
+  font-family: 'Open Sauce One';
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('/fonts/metropolis-latin-400-normal.woff2') format('woff2');
+  src: url('/fonts/open-sauce-one-latin-400-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Metropolis';
+  font-family: 'Open Sauce One';
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url('/fonts/metropolis-latin-500-normal.woff2') format('woff2');
+  src: url('/fonts/open-sauce-one-latin-500-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Metropolis';
+  font-family: 'Open Sauce One';
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('/fonts/metropolis-latin-600-normal.woff2') format('woff2');
+  src: url('/fonts/open-sauce-one-latin-600-normal.woff2') format('woff2');
 }
 
 @custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
@@ -67,8 +67,8 @@
    Theme Tokens: Pale Dark (Default) & Light, plus Studio Obsidian & Paper
    -------------------------------------------------------------------------- */
 :root {
-  --font-display: 'Metropolis', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Metropolis', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Open Sauce One', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Open Sauce One', ui-sans-serif, system-ui, sans-serif;
   --font-display-weight: 500;
   --font-heading-weight: 300;
   --header-height: 60px;

@@ -173,7 +173,7 @@ const localBusinessJsonLd =
   lang={htmlLang}
   data-theme="pale"
   data-mode="dark"
-  data-font="metropolis"
+  data-font="open-sauce-one"
   data-logo-accent="orange"
   class="dark"
 >
@@ -200,17 +200,17 @@ const localBusinessJsonLd =
       </>
     )}
 
-    <!-- Self-hosted Metropolis fonts + LCP hero image preload -->
+    <!-- Self-hosted Open Sauce One fonts + LCP hero image preload -->
     <link
       rel="preload"
-      href="/fonts/metropolis-latin-400-normal.woff2"
+      href="/fonts/open-sauce-one-latin-400-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/metropolis-latin-500-normal.woff2"
+      href="/fonts/open-sauce-one-latin-500-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -268,10 +268,10 @@ const localBusinessJsonLd =
             overpass: [
               'https://fonts.googleapis.com/css2?family=Overpass:wght@200..700&display=swap',
             ],
-            'open-sauce-one': ['300', '400', '500', '600', '700'].map(
-              (w) => 'https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one/' + w + '.css'
+            'open-sauce-one': [],
+            metropolis: ['300', '400', '500', '600', '700'].map(
+              (w) => 'https://cdn.jsdelivr.net/npm/@fontsource/metropolis/' + w + '.css'
             ),
-            metropolis: [],
           };
           const metaColors = {
             pale: { dark: '#131313', light: '#f5f3f0' },
@@ -298,7 +298,7 @@ const localBusinessJsonLd =
 
           if (!theme || !validThemes.includes(theme)) theme = 'pale';
           if (!mode || !validModes.includes(mode)) mode = 'dark';
-          if (!font || !validFonts.includes(font)) font = 'metropolis';
+          if (!font || !validFonts.includes(font)) font = 'open-sauce-one';
           if (!logoAccent || !validLogoAccents.includes(logoAccent)) logoAccent = 'orange';
 
           if (mode === 'system') {
