@@ -555,15 +555,15 @@ html[data-logo-accent="orange"] {
 }
 
 .site-logo {
-  width: 15.25rem;
-  max-width: min(15.25rem, 62vw);
+  width: 13rem;
+  max-width: min(13rem, 53vw);
   height: auto;
 }
 
 @media (min-width: 768px) {
   .site-logo {
-    width: 19rem;
-    max-width: 19rem;
+    width: 16.15rem;
+    max-width: 16.15rem;
     height: auto;
   }
 }
