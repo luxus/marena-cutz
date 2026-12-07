@@ -39,7 +39,7 @@ const mergedRows = mergeBarberPriceRows(barbers, locale);
 
     <div class="scroll-reveal">
       <UnifiedPriceList
-        client:idle
+        client:load
         barbers={legendBarbers}
         rows={mergedRows}
         {locale}

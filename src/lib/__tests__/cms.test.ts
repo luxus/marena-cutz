@@ -3,6 +3,7 @@ import {
   collectInquiryServiceTargets,
   mergeBarberPriceRows,
   normalizeChairAccent,
+  reconcileBarberServicesWithSynced,
   resolveHeroImages,
   stripLocalePrefix,
   type InquiryTargetBarberInput,
@@ -182,5 +183,50 @@ describe('cms helpers', () => {
     );
     expect(english[0].description).toContain('Precision haircut');
     expect(english[1].description).toBe('Explicit custom description.');
+  });
+
+  it('reconciles stale D1 CMS durations and missing services with authoritative localsearch sync', () => {
+    const reverse = new Map<string, string>([['haircut', 'Haarschnitt']]);
+    const reconciled = reconcileBarberServicesWithSynced(
+      [
+        {
+          serviceId: 'p8elzfyucg67fzpy',
+          name: 'Haarschnitt',
+          duration: '30 min',
+          price: '35 CHF',
+          featured: true,
+        },
+        {
+          serviceId: 'qsg0ww9op4rldssx',
+          name: 'Haarschnitt inkl. Bart',
+          duration: '1 Stunde',
+          price: '45 CHF',
+        },
+      ],
+      [
+        {
+          service_id: 'p8elzfyucg67fzpy',
+          name: 'Haircut',
+          duration: '45 min',
+          price: '35 CHF',
+          image: { id: 'media-1', src: 'https://cdn.example/custom-cut.jpg' },
+        },
+      ],
+      {
+        isNonDefaultLocale: true,
+        translateName: (n) => (n === 'Haarschnitt inkl. Bart' ? 'Haircut incl. Beard' : n),
+        translateDuration: (d) => (d === '1 Stunde' ? '1 hour' : d),
+        reverseNameLookup: reverse,
+        resolveImageUrl: (raw, fallback) =>
+          (raw as { src?: string } | null)?.src ? (raw as { src: string }).src : fallback,
+      }
+    );
+
+    expect(reconciled).toHaveLength(2);
+    expect(reconciled[0].name).toBe('Haircut');
+    expect(reconciled[0].duration).toBe('30 min');
+    expect(reconciled[0].imageUrl).toBe('https://cdn.example/custom-cut.jpg');
+    expect(reconciled[1].name).toBe('Haircut incl. Beard');
+    expect(reconciled[1].duration).toBe('1 hour');
   });
 });

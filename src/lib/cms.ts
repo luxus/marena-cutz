@@ -14,6 +14,7 @@ import {
   inferServiceFallbackImage,
   isValidImageValue,
   normalizeChairAccent,
+  reconcileBarberServicesWithSynced,
   resolveHeroImages,
   resolveImage,
   stripLocalePrefix,
@@ -583,23 +584,6 @@ export async function loadSiteData(
     }
   }
 
-  function resolveSyncedServiceMeta(
-    barberSlug: string,
-    rawServiceName: string
-  ): { serviceId?: string; canonicalName: string; inquiryOnEmpty: boolean } {
-    const trimmed = rawServiceName.trim();
-    const canonical = reverseServiceNames.get(trimmed.toLowerCase()) ?? trimmed;
-    const localBarber = localBarberBySlug.get(barberSlug);
-    const matched = localBarber?.services.find(
-      (s) => s.name.trim().toLowerCase() === canonical.toLowerCase()
-    );
-    return {
-      serviceId: matched?.serviceId,
-      canonicalName: matched?.name ?? canonical,
-      inquiryOnEmpty: Boolean(matched?.inquiryOnEmpty),
-    };
-  }
-
   const fallbackGalleryBySlug = new Map(
     localBarbersEntries
       .map((entry) => entry.data)
@@ -693,6 +677,8 @@ export async function loadSiteData(
               const bareSlug = d.slug || stripLocalePrefix(entry.id);
               const order = d.sort_order ?? idx + 1;
               const nameSlug = d.name.toLowerCase().replace(/\s+/g, '-');
+              const localBarber =
+                localBarberBySlug.get(bareSlug) ?? localBarberBySlug.get(nameSlug);
               const fallbackImg =
                 d.fallback_image ||
                 (bareSlug.includes('eros') || nameSlug.includes('eros')
@@ -702,7 +688,7 @@ export async function loadSiteData(
                 fallbackGalleryBySlug.get(bareSlug) ?? fallbackGalleryBySlug.get(nameSlug) ?? [];
               return {
                 slug: bareSlug,
-                staffId: d.staff_id || localBarberBySlug.get(bareSlug)?.staffId,
+                staffId: d.staff_id || localBarber?.staffId,
                 name: d.name,
                 position: d.position || 'Barber',
                 chairAccent: normalizeChairAccent(d.chair_accent, d.name, order),
@@ -715,32 +701,23 @@ export async function loadSiteData(
                   d.name,
                   getPublicMediaUrl
                 ),
-                services: (d.services || []).map((rawSvc) => {
-                  const synced = resolveSyncedServiceMeta(bareSlug, rawSvc.name);
-                  const fallbackServiceImg = inferServiceFallbackImage(synced.canonicalName);
-                  const resolvedSvcImage =
-                    typeof rawSvc.image === 'string'
-                      ? rawSvc.image || fallbackServiceImg
-                      : resolveImage(
-                          rawSvc.image,
-                          fallbackServiceImg,
-                          rawSvc.name,
-                          getPublicMediaUrl
-                        ).src;
-                  return {
-                    serviceId: rawSvc.service_id || synced.serviceId,
-                    name: rawSvc.name,
-                    canonicalName: synced.canonicalName,
-                    duration: rawSvc.duration || '',
-                    price: rawSvc.price,
-                    featured: Boolean(rawSvc.featured),
-                    inquiryOnEmpty:
-                      typeof rawSvc.inquiry_on_empty === 'boolean'
-                        ? rawSvc.inquiry_on_empty
-                        : synced.inquiryOnEmpty,
-                    imageUrl: resolvedSvcImage,
-                  };
-                }),
+                services: reconcileBarberServicesWithSynced(
+                  localBarber?.services ?? [],
+                  d.services,
+                  {
+                    isNonDefaultLocale: locale !== DEFAULT_LOCALE,
+                    translateName: (deName) => tr?.serviceNames[deName] ?? deName,
+                    translateDuration: (deDur) => tr?.serviceDurations[deDur] ?? deDur,
+                    reverseNameLookup: reverseServiceNames,
+                    resolveImageUrl: (rawImage, fallbackUrl, alt) =>
+                      resolveImage(
+                        rawImage as EmDashImageValue,
+                        fallbackUrl,
+                        alt,
+                        getPublicMediaUrl
+                      ).src,
+                  }
+                ),
                 edit: entry.edit,
               };
             })

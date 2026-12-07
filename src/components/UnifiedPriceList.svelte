@@ -122,77 +122,95 @@
       {#each rows as row (row.key)}
         {@const isExpanded = expandedKey === row.key}
         {@const detailId = `price-detail-${row.key.replace(/[^a-z0-9]+/gi, '-')}`}
-        <div data-testid="merged-price-row" data-expanded={isExpanded ? 'true' : 'false'}>
-          <Button
-            aria-expanded={isExpanded}
-            aria-controls={detailId}
-            aria-label={`${row.name}${row.durationLabel ? `, ${row.durationLabel}` : ''}, ${row.offers.map((o) => `${o.price}${row.offers.length > 1 ? ` (${o.barberName})` : ''}`).join(', ')}`}
-            onmouseenter={() => (hoveredImageUrl = row.imageUrl ?? null)}
-            onfocus={() => (hoveredImageUrl = row.imageUrl ?? null)}
-            onclick={() => toggleRow(row.key)}
-            data-testid="price-row-toggle"
-            data-service-key={row.key}
-            class="group flex w-full items-center justify-between gap-3 py-3.5 px-2 -mx-2 rounded-none text-left transition-colors hover:bg-surface-subtle/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
-          >
-            <span class="min-w-0">
+        <div
+          data-testid="merged-price-row"
+          data-expanded={isExpanded ? 'true' : 'false'}
+          class="transition-colors hover:bg-surface-subtle/30"
+        >
+          <div class="flex items-center justify-between gap-2 sm:gap-3 py-3.5">
+            <!-- Left: Product name + duration (toggles details; title grows on expand) -->
+            <Button
+              aria-expanded={isExpanded}
+              aria-controls={detailId}
+              onmouseenter={() => (hoveredImageUrl = row.imageUrl ?? null)}
+              onfocus={() => (hoveredImageUrl = row.imageUrl ?? null)}
+              onclick={() => toggleRow(row.key)}
+              data-testid="price-row-toggle"
+              data-service-key={row.key}
+              class="group min-w-0 flex-1 rounded-none py-0.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+            >
               <span
-                class="block text-base font-medium transition-colors {isExpanded
-                  ? 'text-accent'
-                  : 'text-on-surface group-hover:text-accent'}"
+                data-testid="price-row-title"
+                class="block transition-[font-size,color] duration-200 ease-out motion-reduce:transition-none {isExpanded
+                  ? 'font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-accent'
+                  : 'text-base font-medium text-on-surface group-hover:text-accent'}"
               >
                 {row.name}
               </span>
               {#if row.durationLabel}
-                <span class="block text-sm text-on-surface-variant">
+                <span class="mt-0.5 block text-sm text-on-surface-variant">
                   {row.durationLabel}
                 </span>
               {/if}
-            </span>
+            </Button>
 
-            <span class="flex items-center gap-2.5 shrink-0">
-              {#if row.offers.length === 1}
-                <span
-                  class="text-base font-semibold tabular-nums {row.featured
-                    ? 'text-accent'
-                    : 'text-on-surface'}"
-                >
-                  {row.offers[0].price}
-                </span>
-              {:else}
-                <span class="flex flex-wrap items-center justify-end gap-2">
-                  {#each row.offers as offer (`${offer.barberSlug}-${offer.serviceId ?? offer.price}`)}
-                    <span
-                      class="inline-flex items-center gap-1.5 border border-outline-variant bg-surface-subtle/60 px-2.5 py-1 text-sm font-semibold tabular-nums {offer.featured
-                        ? 'text-accent'
-                        : 'text-on-surface'}"
-                    >
-                      <span>{offer.price}</span>
+            <!-- Right: Direct-clickable bordered price box(es) when collapsed + chevron toggle -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {#if !isExpanded}
+                {#each row.offers as offer (`quick-${offer.barberSlug}-${offer.serviceId ?? offer.price}`)}
+                  <Button
+                    aria-haspopup="dialog"
+                    aria-label={`${row.name}${offer.duration ? `, ${offer.duration}` : ''}, ${offer.price} (${offer.barberName}), ${bookActionLabel}`}
+                    onmouseenter={() => (hoveredImageUrl = offer.imageUrl ?? row.imageUrl ?? null)}
+                    onfocus={() => (hoveredImageUrl = offer.imageUrl ?? row.imageUrl ?? null)}
+                    onclick={() =>
+                      openBookingDrawer({
+                        barberSlug: offer.barberSlug,
+                        serviceId: offer.serviceId ?? null,
+                        serviceName: offer.canonicalName,
+                      })}
+                    data-testid={`price-quick-book-${offer.barberSlug}-${offer.serviceId ?? 'name'}`}
+                    class="price-chip-return inline-flex min-h-9 items-center gap-1.5 rounded-none border border-outline-variant bg-surface-subtle/60 px-2.5 sm:px-3 py-1.5 text-sm font-semibold tabular-nums transition-colors hover:border-accent hover:bg-accent-soft/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer {offer.featured
+                      ? 'text-accent'
+                      : 'text-on-surface'}"
+                  >
+                    <span>{offer.price}</span>
+                    {#if row.offers.length > 1}
                       <span
                         class="h-2.5 w-2.5 shrink-0 {chairSquareClass(offer.chairAccent)}"
                         data-chair-accent={offer.chairAccent}
                         aria-hidden="true"
                       ></span>
-                    </span>
-                  {/each}
-                </span>
+                    {/if}
+                  </Button>
+                {/each}
               {/if}
 
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                aria-hidden="true"
-                class="shrink-0 text-on-surface-variant transition-transform duration-200 motion-reduce:transition-none {isExpanded
-                  ? 'rotate-180 text-accent'
-                  : ''}"
+              <Button
+                aria-expanded={isExpanded}
+                aria-controls={detailId}
+                aria-label={row.name}
+                onclick={() => toggleRow(row.key)}
+                data-testid="price-row-chevron"
+                class="grid h-9 w-9 shrink-0 place-items-center rounded-none text-on-surface-variant transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
               >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </span>
-          </Button>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                  class="transition-transform duration-200 motion-reduce:transition-none {isExpanded
+                    ? 'rotate-180 text-accent'
+                    : ''}"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </Button>
+            </div>
+          </div>
 
           {#if isExpanded}
             <div id={detailId} data-testid="price-row-detail" class="price-detail-reveal pb-5 pt-2">
@@ -218,6 +236,7 @@
                     {row.description}
                   </p>
 
+                  <!-- Moved prices & barber names appear here when expanded -->
                   <div class="flex flex-wrap gap-2.5">
                     {#each row.offers as offer (`book-${offer.barberSlug}-${offer.serviceId ?? offer.price}`)}
                       <Button
@@ -230,7 +249,7 @@
                             serviceName: offer.canonicalName,
                           })}
                         data-testid={`service-link-${offer.barberSlug}-${offer.serviceId ?? 'name'}`}
-                        class="inline-flex items-center gap-2.5 rounded-none border border-accent bg-accent-soft/50 px-3.5 py-2 text-sm font-semibold text-on-surface transition-colors hover:bg-accent hover:text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+                        class="inline-flex min-h-10 items-center gap-2.5 rounded-none border border-accent bg-accent-soft/50 px-3.5 py-2 text-sm font-semibold text-on-surface transition-colors hover:bg-accent hover:text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
                       >
                         <span
                           class="h-2.5 w-2.5 shrink-0 {chairSquareClass(offer.chairAccent)}"
@@ -252,7 +271,7 @@
                             serviceName: row.canonicalName,
                           })}
                         data-testid={`service-link-any-${row.key}`}
-                        class="inline-flex items-center gap-2 rounded-none border border-outline-variant bg-surface-subtle/60 px-3.5 py-2 text-sm font-medium text-on-surface transition-colors hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+                        class="inline-flex min-h-10 items-center gap-2 rounded-none border border-outline-variant bg-surface-subtle/60 px-3.5 py-2 text-sm font-medium text-on-surface transition-colors hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
                       >
                         <span>{ui.booking.anyBarberTitle}</span>
                         <span aria-hidden="true">→</span>

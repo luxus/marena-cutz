@@ -150,20 +150,32 @@ test.describe('Homepage', () => {
     await expect(haarschnittRow).toContainText('35 CHF');
     await expect(haarschnittRow.locator('[data-chair-accent="teal"]')).toHaveCount(1);
     await expect(haarschnittRow.locator('[data-chair-accent="orange"]')).toHaveCount(1);
+    await expect(haarschnittRow.locator('[data-testid^="price-quick-book-"]')).toHaveCount(2);
     await expect(preiseSection.getByTestId('price-row-detail')).toHaveCount(0);
 
-    // Clicking product row expands photo, short description, and booking links; clicking again collapses back to overview
+    const collapsedTitleSize = await haarschnittRow
+      .getByTestId('price-row-title')
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+
+    // Clicking product row grows title, moves prices down with barber names + photo + description, and collapsing restores prices
     await haarschnittRow.getByTestId('price-row-toggle').click();
     const haarschnittDetail = haarschnittRow.getByTestId('price-row-detail');
     await expect(haarschnittDetail).toBeVisible();
+    await expect(haarschnittRow.locator('[data-testid^="price-quick-book-"]')).toHaveCount(0);
     await expect(haarschnittDetail.locator('img')).toBeVisible();
     await expect(haarschnittDetail).toContainText('Präziser Haarschnitt');
     await expect(haarschnittDetail).toContainText('Bei Angelo buchen');
     await expect(haarschnittDetail).toContainText('Bei Eros buchen');
     await expect(haarschnittDetail).toContainText('Beliebiger Barber');
 
+    const expandedTitleSize = await haarschnittRow
+      .getByTestId('price-row-title')
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(expandedTitleSize).toBeGreaterThan(collapsedTitleSize);
+
     await haarschnittRow.getByTestId('price-row-toggle').click();
     await expect(preiseSection.getByTestId('price-row-detail')).toHaveCount(0);
+    await expect(haarschnittRow.locator('[data-testid^="price-quick-book-"]')).toHaveCount(2);
 
     const exclusiveRow = preiseSection
       .getByTestId('merged-price-row')
@@ -171,6 +183,9 @@ test.describe('Homepage', () => {
     await expect(exclusiveRow).toHaveCount(1);
     await expect(exclusiveRow).toContainText('60 CHF');
     await expect(exclusiveRow.locator('[data-chair-accent]')).toHaveCount(0);
+    const exclusiveQuickBook = exclusiveRow.getByTestId('price-quick-book-angelo-pvgoejpc9ucae1w0');
+    await expect(exclusiveQuickBook).toBeVisible();
+    await expect(exclusiveQuickBook).toHaveClass(/border-outline-variant/);
 
     // Barber name + position lockup matches unified flush-left alignment across sections
     const preisePosAlign = await page.locator('#preise').evaluate((el) => {
@@ -863,6 +878,17 @@ test.describe('Booking and parking drawers', () => {
     // Selecting a time slot gently scrolls the primary continue CTA into comfortable view
     await drawer.getByRole('button', { name: '14:30' }).click();
     await expect(drawer.getByTestId('booking-continue-checkout')).toBeInViewport();
+
+    // Closing drawer and tapping a collapsed bordered price box directly on iPhone (375x812) books that barber+service
+    await page.getByRole('button', { name: /schlie(ss|ß)en|close/i }).click();
+    await expect(drawer).not.toBeVisible();
+    const erosCollapsedPriceBtn = page.getByTestId('price-quick-book-eros-p8elzfyucg67fzpy');
+    await erosCollapsedPriceBtn.scrollIntoViewIfNeeded();
+    await expect(erosCollapsedPriceBtn).toBeVisible();
+    await erosCollapsedPriceBtn.click();
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Eros');
+    await expect(drawer.getByTestId('drawer-selected-service')).toContainText('Haarschnitt');
   });
 
   test('completes direct booking for new customers, OTP booking for returning customers, and offers prefilled backup on error', async ({

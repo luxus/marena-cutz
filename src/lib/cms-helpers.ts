@@ -416,3 +416,110 @@ export function mergeBarberPriceRows(
     offers: entry.offers,
   }));
 }
+
+export interface SyncedLocalServiceInput {
+  serviceId?: string;
+  name: string;
+  duration?: string;
+  price: string;
+  description?: string;
+  featured?: boolean;
+  inquiryOnEmpty?: boolean;
+  image?: string;
+}
+
+export interface RawCmsServiceInput {
+  service_id?: string | null;
+  name: string;
+  duration?: string | null;
+  price: string;
+  description?: string | null;
+  featured?: boolean | null;
+  inquiry_on_empty?: boolean | null;
+  image?: EmDashImageValue | string | null;
+}
+
+export interface ReconcileServicesOptions {
+  isNonDefaultLocale?: boolean;
+  translateName?: (deName: string) => string;
+  translateDuration?: (deDuration: string) => string;
+  reverseNameLookup?: ReadonlyMap<string, string>;
+  resolveImageUrl?: (rawImage: unknown, fallbackUrl: string, alt: string) => string;
+}
+
+export function reconcileBarberServicesWithSynced(
+  syncedServices: readonly SyncedLocalServiceInput[],
+  cmsServices: readonly RawCmsServiceInput[] | null | undefined,
+  opts: ReconcileServicesOptions = {}
+): BarberServiceRow[] {
+  const cmsList = cmsServices ?? [];
+  const resolveImg = (
+    rawImg: unknown,
+    canonicalName: string,
+    alt: string,
+    syncedImage?: string
+  ) => {
+    const fallback = syncedImage || inferServiceFallbackImage(canonicalName);
+    if (!rawImg) return fallback;
+    if (typeof rawImg === 'string') return rawImg || fallback;
+    return opts.resolveImageUrl ? opts.resolveImageUrl(rawImg, fallback, alt) : fallback;
+  };
+
+  if (syncedServices.length === 0) {
+    return cmsList.map((rawSvc) => {
+      const trimmed = rawSvc.name.trim();
+      const canonical = opts.reverseNameLookup?.get(trimmed.toLowerCase()) ?? trimmed;
+      return {
+        serviceId: rawSvc.service_id || undefined,
+        name: trimmed,
+        canonicalName: canonical,
+        duration: rawSvc.duration || '',
+        price: rawSvc.price,
+        description: rawSvc.description?.trim() || undefined,
+        featured: Boolean(rawSvc.featured),
+        inquiryOnEmpty: Boolean(rawSvc.inquiry_on_empty),
+        imageUrl: resolveImg(rawSvc.image, canonical, trimmed),
+      };
+    });
+  }
+
+  return syncedServices.map((synced) => {
+    const canonicalName = synced.name.trim();
+    const canonicalLower = canonicalName.toLowerCase();
+    const matched =
+      (synced.serviceId
+        ? cmsList.find((c) => c.service_id?.trim() === synced.serviceId)
+        : undefined) ??
+      cmsList.find((c) => {
+        const rawLower = c.name.trim().toLowerCase();
+        const mappedCanonical = (opts.reverseNameLookup?.get(rawLower) ?? rawLower).toLowerCase();
+        return mappedCanonical === canonicalLower;
+      });
+
+    const fallbackName = opts.translateName?.(canonicalName) ?? canonicalName;
+    const cmsName = matched?.name?.trim();
+    const displayName =
+      cmsName && (!opts.isNonDefaultLocale || cmsName.toLowerCase() !== canonicalLower)
+        ? cmsName
+        : fallbackName;
+
+    const rawDuration = synced.duration?.trim() ?? '';
+    const duration = rawDuration ? (opts.translateDuration?.(rawDuration) ?? rawDuration) : '';
+
+    return {
+      serviceId: synced.serviceId || matched?.service_id || undefined,
+      name: displayName,
+      canonicalName,
+      duration,
+      price: synced.price,
+      description: matched?.description?.trim() || synced.description?.trim() || undefined,
+      featured:
+        typeof matched?.featured === 'boolean' ? matched.featured : Boolean(synced.featured),
+      inquiryOnEmpty:
+        typeof matched?.inquiry_on_empty === 'boolean'
+          ? matched.inquiry_on_empty
+          : Boolean(synced.inquiryOnEmpty),
+      imageUrl: resolveImg(matched?.image, canonicalName, displayName, synced.image),
+    };
+  });
+}
