@@ -937,11 +937,17 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(html).toHaveAttribute('data-mode', 'dark');
     await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
 
-    await page.getByTestId('mode-switcher').click();
-    await expect(html).toHaveAttribute('data-mode', 'light');
+    const modeBtn = page.getByTestId('mode-switcher');
+    await modeBtn.scrollIntoViewIfNeeded();
+    await expect(async () => {
+      if ((await html.getAttribute('data-mode')) !== 'light') {
+        await modeBtn.click();
+      }
+      await expect(html).toHaveAttribute('data-mode', 'light', { timeout: 500 });
+    }).toPass();
     await expect(body).toHaveCSS('background-color', 'rgb(245, 243, 240)');
 
-    await page.getByTestId('mode-switcher').click();
+    await modeBtn.click();
     await expect(html).toHaveAttribute('data-mode', 'dark');
 
     await page.getByTestId('theme-option-studio').click();

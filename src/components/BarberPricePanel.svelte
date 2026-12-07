@@ -78,7 +78,7 @@
         <span class="h-2.5 w-2.5 shrink-0 {chairSquareClass}" aria-hidden="true"></span>
         <div>
           <h3
-            class="font-display text-base font-extrabold tracking-[-0.02em] text-on-surface"
+            class="font-display text-base font-semibold tracking-[-0.02em] text-on-surface"
             {...nameEdit}
           >
             {barberName}

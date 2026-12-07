@@ -36,7 +36,7 @@
   data-testid="studio-timeline"
 >
   <div class="border-b border-outline-variant pb-4">
-    <h3 class="font-display text-base font-extrabold tracking-[-0.02em] text-on-surface">
+    <h3 class="font-display text-base font-semibold tracking-[-0.02em] text-on-surface">
       {heading}
     </h3>
   </div>

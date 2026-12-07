@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Marena Architectural
-description: Dark-first Swiss architectural design system for Marena Cutz (Bülach) featuring Studio and Pale theme presets, 2-font typography (Archivo and DM Sans), 0px geometry, and @ui-sdk/svelte primitives.
+description: Dark-first Swiss architectural design system for Marena Cutz (Bülach) featuring Studio and Pale theme presets, unified Gantari typography (300 Light display headings matching the logo), 0px geometry, and @ui-sdk/svelte primitives.
 ---
 
 # Marena Cutz Design System
@@ -105,44 +105,44 @@ colors:
 
 ## Typography
 
-The type system uses strictly **2 font families**: **Archivo** (`600`, `700`, `800`) for architectural display headlines and card headings, paired with **DM Sans** (`400`, `500`, `600`, `700`) for all prose, navigation, buttons, and metadata. Numeric values (CHF prices, duration strings, opening hours, and phone numbers) apply `font-variant-numeric: tabular-nums` directly on **DM Sans** instead of introducing a third monospace font.
+The type system centers on a single cohesive variable typeface, **Gantari** (loaded via Google Fonts `300..800`), bridging the wordmark and the entire page UI. Display headlines (`<h1>` and `<h2>`) use **Gantari Light (`300`)** with crisp architectural tracking (`-0.025em` to `-0.03em`) to echo the light geometric strokes of the MARENA CUTZ logo, while body copy (`400`), navigation/metadata (`500`), and subheadings/CTAs (`600`) step cleanly in weight across **Gantari**. Numeric values (CHF prices, durations, opening hours, and phone numbers) apply `font-variant-numeric: tabular-nums` directly on **Gantari**.
 
-Below the exempt above-the-fold hero display `<h1>`, the entire interface locks onto **3 body scale steps** (`48px` desktop / `32px` mobile section headings, `16px` body prose and subheadings differentiated by Archivo weight, and `14px` navigation and metadata). No text rendered above the fold drops below `13px`, and all UI copy avoids tracked-out `ALL CAPS` in favor of clean sentence case with a comfortable `65ch` maximum line measure.
+Below the exempt above-the-fold hero display `<h1>`, the entire interface locks onto **3 body scale steps** (`48px` desktop / `32px` mobile section headings, `16px` body prose and subheadings differentiated by `600` weight, and `14px` navigation and metadata). No text rendered above the fold drops below `13px`, and all UI copy avoids tracked-out `ALL CAPS` in favor of clean sentence case with a comfortable `65ch` maximum line measure.
 
 ```yaml
 typography:
   hero-display:
-    fontFamily: Archivo
+    fontFamily: Gantari
     fontSize: 64px
-    fontWeight: 800
-    lineHeight: 0.92
-    letterSpacing: -0.04em
+    fontWeight: 300
+    lineHeight: 0.96
+    letterSpacing: -0.03em
   headline-section-lg:
-    fontFamily: Archivo
+    fontFamily: Gantari
     fontSize: 48px
-    fontWeight: 800
-    lineHeight: 1.02
-    letterSpacing: -0.03em
+    fontWeight: 300
+    lineHeight: 1.06
+    letterSpacing: -0.025em
   headline-section-sm:
-    fontFamily: Archivo
+    fontFamily: Gantari
     fontSize: 32px
-    fontWeight: 800
-    lineHeight: 1.02
-    letterSpacing: -0.03em
+    fontWeight: 300
+    lineHeight: 1.06
+    letterSpacing: -0.025em
   subheading-display:
-    fontFamily: Archivo
+    fontFamily: Gantari
     fontSize: 16px
-    fontWeight: 800
+    fontWeight: 600
     lineHeight: 1.25
     letterSpacing: -0.02em
   body-md:
-    fontFamily: DM Sans
+    fontFamily: Gantari
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: 0em
   label-sm:
-    fontFamily: DM Sans
+    fontFamily: Gantari
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.4
@@ -212,7 +212,7 @@ Theme and mode toggles inside `@src/components/ThemeSwitcher.svelte` use the Vie
 - **Capitalization:** Sentence case across navigation links, section headings (`h2`, `h3`), buttons, form labels, service durations, and footer metadata. Only two-letter ISO language switches (`DE / EN / FR / IT`) use standard uppercase abbreviations.
 - **Headings & structure:** Sections start directly with `h1` or `h2` headings with zero pre-heading kicker lines or non-interactive badge clutter.
 - **Button labels & actions:** Verb-led labels describing the exact outcome (`Termin buchen`, `Bei Angelo buchen`, `In Google Maps öffnen`), paired inline with live localsearch availability (`Über 10 verfügbar, nächster am Morgen · 09:00`).
-- **Numbers, dates & units:** Swiss conventions (`CHF` suffix, `24h` `HH:MM–HH:MM` schedules, `+41` spacing) set in `DM Sans` with `tabular-nums`; localized formatting handled cleanly across `de-CH`, `en`, `fr-CH`, and `it-CH`.
+- **Numbers, dates & units:** Swiss conventions (`CHF` suffix, `24h` `HH:MM–HH:MM` schedules, `+41` spacing) set in `Gantari` with `tabular-nums`; localized formatting handled cleanly across `de-CH`, `en`, `fr-CH`, and `it-CH`.
 - **Empty, loading & error states:** Booking flows display concrete live states (`Suche nach dem nächsten Termin`, `Aktuell keine Online-Termine frei`) with direct email inquiry fallbacks containing prefilled barber/service context.
 
 ## Components
@@ -509,7 +509,7 @@ components:
 
 ## Do's and Don'ts
 
-- **Do** preserve the strict **2-font pairing** (`Archivo` + `DM Sans` with `tabular-nums`) and **3-step body typography scale** below the hero (`48px`/`32px`, `16px`, `14px`), keeping every text element above the fold at `>= 13px`.
+- **Do** preserve the single-family **Gantari** hierarchy (`300` Light display matching the logo + `400`/`500`/`600` body & controls with `tabular-nums`) and the **3-step body typography scale** below the hero (`48px`/`32px`, `16px`, `14px`), keeping every text element above the fold at `>= 13px`.
 - **Do** keep corners sharp (`0px`), headers transparent and borderless at `y = 0`, and interactive transitions explicitly typed with `prefers-reduced-motion` support.
 - **Do** route interactive dialogs, calendars, selects, OTP fields, segmented theme switches, and timelines through `@ui-sdk/svelte` and `@ui-sdk/core`.
 - **Don't** add pre-heading `ALL CAPS` kickers above `h1`/`h2`, decorative non-interactive status chips, em-dashes in UI copy, or `transition: all`.

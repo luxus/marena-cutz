@@ -57,7 +57,7 @@ const rawPath = Astro.url.pathname;
 const cleanBasePath = rawPath.replace(/^\/(en|fr|it)(?=\/|$)/, '') || '/';
 const prefInitScript = preferencesScript([themePreference, modePreference]);
 const fontsHref =
-  'https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Gantari:ital,wght@0,300..800;1,300..500&display=swap';
 
 const ogLocaleMap: Record<SiteLocale, string> = {
   de: 'de_CH',
@@ -182,7 +182,7 @@ const localBusinessJsonLd =
       </>
     )}
 
-    <!-- Fonts: Archivo (Display) + DM Sans (Body & Tabular Numerals) -->
+    <!-- Font: Gantari (300 Light Display + 400/500/600 Body & Tabular Numerals) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link id="google-fonts-css" rel="stylesheet" href={fontsHref} media="print" />
