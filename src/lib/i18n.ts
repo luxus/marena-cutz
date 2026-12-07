@@ -91,6 +91,7 @@ export interface UiStrings {
     paymentsLabel: string;
     bookAction: string;
     selectServiceHint: string;
+    allPricesChfNote: string;
   };
   barbers: {
     bookWith: (name: string) => string;
@@ -260,10 +261,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     },
     prices: {
       servicesTitle: 'Services',
-      servicesHeading: 'Präzision & Preise',
+      servicesHeading: 'Services & Preise',
       paymentsLabel: 'Zahlungsmittel',
       bookAction: 'Buchen',
       selectServiceHint: 'Service auswählen zum Termin vereinbaren',
+      allPricesChfNote: 'Alle Preise in CHF',
     },
     barbers: {
       bookWith: (name) => `Bei ${name} buchen`,
@@ -443,10 +445,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     },
     prices: {
       servicesTitle: 'Services',
-      servicesHeading: 'Precision & Pricing',
+      servicesHeading: 'Services & Pricing',
       paymentsLabel: 'Accepted payments',
       bookAction: 'Book',
       selectServiceHint: 'Select a service to book an appointment',
+      allPricesChfNote: 'All prices in CHF',
     },
     barbers: {
       bookWith: (name) => `Book with ${name}`,
@@ -622,10 +625,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     },
     prices: {
       servicesTitle: 'Prestations',
-      servicesHeading: 'Précision & Tarifs',
+      servicesHeading: 'Prestations & Tarifs',
       paymentsLabel: 'Paiements acceptés',
       bookAction: 'Réserver',
       selectServiceHint: 'Choisissez une prestation pour réserver',
+      allPricesChfNote: 'Tous les prix en CHF',
     },
     barbers: {
       bookWith: (name) => `Réserver avec ${name}`,
@@ -808,10 +812,11 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     },
     prices: {
       servicesTitle: 'Servizi',
-      servicesHeading: 'Precisione & Prezzi',
+      servicesHeading: 'Servizi & Prezzi',
       paymentsLabel: 'Metodi di pagamento',
       bookAction: 'Prenota',
       selectServiceHint: 'Seleziona un servizio per prenotare',
+      allPricesChfNote: 'Tutti i prezzi in CHF',
     },
     barbers: {
       bookWith: (name) => `Prenota con ${name}`,

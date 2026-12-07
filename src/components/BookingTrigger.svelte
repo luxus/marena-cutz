@@ -6,13 +6,11 @@
     variant = 'header',
     extraClass = '',
     label = 'Termin buchen',
-    showArrow = true,
     barberSlug = null,
   }: {
     variant?: 'primary' | 'header' | 'dock';
     extraClass?: string;
     label?: string;
-    showArrow?: boolean;
     barberSlug?: string | null;
   } = $props();
 
@@ -52,8 +50,5 @@
     <span>{label}</span>
   {:else}
     <span>{label}</span>
-    {#if showArrow}
-      <span aria-hidden="true">↗</span>
-    {/if}
   {/if}
 </Button>

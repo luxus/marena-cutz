@@ -62,13 +62,19 @@ test.describe('Homepage', () => {
     await expect(page.locator('#oeffnungszeiten')).toBeVisible();
 
     await expect(page.locator('#preise')).toBeVisible();
-    await expect(page.locator('#preise [data-testid="service-select-hint"]').first()).toContainText(
+    await expect(page.locator('#preise h2')).toHaveText('Services & Preise');
+    await expect(page.locator('#preise [data-testid="service-select-hint"]')).toHaveCount(0);
+    await expect(page.locator('#preise')).not.toContainText('Nur Barzahlung möglich');
+    await expect(page.locator('#preise')).not.toContainText(
       'Service auswählen zum Termin vereinbaren'
     );
-    // Standalone CHF pill next to Nur Barzahlung möglich was removed
-    await expect(
-      page.locator('#preise > div > div').first().locator('span', { hasText: /^CHF$/ })
-    ).toHaveCount(0);
+    const legend = page.locator('#preise [data-testid="prices-barber-legend"]');
+    await expect(legend).toBeVisible();
+    await expect(legend).toContainText('Angelo');
+    await expect(legend).toContainText('Eros');
+    await expect(page.locator('#preise [data-testid="prices-currency-note"]')).toHaveText(
+      'Alle Preise in CHF'
+    );
     // Redundant Zahlungsmittel bar stays hidden while only Bar is enabled
     await expect(page.locator('#preise')).not.toContainText('Zahlungsmittel');
 
@@ -136,7 +142,13 @@ test.describe('Homepage', () => {
     expect(footerAddressBox).not.toBeNull();
     expect(Math.abs(closingHeadingBox!.x - footerAddressBox!.x)).toBeLessThanOrEqual(1);
 
-    // Unified #preise merges shared services into 1 row with colored chair squares on 2-price items
+    // Internal buttons/links omit navigation arrows; external target="_blank" links keep ↗
+    await expect(page.locator('#hero [data-testid="availability-studio"]')).not.toContainText('↗');
+    await expect(page.locator('#hero [data-testid="availability-studio"]')).not.toContainText('→');
+    await expect(closingBand.getByTestId('google-reviews-link')).toContainText('↗');
+    await expect(mapsLink).toContainText('↗');
+
+    // Unified #preise merges shared services into 1 row with colored chair squares on all items and no per-row CHF
     const preiseSection = page.locator('#preise');
     await expect(preiseSection).toContainText('Angelo');
     await expect(preiseSection).toContainText('Eros');
@@ -146,8 +158,9 @@ test.describe('Homepage', () => {
       .getByTestId('merged-price-row')
       .filter({ has: page.getByText('Haarschnitt', { exact: true }) });
     await expect(haarschnittRow).toHaveCount(1);
-    await expect(haarschnittRow).toContainText('45 CHF');
-    await expect(haarschnittRow).toContainText('35 CHF');
+    await expect(haarschnittRow).toContainText('45');
+    await expect(haarschnittRow).toContainText('35');
+    await expect(haarschnittRow).not.toContainText('CHF');
     await expect(haarschnittRow.locator('[data-chair-accent="teal"]')).toHaveCount(1);
     await expect(haarschnittRow.locator('[data-chair-accent="orange"]')).toHaveCount(1);
     await expect(haarschnittRow.locator('[data-testid^="price-quick-book-"]')).toHaveCount(2);
@@ -157,7 +170,7 @@ test.describe('Homepage', () => {
       .getByTestId('price-row-title')
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
-    // Clicking product row grows title, moves prices down with barber names + photo + description, and collapsing restores prices
+    // Clicking product row grows title, scrolls headline below header, moves prices down with 2-line duration buttons + photo + description, and collapsing restores prices
     await haarschnittRow.getByTestId('price-row-toggle').click();
     const haarschnittDetail = haarschnittRow.getByTestId('price-row-detail');
     await expect(haarschnittDetail).toBeVisible();
@@ -167,6 +180,32 @@ test.describe('Homepage', () => {
     await expect(haarschnittDetail).toContainText('Bei Angelo buchen');
     await expect(haarschnittDetail).toContainText('Bei Eros buchen');
     await expect(haarschnittDetail).toContainText('Beliebiger Barber');
+    await expect(haarschnittDetail).not.toContainText('CHF');
+    await expect(haarschnittDetail).not.toContainText('→');
+
+    const angeloBookBtn = haarschnittDetail.locator('[data-testid^="service-link-angelo-"]');
+    const erosBookBtn = haarschnittDetail.locator('[data-testid^="service-link-eros-"]');
+    await expect(angeloBookBtn.getByTestId('service-link-duration')).toContainText('30 min');
+    await expect(erosBookBtn.getByTestId('service-link-duration')).toContainText('30 min');
+    const twoLineMetrics = await angeloBookBtn.evaluate((btn) => {
+      const label = btn.querySelector('span');
+      const duration = btn.querySelector('[data-testid="service-link-duration"]');
+      return {
+        labelY: label ? label.getBoundingClientRect().y : 0,
+        durationY: duration ? duration.getBoundingClientRect().y : 0,
+      };
+    });
+    expect(twoLineMetrics.durationY).toBeGreaterThan(twoLineMetrics.labelY);
+
+    await expect(async () => {
+      const scrollMetrics = await haarschnittRow.evaluate((row) => {
+        const headerBottom =
+          document.getElementById('site-header')?.getBoundingClientRect().bottom ?? 0;
+        return { headerBottom, rowTop: row.getBoundingClientRect().top };
+      });
+      expect(scrollMetrics.rowTop).toBeGreaterThanOrEqual(scrollMetrics.headerBottom - 4);
+      expect(scrollMetrics.rowTop).toBeLessThanOrEqual(scrollMetrics.headerBottom + 32);
+    }).toPass({ timeout: 4000 });
 
     const expandedTitleSize = await haarschnittRow
       .getByTestId('price-row-title')
@@ -181,8 +220,9 @@ test.describe('Homepage', () => {
       .getByTestId('merged-price-row')
       .filter({ hasText: 'Haarschnitt inkl. Vollbart' });
     await expect(exclusiveRow).toHaveCount(1);
-    await expect(exclusiveRow).toContainText('60 CHF');
-    await expect(exclusiveRow.locator('[data-chair-accent]')).toHaveCount(0);
+    await expect(exclusiveRow).toContainText('60');
+    await expect(exclusiveRow).not.toContainText('CHF');
+    await expect(exclusiveRow.locator('[data-chair-accent="teal"]')).toHaveCount(1);
     const exclusiveQuickBook = exclusiveRow.getByTestId('price-quick-book-angelo-pvgoejpc9ucae1w0');
     await expect(exclusiveQuickBook).toBeVisible();
     await expect(exclusiveQuickBook).toHaveClass(/border-outline-variant/);
@@ -232,6 +272,7 @@ test.describe('Homepage', () => {
 
     const angeloTrigger = page.getByTestId('barber-gallery-trigger-angelo');
     await expect(angeloTrigger).toBeVisible();
+    await expect(angeloTrigger).not.toContainText('↗');
     const angeloCard = angeloTrigger.locator('..');
     await expect(angeloCard.getByTestId('barber-mini-carousel-thumb')).toHaveCount(3);
     await expect(page.getByTestId('barber-gallery-trigger-eros')).toBeVisible();
@@ -1351,9 +1392,9 @@ test.describe('Dark/Light toggle and hero image swap', () => {
 test.describe('Multilingual routes', () => {
   test('serves localized homepages for EN, FR, IT', async ({ page }) => {
     for (const check of [
-      { path: '/en', lang: 'en', heading: 'Precision & Pricing' },
-      { path: '/fr', lang: 'fr-CH', heading: 'Précision & Tarifs' },
-      { path: '/it', lang: 'it-CH', heading: 'Precisione & Prezzi' },
+      { path: '/en', lang: 'en', heading: 'Services & Pricing' },
+      { path: '/fr', lang: 'fr-CH', heading: 'Prestations & Tarifs' },
+      { path: '/it', lang: 'it-CH', heading: 'Servizi & Prezzi' },
     ]) {
       const res = await page.goto(check.path);
       expect(res?.status()).toBe(200);

@@ -122,12 +122,6 @@
           </span>
         {/if}
       </span>
-      <span
-        aria-hidden="true"
-        class="shrink-0 px-1 text-sm text-on-surface-variant transition-colors group-hover/gallery:text-accent"
-      >
-        ↗
-      </span>
     </Button>
   </div>
 {/if}

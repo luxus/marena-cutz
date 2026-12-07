@@ -1053,11 +1053,10 @@
       <div class="mt-auto pt-2 flex flex-col gap-2.5">
         <Button
           onclick={acceptPolicies}
-          class="btn-arch-primary w-full justify-between"
+          class="btn-arch-primary w-full justify-center"
           data-testid="booking-accept-policies"
         >
           <span>{ctaLabel}</span>
-          <span aria-hidden="true">→</span>
         </Button>
 
         <Button
@@ -1548,12 +1547,6 @@
               class="flex w-full items-center justify-between gap-3 bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition-colors group-hover:bg-primary group-hover:text-on-primary"
             >
               <span class="truncate">{ui.booking.continueToDetails}</span>
-              <span
-                aria-hidden="true"
-                class="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-              >
-                →
-              </span>
             </span>
 
             <span
@@ -2029,14 +2022,13 @@
               type="submit"
               disabled={submittingBooking || isOtpBlocked}
               data-testid="booking-submit-btn"
-              class="btn-arch-primary w-full justify-between disabled:opacity-50 disabled:cursor-not-allowed"
+              class="btn-arch-primary w-full justify-center disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span>
                 {submittingBooking
                   ? ui.booking.submittingBookingLabel
                   : ui.booking.submitBookingLabel}
               </span>
-              <span aria-hidden="true">→</span>
             </Button>
 
             <a

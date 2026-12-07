@@ -62,12 +62,6 @@
     class="flex w-full items-center justify-between gap-3 bg-accent px-5 py-3.5 text-base font-semibold text-on-accent transition-colors group-hover:bg-primary group-hover:text-on-primary"
   >
     <span class="truncate">{displayLabel}</span>
-    <span
-      aria-hidden="true"
-      class="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
-    >
-      ↗
-    </span>
   </span>
 
   <span

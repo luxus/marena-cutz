@@ -39,7 +39,7 @@
   --font-sans: 'Gantari', ui-sans-serif, system-ui, sans-serif;
   --font-display-weight: 500;
   --font-heading-weight: 300;
-  --header-height: 61px;
+  --header-height: 60px;
   --text-heading: clamp(2rem, 3.8vw, 3rem);
   --text-body: 1rem;
   --text-sm: 0.875rem;
@@ -47,7 +47,7 @@
 
 @media (min-width: 768px) {
   :root {
-    --header-height: 71px;
+    --header-height: 72px;
   }
 }
 
@@ -502,16 +502,16 @@ html[data-font="metropolis"] {
 }
 
 .site-logo {
-  height: 2.1rem;
-  max-height: 2.1rem;
-  max-width: 12.25rem;
+  height: 2.7rem;
+  max-height: 2.7rem;
+  max-width: 15.25rem;
 }
 
 @media (min-width: 768px) {
   .site-logo {
-    height: 2.65rem;
-    max-height: 2.65rem;
-    max-width: 16rem;
+    height: 3.25rem;
+    max-height: 3.25rem;
+    max-width: 19rem;
   }
 }
 
