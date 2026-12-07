@@ -59,7 +59,14 @@ const year = new Date().getFullYear();
         <div class="inline-flex h-8 items-center border border-outline-variant bg-background px-3">
           <LanguageSwitcher locale={locale} basePath={basePath} />
         </div>
-        <ThemeSwitcher client:idle toLightLabel={ui.theme.toLight} toDarkLabel={ui.theme.toDark} />
+        <ThemeSwitcher
+          client:idle
+          toLightLabel={ui.theme.toLight}
+          toDarkLabel={ui.theme.toDark}
+          pickerAria={ui.theme.pickerAria}
+          studioLabel={ui.theme.studioLabel}
+          paleLabel={ui.theme.paleLabel}
+        />
       </div>
     </div>
 

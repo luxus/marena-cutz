@@ -75,6 +75,9 @@ export interface UiStrings {
   theme: {
     toLight: string;
     toDark: string;
+    pickerAria: string;
+    studioLabel: string;
+    paleLabel: string;
   };
   hero: {
     scrollToPrices: string;
@@ -239,6 +242,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     theme: {
       toLight: 'Zum Hellmodus wechseln',
       toDark: 'Zum Dunkelmodus wechseln',
+      pickerAria: 'Farbschema wählen',
+      studioLabel: 'Studio',
+      paleLabel: 'Pale',
     },
     hero: {
       scrollToPrices: 'Preise ansehen',
@@ -413,6 +419,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     theme: {
       toLight: 'Switch to light mode',
       toDark: 'Switch to dark mode',
+      pickerAria: 'Select theme',
+      studioLabel: 'Studio',
+      paleLabel: 'Pale',
     },
     hero: {
       scrollToPrices: 'View prices',
@@ -583,6 +592,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     theme: {
       toLight: 'Passer en mode clair',
       toDark: 'Passer en mode sombre',
+      pickerAria: 'Choisir un thème',
+      studioLabel: 'Studio',
+      paleLabel: 'Pale',
     },
     hero: {
       scrollToPrices: 'Voir les tarifs',
@@ -760,6 +772,9 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
     theme: {
       toLight: 'Passa alla modalità chiara',
       toDark: 'Passa alla modalità scura',
+      pickerAria: 'Seleziona tema',
+      studioLabel: 'Studio',
+      paleLabel: 'Pale',
     },
     hero: {
       scrollToPrices: 'Vedi i prezzi',

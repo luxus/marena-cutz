@@ -4,6 +4,7 @@
    Sharp geometry (0px radius), hairline structural grid, tabular monospace
    ========================================================================== */
 
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
@@ -110,6 +111,81 @@ html,
     rgba(245, 244, 240, 0.98) 0%,
     rgba(245, 244, 240, 0.84) 48%,
     rgba(245, 244, 240, 0.22) 82%,
+    transparent 100%
+  );
+}
+
+[data-theme="pale"][data-mode="dark"] {
+  color-scheme: dark;
+  --color-background: #131313;
+  --color-surface: #1c1b1b;
+  --color-surface-subtle: #252424;
+  --color-surface-ink: #0e0e0e;
+  --color-on-surface: #e5e2e1;
+  --color-on-surface-variant: #c7b4a8;
+  --color-primary: #ffb68b;
+  --color-on-primary: #3b1900;
+  --color-accent: #ffb68b;
+  --color-on-accent: #3b1900;
+  --color-accent-soft: #2a211c;
+  --color-chair-teal: #8ce4df;
+  --color-chair-pink: #e2a4bf;
+  --color-chair-orange: #ffb68b;
+  --color-status-open: #7dd3a8;
+  --color-outline: #7c675b;
+  --color-outline-variant: #3a312c;
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+
+  --hero-scrim-top: linear-gradient(
+    to bottom,
+    rgba(19, 19, 19, 0.68) 0%,
+    rgba(19, 19, 19, 0.2) 65%,
+    transparent 100%
+  );
+  --hero-scrim-bottom: linear-gradient(
+    to top,
+    rgba(19, 19, 19, 0.94) 0%,
+    rgba(19, 19, 19, 0.68) 45%,
+    rgba(19, 19, 19, 0.14) 80%,
+    transparent 100%
+  );
+}
+
+[data-theme="pale"][data-mode="light"] {
+  color-scheme: light;
+  --color-background: #f5f3f0;
+  --color-surface: #faf8f5;
+  --color-surface-subtle: #e8e4df;
+  --color-surface-ink: #1c1816;
+  --color-on-surface: #2c2520;
+  --color-on-surface-variant: #5c5248;
+  --color-primary: #2c2520;
+  --color-on-primary: #f5f3f0;
+  --color-accent: #b85226;
+  --color-accent-hover: #9a421d;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #f5e6dc;
+  --color-chair-teal: #2e7d78;
+  --color-chair-pink: #b35c7e;
+  --color-chair-orange: #b85226;
+  --color-status-open: #2d7a4f;
+  --color-outline: #b8afa4;
+  --color-outline-variant: #d9d3ca;
+  --color-error: #b83227;
+  --color-on-error: #ffffff;
+
+  --hero-scrim-top: linear-gradient(
+    to bottom,
+    rgba(245, 243, 240, 0.86) 0%,
+    rgba(245, 243, 240, 0.32) 65%,
+    transparent 100%
+  );
+  --hero-scrim-bottom: linear-gradient(
+    to top,
+    rgba(245, 243, 240, 0.96) 0%,
+    rgba(245, 243, 240, 0.82) 48%,
+    rgba(245, 243, 240, 0.2) 82%,
     transparent 100%
   );
 }
@@ -264,6 +340,40 @@ html,
 
   .btn-arch-secondary:active {
     opacity: 0.92;
+  }
+
+  /* UI SDK structural primitives (layered above Tailwind base, customizable via utilities) */
+  [data-slot="segmented-control"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    isolation: isolate;
+  }
+
+  [data-slot="segmented-control-indicator"] {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    top: var(--segmented-control-indicator-top);
+    left: var(--segmented-control-indicator-left);
+    width: var(--segmented-control-indicator-width);
+    height: var(--segmented-control-indicator-height);
+    transition:
+      left 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      top 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-slot="select-content"] {
+    min-width: var(--anchor-width);
+    max-height: min(var(--available-height, 20rem), 20rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-slot="otp-input"] {
+    position: relative;
   }
 }
 
@@ -537,6 +647,9 @@ html,
     animation-duration: 0.01ms !important;
   }
   .nav-arch-link::after {
+    transition: none !important;
+  }
+  [data-slot="segmented-control-indicator"] {
     transition: none !important;
   }
   .hero-photo-reveal,

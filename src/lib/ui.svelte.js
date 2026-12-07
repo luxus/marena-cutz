@@ -1,8 +1,4 @@
 // Shared Svelte 5 runes state across client islands.
-export const userTheme = $state({
-  theme: 'studio',
-  mode: 'dark',
-});
 
 /** @type {{ open: boolean; barberSlug: string | null; serviceId: string | null; serviceName: string | null; date: string | null }} */
 export const bookingDrawer = $state({

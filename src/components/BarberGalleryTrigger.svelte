@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from '@ui-sdk/svelte/button';
   import type { BarberGalleryItem, ChairAccent } from '../lib/cms';
   import { openGalleryDrawer } from '../lib/ui.svelte.js';
 
@@ -70,8 +71,7 @@
   >
     <div class="flex shrink-0 items-center gap-1.5">
       {#each visibleItems as entry, slot (entry.index + '-' + entry.item.src)}
-        <button
-          type="button"
+        <Button
           aria-haspopup="dialog"
           aria-label={entry.item.caption
             ? `${barberName}: ${entry.item.caption}`
@@ -107,12 +107,11 @@
               +{items.length - 3}
             </span>
           {/if}
-        </button>
+        </Button>
       {/each}
     </div>
 
-    <button
-      type="button"
+    <Button
       aria-haspopup="dialog"
       onclick={() => openGalleryDrawer(barberSlug, offset)}
       data-testid={`barber-gallery-trigger-${barberSlug}`}
@@ -137,6 +136,6 @@
       >
         ↗
       </span>
-    </button>
+    </Button>
   </div>
 {/if}

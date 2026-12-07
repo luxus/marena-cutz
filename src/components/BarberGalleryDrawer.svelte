@@ -1,4 +1,10 @@
 <script lang="ts">
+  import { Button } from '@ui-sdk/svelte/button';
+  import {
+    SegmentedControl,
+    SegmentedControlIndicator,
+    SegmentedControlItem,
+  } from '@ui-sdk/svelte/segmented-control';
   import type { BarberGalleryItem, ChairAccent } from '../lib/cms';
   import { DEFAULT_LOCALE, getUiStrings, type SiteLocale } from '../lib/i18n';
   import { galleryDrawer } from '../lib/ui.svelte.js';
@@ -105,17 +111,18 @@
   {#if activeBarber && currentPhoto}
     <div class="flex flex-1 min-h-0 flex-col gap-3" data-testid="barber-gallery-drawer">
       {#if nonEmptyBarbers.length > 1}
-        <div class="shrink-0 grid grid-cols-2 gap-2">
+        <SegmentedControl
+          aria-label={ui.barbers.galleryLabel}
+          value={activeBarber.slug}
+          onValueChange={(next) => next && switchBarber(next)}
+          class="shrink-0 grid w-full grid-cols-2 gap-2"
+        >
+          <SegmentedControlIndicator class="border border-on-surface bg-surface-subtle" />
           {#each nonEmptyBarbers as barber (barber.slug)}
-            {@const isCurrent = activeBarber.slug === barber.slug}
-            <button
-              type="button"
-              onclick={() => switchBarber(barber.slug)}
-              aria-pressed={isCurrent}
+            <SegmentedControlItem
+              value={barber.slug}
               data-testid={`gallery-tab-${barber.slug}`}
-              class="flex items-center gap-2.5 rounded-none border px-3 py-2 text-left transition-colors cursor-pointer {isCurrent
-                ? 'border-on-surface bg-surface-subtle text-on-surface'
-                : 'border-outline-variant bg-surface text-on-surface-variant hover:border-on-surface hover:text-on-surface'}"
+              class="relative z-10 flex items-center gap-2.5 rounded-none border border-outline-variant bg-surface/60 px-3 py-2 text-left text-on-surface-variant transition-colors cursor-pointer data-[checked]:border-transparent data-[checked]:bg-transparent data-[checked]:text-on-surface hover:text-on-surface"
             >
               <span
                 class="h-2.5 w-2.5 shrink-0 {chairSquareClass(barber.chairAccent)}"
@@ -124,9 +131,9 @@
               <span class="truncate font-display text-sm font-bold uppercase tracking-tight">
                 {barber.name}
               </span>
-            </button>
+            </SegmentedControlItem>
           {/each}
-        </div>
+        </SegmentedControl>
       {/if}
 
       <!-- Main photo stage -->
@@ -144,24 +151,22 @@
           />
 
           {#if photos.length > 1}
-            <button
-              type="button"
+            <Button
               onclick={() => stepPhoto(-1)}
               aria-label={ui.barbers.galleryPrev}
               data-testid="gallery-prev-btn"
               class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center border border-outline-variant bg-surface/90 font-mono-num text-sm text-on-surface backdrop-blur-sm transition-colors hover:border-on-surface hover:bg-surface cursor-pointer"
             >
               ←
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
               onclick={() => stepPhoto(1)}
               aria-label={ui.barbers.galleryNext}
               data-testid="gallery-next-btn"
               class="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center border border-outline-variant bg-surface/90 font-mono-num text-sm text-on-surface backdrop-blur-sm transition-colors hover:border-on-surface hover:bg-surface cursor-pointer"
             >
               →
-            </button>
+            </Button>
           {/if}
         </div>
 
@@ -185,8 +190,7 @@
         <div class="shrink-0 flex items-center justify-center gap-1.5 overflow-x-auto py-0.5">
           {#each photos as photo, i (`${activeBarber.slug}-${i}-${photo.src}`)}
             {@const isSelected = i === safeIndex}
-            <button
-              type="button"
+            <Button
               onclick={() => (activeIndex = i)}
               aria-label={photo.caption || photo.alt}
               aria-current={isSelected ? 'true' : undefined}
@@ -195,7 +199,7 @@
                 : 'border-outline-variant opacity-55 hover:opacity-100'}"
             >
               <img src={photo.src} alt={photo.alt} class="h-full w-full object-cover object-top" />
-            </button>
+            </Button>
           {/each}
         </div>
       {/if}

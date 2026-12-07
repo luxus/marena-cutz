@@ -1,5 +1,20 @@
 <script lang="ts">
-  import { parseDate, type DateValue } from '@internationalized/date';
+  import { Button } from '@ui-sdk/svelte/button';
+  import { Checkbox, CheckboxIndicator } from '@ui-sdk/svelte/checkbox';
+  import { Field, FieldLabel } from '@ui-sdk/svelte/field';
+  import { Input } from '@ui-sdk/svelte/input';
+  import { OTPInput, OTPInputGroup, OTPInputSlot } from '@ui-sdk/svelte/otp-input';
+  import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectGroupLabel,
+    SelectItem,
+    SelectItemIndicator,
+    SelectTrigger,
+    SelectValue,
+    type ListData,
+  } from '@ui-sdk/svelte/select';
   import {
     buildInquiryMailto,
     buildLocalsearchDeepLink,
@@ -77,8 +92,8 @@
   let availabilityError = $state(false);
   let availabilityRefreshNonce = $state(0);
 
-  let calendarValue = $state<DateValue | undefined>(undefined);
-  let calendarPlaceholder = $state<DateValue | undefined>(undefined);
+  let calendarValue = $state<string | null>(null);
+  let calendarMonth = $state<string | undefined>(undefined);
   let selectedTime = $state<string | null>(null);
   let pendingPreferredDate = $state<string | null>(null);
   let availabilitySeq = 0;
@@ -132,8 +147,8 @@
     void bookingDrawer.open;
     return getZurichDateRange();
   });
-  const minCalendarDate = $derived(parseDate(dateRange.startDate));
-  const maxCalendarDate = $derived(parseDate(dateRange.endDate));
+  const minCalendarDate = $derived(dateRange.startDate);
+  const maxCalendarDate = $derived(dateRange.endDate);
 
   const staffList = $derived(bookingStore.catalog?.staff ?? []);
   const selectedStaff = $derived(
@@ -158,8 +173,23 @@
     return groups;
   });
 
+  function formatServiceOptionLabel(svc: BookingService): string {
+    return `${svc.name} — ${formatDurationShort(svc.duration)} · ${Math.round(svc.price)} ${svc.currency}`;
+  }
+
+  const serviceSelectItems = $derived<ListData<string>>(
+    groupedServices.map((group) => ({
+      type: 'group' as const,
+      label: group.categoryName,
+      items: group.items.map((svc) => ({
+        value: svc.id,
+        label: formatServiceOptionLabel(svc),
+      })),
+    }))
+  );
+
   const availableDates = $derived(new Set(Object.keys(availability?.days ?? {})));
-  const selectedIsoDate = $derived(calendarValue ? calendarValue.toString() : null);
+  const selectedIsoDate = $derived(calendarValue);
   const daySlots = $derived(
     selectedIsoDate && availability?.days[selectedIsoDate] ? availability.days[selectedIsoDate] : []
   );
@@ -349,9 +379,9 @@
     selectedTime = null;
   }
 
-  function onServiceChange(e: Event) {
-    const target = e.currentTarget as HTMLSelectElement;
-    selectedServiceId = target.value;
+  function onServiceValueChange(nextId: string | null) {
+    if (!nextId) return;
+    selectedServiceId = nextId;
     selectedTime = null;
   }
 
@@ -661,9 +691,8 @@
             availability.serviceId === (resolvedSvc?.id ?? null) &&
             availability.days[pendingPreferredDate]
           ) {
-            const parsed = parseDate(pendingPreferredDate);
-            calendarValue = parsed;
-            calendarPlaceholder = parsed;
+            calendarValue = pendingPreferredDate;
+            calendarMonth = pendingPreferredDate.slice(0, 7);
             selectedTime = availability.days[pendingPreferredDate]?.[0]?.time ?? null;
             pendingPreferredDate = null;
           }
@@ -704,13 +733,12 @@
         pendingPreferredDate = null;
 
         if (preferred) {
-          const parsed = parseDate(preferred);
-          calendarValue = parsed;
-          calendarPlaceholder = parsed;
+          calendarValue = preferred;
+          calendarMonth = preferred.slice(0, 7);
           selectedTime = res.days[preferred]?.[0]?.time ?? null;
         } else {
-          calendarValue = undefined;
-          calendarPlaceholder = minCalendarDate;
+          calendarValue = null;
+          calendarMonth = minCalendarDate.slice(0, 7);
           selectedTime = null;
         }
       })
@@ -718,7 +746,7 @@
         if (seq !== availabilitySeq) return;
         availability = null;
         availabilityError = true;
-        calendarValue = undefined;
+        calendarValue = null;
         selectedTime = null;
       })
       .finally(() => {
@@ -776,23 +804,21 @@
       {/if}
 
       <div class="mt-auto pt-2 flex flex-col gap-2.5">
-        <button
-          type="button"
+        <Button
           onclick={acceptPolicies}
           class="btn-arch-primary w-full justify-between"
           data-testid="booking-accept-policies"
         >
           <span>{ctaLabel}</span>
           <span aria-hidden="true">→</span>
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
           onclick={() => (bookingDrawer.open = false)}
           class="btn-arch-secondary w-full justify-center"
         >
           {cancelLabel}
-        </button>
+        </Button>
       </div>
     </div>
   {:else if step === 'schedule'}
@@ -815,13 +841,12 @@
             <span class="text-studio-kicker block text-on-surface-variant">
               {ui.booking.barberLabel}
             </span>
-            <button
-              type="button"
+            <Button
               onclick={backToPolicies}
               class="font-mono-num text-[10px] uppercase tracking-[0.1em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface shrink-0 cursor-pointer"
             >
               {ui.booking.backToPoliciesLabel}
-            </button>
+            </Button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {#each staffList as member (member.id)}
@@ -831,8 +856,7 @@
               {@const memberSummary = bookingStore.summary?.barbers.find(
                 (b) => b.staffId === member.id
               )}
-              <button
-                type="button"
+              <Button
                 onclick={() => selectBarber(member.id)}
                 aria-pressed={active}
                 data-testid={`drawer-barber-${member.slugHint}`}
@@ -880,41 +904,73 @@
                     {/if}
                   </span>
                 {/if}
-              </button>
+              </Button>
             {/each}
           </div>
         </div>
 
-        <!-- Service selector -->
+        <!-- Service selector (ui-sdk Select) -->
         {#if serviceList.length > 0}
-          <div class="space-y-2">
-            <label
+          <Field class="space-y-2">
+            <FieldLabel
               for="booking-service-select"
               class="text-studio-kicker block text-on-surface-variant"
             >
               {ui.booking.serviceLabel}
-            </label>
-            <select
-              id="booking-service-select"
-              value={selectedService?.id ?? ''}
-              onchange={onServiceChange}
-              class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 font-mono-num text-xs text-on-surface focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            </FieldLabel>
+            <Select
+              items={serviceSelectItems}
+              value={selectedService?.id ?? null}
+              onValueChange={onServiceValueChange}
             >
-              {#each groupedServices as group (group.categoryName)}
-                <optgroup label={group.categoryName}>
-                  {#each group.items as svc (svc.id)}
-                    <option value={svc.id}>
-                      {svc.name} — {formatDurationShort(svc.duration)} · {Math.round(svc.price)}
-                      {svc.currency}
-                    </option>
-                  {/each}
-                </optgroup>
-              {/each}
-            </select>
-          </div>
+              <SelectTrigger
+                id="booking-service-select"
+                class="flex w-full items-center justify-between gap-2 rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 text-left font-mono-num text-xs text-on-surface focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+              >
+                <SelectValue class="min-w-0 truncate" />
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                  class="shrink-0 text-on-surface-variant"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </SelectTrigger>
+              <SelectContent
+                class="z-[120] border border-outline-variant bg-surface p-1 shadow-2xl"
+              >
+                {#each groupedServices as group (group.categoryName)}
+                  <SelectGroup class="py-1">
+                    <SelectGroupLabel
+                      class="px-2.5 py-1.5 font-mono-num text-[10px] font-semibold uppercase tracking-[0.1em] text-on-surface-variant"
+                    >
+                      {group.categoryName}
+                    </SelectGroupLabel>
+                    {#each group.items as svc (svc.id)}
+                      <SelectItem
+                        value={svc.id}
+                        label={formatServiceOptionLabel(svc)}
+                        class="flex items-center justify-between gap-2 px-2.5 py-2 font-mono-num text-xs text-on-surface cursor-pointer data-[highlighted]:bg-surface-subtle data-[selected]:bg-accent-soft data-[selected]:text-accent"
+                      >
+                        <span class="min-w-0 truncate">{formatServiceOptionLabel(svc)}</span>
+                        <SelectItemIndicator class="shrink-0 text-accent" aria-hidden="true">
+                          ✓
+                        </SelectItemIndicator>
+                      </SelectItem>
+                    {/each}
+                  </SelectGroup>
+                {/each}
+              </SelectContent>
+            </Select>
+          </Field>
         {/if}
 
-        <!-- shadcn-svelte Calendar + Time slots -->
+        <!-- ui-sdk Calendar + Time slots -->
         <div class="grid gap-4 md:grid-cols-[minmax(0,280px)_1fr]">
           <div class="space-y-2">
             <span class="text-studio-kicker block text-on-surface-variant">
@@ -933,7 +989,7 @@
                 {@const CalendarView = mod.default}
                 <CalendarView
                   bind:value={calendarValue}
-                  bind:placeholder={calendarPlaceholder}
+                  bind:month={calendarMonth}
                   locale={calendarLocale}
                   {availableDates}
                   minValue={minCalendarDate}
@@ -995,8 +1051,7 @@
                   <div class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-0.5">
                     {#each daySlots as slot (slot.startTime)}
                       {@const isSlotActive = selectedTime === slot.time}
-                      <button
-                        type="button"
+                      <Button
                         onclick={() => (selectedTime = slot.time)}
                         aria-pressed={isSlotActive}
                         class="rounded-none border px-2.5 py-2 font-mono-num text-xs font-medium tabular-nums transition-colors cursor-pointer {isSlotActive
@@ -1004,7 +1059,7 @@
                           : 'border-outline-variant bg-surface text-on-surface hover:border-accent hover:bg-accent-soft/60'}"
                       >
                         {slot.time}
-                      </button>
+                      </Button>
                     {/each}
                   </div>
                 {/if}
@@ -1026,8 +1081,7 @@
             <span aria-hidden="true" class="shrink-0">✉</span>
           </a>
         {:else if selectedStaff && selectedService && selectedSlot}
-          <button
-            type="button"
+          <Button
             onclick={goToDetails}
             class="group flex w-full flex-col overflow-hidden rounded-none border border-accent bg-surface text-left transition-colors hover:border-on-surface cursor-pointer"
             data-testid="booking-continue-checkout"
@@ -1061,7 +1115,7 @@
                 {selectedDateTimeText}
               </span>
             </span>
-          </button>
+          </Button>
 
           <a
             href={deepLinkUrl}
@@ -1097,13 +1151,12 @@
           </a>
         {/if}
 
-        <button
-          type="button"
+        <Button
           onclick={() => (bookingDrawer.open = false)}
           class="btn-arch-secondary w-full justify-center"
         >
           {cancelLabel}
-        </button>
+        </Button>
       </div>
     </div>
   {:else if step === 'details'}
@@ -1139,14 +1192,13 @@
             </p>
           </div>
 
-          <button
-            type="button"
+          <Button
             onclick={backToSchedule}
             data-testid="booking-back-to-schedule"
             class="font-mono-num text-[10px] uppercase tracking-[0.1em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface shrink-0 cursor-pointer"
           >
             {ui.booking.changeSlotLabel}
-          </button>
+          </Button>
         </div>
       {/if}
 
@@ -1187,14 +1239,13 @@
                 {ui.booking.otpVerifiedAs(verifiedClient?.email || email || otpSubmittedContact)}
               </span>
             </div>
-            <button
-              type="button"
+            <Button
               onclick={resetOtpState}
               data-testid="booking-otp-logout"
               class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface shrink-0 cursor-pointer"
             >
               {ui.booking.otpLogoutLabel}
-            </button>
+            </Button>
           </div>
         {:else if !otpRequired}
           <div
@@ -1207,8 +1258,7 @@
                 {ui.booking.returningCustomerHint}
               </p>
             </div>
-            <button
-              type="button"
+            <Button
               onclick={toggleReturningLogin}
               data-testid="booking-returning-toggle"
               class="btn-arch-secondary shrink-0 px-3 py-1.5 text-[11px]"
@@ -1216,7 +1266,7 @@
               {returningLoginOpen
                 ? ui.booking.returningCustomerCloseLabel
                 : ui.booking.returningCustomerOpenLabel}
-            </button>
+            </Button>
           </div>
         {/if}
 
@@ -1234,14 +1284,14 @@
 
             {#if otpStage === 'idle'}
               <div class="space-y-2.5">
-                <div class="space-y-1.5">
-                  <label
+                <Field class="space-y-1.5">
+                  <FieldLabel
                     for="booking-otp-contact"
                     class="text-studio-kicker block text-on-surface-variant"
                   >
                     {ui.booking.otpContactLabel}
-                  </label>
-                  <input
+                  </FieldLabel>
+                  <Input
                     id="booking-otp-contact"
                     data-testid="booking-otp-contact"
                     type="text"
@@ -1256,27 +1306,25 @@
                     }}
                     class="w-full rounded-none border border-outline-variant bg-surface px-3.5 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                   />
-                </div>
+                </Field>
 
                 <div class="flex flex-col sm:flex-row gap-2">
-                  <button
-                    type="button"
+                  <Button
                     disabled={otpSending}
                     onclick={() => void handleSendOtp(false)}
                     data-testid="booking-otp-send-sms"
                     class="btn-arch-primary flex-1 justify-center disabled:opacity-50"
                   >
                     {otpSending ? ui.booking.otpSendingLabel : ui.booking.otpSendSmsLabel}
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
                     disabled={otpSending}
                     onclick={() => void handleSendOtp(true)}
                     data-testid="booking-otp-send-email"
                     class="btn-arch-secondary flex-1 justify-center disabled:opacity-50"
                   >
                     {ui.booking.otpSendEmailLabel}
-                  </button>
+                  </Button>
                 </div>
               </div>
             {:else}
@@ -1287,24 +1335,22 @@
                     : ui.booking.otpCodeSentEmail(otpMaskedTarget)}
                 </p>
 
-                <div class="space-y-1.5">
-                  <label
+                <Field class="space-y-1.5">
+                  <FieldLabel
                     for="booking-otp-code"
                     class="text-studio-kicker block text-on-surface-variant"
                   >
                     {ui.booking.otpCodeLabel}
-                  </label>
-                  <div class="flex gap-2">
-                    <input
+                  </FieldLabel>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <OTPInput
                       id="booking-otp-code"
-                      data-testid="booking-otp-code"
-                      type="text"
-                      inputmode="numeric"
-                      autocomplete="one-time-code"
-                      maxlength="6"
-                      value={otpCode}
-                      oninput={(e) => {
-                        otpCode = (e.currentTarget as HTMLInputElement).value.replace(/\D/g, '');
+                      maxLength={6}
+                      inputMode="numeric"
+                      bind:value={otpCode}
+                      onValueChange={(next) => {
+                        const digits = next.replace(/\D/g, '');
+                        if (digits !== next) otpCode = digits;
                       }}
                       onkeydown={(e) => {
                         if (e.key === 'Enter') {
@@ -1312,35 +1358,40 @@
                           void handleVerifyOtp();
                         }
                       }}
-                      placeholder="000000"
-                      class="w-36 rounded-none border border-outline-variant bg-surface px-3 py-2 font-mono-num text-sm tracking-[0.25em] text-on-surface focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                    />
-                    <button
-                      type="button"
+                      class="relative inline-flex items-center"
+                    >
+                      <OTPInputGroup class="flex">
+                        {#each [0, 1, 2, 3, 4, 5] as index (index)}
+                          <OTPInputSlot
+                            {index}
+                            class="grid h-9 w-8 place-items-center border border-outline-variant border-r-0 last:border-r bg-surface font-mono-num text-sm font-semibold text-on-surface data-[active]:z-10 data-[active]:border-accent data-[active]:ring-1 data-[active]:ring-accent"
+                          />
+                        {/each}
+                      </OTPInputGroup>
+                    </OTPInput>
+                    <Button
                       disabled={otpVerifying}
                       onclick={() => void handleVerifyOtp()}
                       data-testid="booking-otp-verify"
                       class="btn-arch-primary flex-1 justify-center disabled:opacity-50"
                     >
                       {otpVerifying ? ui.booking.otpVerifyingLabel : ui.booking.otpVerifyLabel}
-                    </button>
+                    </Button>
                   </div>
-                </div>
+                </Field>
 
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   {#if otpResendCount < 3}
-                    <button
-                      type="button"
+                    <Button
                       disabled={otpSending}
                       onclick={() => void handleSendOtp(true)}
                       data-testid="booking-otp-resend-email"
                       class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface cursor-pointer disabled:opacity-50"
                     >
                       {ui.booking.otpResendEmailLabel}
-                    </button>
+                    </Button>
                   {/if}
-                  <button
-                    type="button"
+                  <Button
                     onclick={() => {
                       otpStage = 'idle';
                       otpCode = '';
@@ -1350,7 +1401,7 @@
                     class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant underline underline-offset-4 hover:text-on-surface cursor-pointer"
                   >
                     {ui.booking.otpChangeContactLabel}
-                  </button>
+                  </Button>
                 </div>
               </div>
             {/if}
@@ -1372,11 +1423,14 @@
           data-testid="booking-details-form"
         >
           <!-- Email -->
-          <div class="space-y-1.5">
+          <Field class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <label for="booking-input-email" class="text-studio-kicker text-on-surface-variant">
+              <FieldLabel
+                for="booking-input-email"
+                class="text-studio-kicker text-on-surface-variant"
+              >
                 {bookingForm?.fields.email?.label || ui.booking.emailLabel} *
-              </label>
+              </FieldLabel>
               {#if checkingClient}
                 <span
                   class="font-mono-num text-[10px] uppercase tracking-[0.08em] text-on-surface-variant"
@@ -1385,7 +1439,7 @@
                 </span>
               {/if}
             </div>
-            <input
+            <Input
               id="booking-input-email"
               data-testid="booking-input-email"
               type="email"
@@ -1396,79 +1450,82 @@
               onblur={() => void ensureClientChecked()}
               class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             />
-          </div>
+          </Field>
 
           <!-- First name + Last name -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="space-y-1.5">
-              <label
+            <Field class="space-y-1.5">
+              <FieldLabel
                 for="booking-input-firstname"
                 class="text-studio-kicker block text-on-surface-variant"
               >
                 {bookingForm?.fields.firstname?.label || ui.booking.firstNameLabel} *
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="booking-input-firstname"
                 data-testid="booking-input-firstname"
                 type="text"
                 required
-                maxlength="100"
+                maxlength={100}
                 autocomplete="given-name"
                 bind:value={firstName}
                 class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 text-sm text-on-surface focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               />
-            </div>
+            </Field>
 
-            <div class="space-y-1.5">
-              <label
+            <Field class="space-y-1.5">
+              <FieldLabel
                 for="booking-input-lastname"
                 class="text-studio-kicker block text-on-surface-variant"
               >
                 {bookingForm?.fields.lastname?.label || ui.booking.lastNameLabel} *
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="booking-input-lastname"
                 data-testid="booking-input-lastname"
                 type="text"
                 required
-                maxlength="100"
+                maxlength={100}
                 autocomplete="family-name"
                 bind:value={lastName}
                 class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 text-sm text-on-surface focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               />
-            </div>
+            </Field>
           </div>
 
           <!-- Phone -->
-          <div class="space-y-1.5">
-            <label
+          <Field class="space-y-1.5">
+            <FieldLabel
               for="booking-input-phone"
               class="text-studio-kicker block text-on-surface-variant"
             >
               {bookingForm?.fields.phone?.label || ui.booking.phoneLabel}
               {#if bookingForm?.fields.phone?.required}*{/if}
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               id="booking-input-phone"
               data-testid="booking-input-phone"
               type="tel"
               required={Boolean(bookingForm?.fields.phone?.required)}
-              maxlength="40"
+              maxlength={40}
               autocomplete="tel"
               placeholder={ui.booking.phoneOptionalHint}
               bind:value={phone}
               class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             />
-          </div>
+          </Field>
 
           <!-- Optional marketing opt-in -->
           {#if bookingForm?.fields.optIn}
             <label class="flex items-start gap-2.5 cursor-pointer pt-0.5">
-              <input
-                type="checkbox"
+              <Checkbox
                 bind:checked={optIn}
-                class="mt-0.5 h-4 w-4 rounded-none border border-outline-variant bg-surface-subtle accent-accent shrink-0"
-              />
+                class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-none border border-outline-variant bg-surface-subtle data-[checked]:border-accent data-[checked]:bg-accent data-[checked]:text-on-accent"
+              >
+                <CheckboxIndicator class="text-[11px] font-bold leading-none" aria-hidden="true">
+                  ✓
+                </CheckboxIndicator>
+              </Checkbox>
               <span class="text-xs leading-snug text-on-surface-variant">
                 {bookingForm.fields.optIn.label || ui.booking.marketingOptInLabel}
               </span>
@@ -1490,14 +1547,13 @@
               <p class="text-xs leading-relaxed text-on-surface">{bookingErrorMessage}</p>
 
               {#if bookingErrorCode === 'TIMESLOT_UNAVAILABLE'}
-                <button
-                  type="button"
+                <Button
                   onclick={pickAnotherTimeAfterConflict}
                   data-testid="booking-pick-another-time"
                   class="btn-arch-primary w-full justify-center"
                 >
                   {ui.booking.pickAnotherTimeLabel}
-                </button>
+                </Button>
               {:else if bookingErrorCode !== 'AUTH_REQUIRED'}
                 <a
                   href={deepLinkUrl}
@@ -1516,7 +1572,7 @@
 
           <!-- Action Footer -->
           <div class="mt-auto pt-2 flex flex-col gap-2.5">
-            <button
+            <Button
               type="submit"
               disabled={submittingBooking || isOtpBlocked}
               data-testid="booking-submit-btn"
@@ -1528,7 +1584,7 @@
                   : ui.booking.submitBookingLabel}
               </span>
               <span aria-hidden="true">→</span>
-            </button>
+            </Button>
 
             <a
               href={deepLinkUrl}
@@ -1542,13 +1598,12 @@
               <span aria-hidden="true" class="shrink-0">↗</span>
             </a>
 
-            <button
-              type="button"
+            <Button
               onclick={() => (bookingDrawer.open = false)}
               class="btn-arch-secondary w-full justify-center"
             >
               {cancelLabel}
-            </button>
+            </Button>
           </div>
         </form>
       {/if}
@@ -1604,14 +1659,13 @@
       </div>
 
       <div class="mt-auto pt-2">
-        <button
-          type="button"
+        <Button
           onclick={() => (bookingDrawer.open = false)}
           data-testid="booking-done-btn"
           class="btn-arch-primary w-full justify-center"
         >
           {ui.booking.doneLabel}
-        </button>
+        </Button>
       </div>
     </div>
   {/if}

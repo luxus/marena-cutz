@@ -512,7 +512,9 @@ test.describe('Booking and parking drawers', () => {
     await expect(drawer).toBeVisible();
     await expect(drawer).not.toContainText('Haarschnitt inkl. Vollbart');
     await drawer.getByTestId('booking-accept-policies').click();
-    await expect(drawer.locator('#booking-service-select')).toHaveValue('pvgoejpc9ucae1w0');
+    await expect(drawer.locator('#booking-service-select')).toContainText(
+      'Haarschnitt inkl. Vollbart'
+    );
     await expect(drawer.getByTestId('booking-portal-cta')).toHaveAttribute(
       'href',
       /staff_id=tiewr2m7o653xe55&service_id=pvgoejpc9ucae1w0/
@@ -521,7 +523,8 @@ test.describe('Booking and parking drawers', () => {
     await expect(drawer.getByTestId('booking-inquiry-cta')).toHaveCount(0);
 
     // Selecting an inquiryOnEmpty service (Dauerwelle) with 0 slots reveals the mailto inquiry CTA
-    await drawer.locator('#booking-service-select').selectOption('k54s7ohf4i631w6l');
+    await drawer.locator('#booking-service-select').click();
+    await page.getByRole('option', { name: /dauerwelle/i }).click();
     const inquiryBtn = drawer.getByTestId('booking-inquiry-cta');
     await expect(inquiryBtn).toBeVisible();
     await expect(inquiryBtn).toContainText('Andere Termine auf Anfrage');
@@ -796,7 +799,7 @@ test.describe('Booking and parking drawers', () => {
     await expect(otpPanel).toBeVisible();
     await drawer.getByTestId('booking-otp-send-sms').click();
     await expect(otpPanel).toContainText('+41 79 *** 45 67');
-    await drawer.getByTestId('booking-otp-code').fill('123456');
+    await drawer.locator('#booking-otp-code').fill('123456');
     await drawer.getByTestId('booking-otp-verify').click();
 
     await expect(drawer.getByTestId('booking-otp-verified')).toBeVisible();
@@ -826,7 +829,7 @@ test.describe('Booking and parking drawers', () => {
     await drawer.getByTestId('booking-otp-send-sms').click();
     await expect(drawer.getByTestId('booking-otp-panel')).toContainText('+41 79 *** 45 67');
 
-    await drawer.getByTestId('booking-otp-code').fill('654321');
+    await drawer.locator('#booking-otp-code').fill('654321');
     await drawer.getByTestId('booking-otp-verify').click();
 
     await expect(drawer.getByTestId('booking-otp-verified')).toBeVisible();
@@ -911,6 +914,41 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(html).toHaveAttribute('data-mode', 'dark');
     await expect(html).toHaveClass(/dark/);
     await expect(darkImg).toBeVisible();
+  });
+
+  test('switches between studio and pale theme presets and persists across reload', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const html = page.locator('html');
+    const body = page.locator('body');
+    await expect(html).toHaveAttribute('data-theme', 'studio');
+    await expect(html).toHaveAttribute('data-mode', 'dark');
+    await expect(body).toHaveCSS('background-color', 'rgb(11, 11, 12)');
+
+    const paleBtn = page.getByTestId('theme-option-pale');
+    await paleBtn.scrollIntoViewIfNeeded();
+    await paleBtn.click();
+
+    await expect(html).toHaveAttribute('data-theme', 'pale');
+    await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+
+    await page.reload();
+    await expect(html).toHaveAttribute('data-theme', 'pale');
+    await expect(html).toHaveAttribute('data-mode', 'dark');
+    await expect(body).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+
+    await page.getByTestId('mode-switcher').click();
+    await expect(html).toHaveAttribute('data-mode', 'light');
+    await expect(body).toHaveCSS('background-color', 'rgb(245, 243, 240)');
+
+    await page.getByTestId('mode-switcher').click();
+    await expect(html).toHaveAttribute('data-mode', 'dark');
+
+    await page.getByTestId('theme-option-studio').click();
+    await expect(html).toHaveAttribute('data-theme', 'studio');
+    await expect(body).toHaveCSS('background-color', 'rgb(11, 11, 12)');
   });
 });
 

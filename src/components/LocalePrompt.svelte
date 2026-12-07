@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from '@ui-sdk/svelte/button';
   import { DEFAULT_LOCALE, detectSuggestedLocale, localePath, type SiteLocale } from '../lib/i18n';
 
   let {
@@ -94,8 +95,7 @@
         </p>
         <p class="text-sm font-medium text-on-surface">{copy.title}</p>
       </div>
-      <button
-        type="button"
+      <Button
         onclick={stayGerman}
         aria-label={copy.closeAria}
         class="grid h-9 w-9 shrink-0 place-items-center border border-outline-variant bg-surface-subtle text-on-surface-variant hover:border-on-surface hover:text-on-surface transition-colors cursor-pointer"
@@ -111,26 +111,24 @@
         >
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
-      </button>
+      </Button>
     </div>
 
     <div class="mt-3 flex flex-wrap gap-2">
-      <button
-        type="button"
+      <Button
         onclick={() => switchLocale(suggestedLocale!)}
         data-testid="locale-prompt-switch"
         class="btn-arch-primary !py-2 !px-3.5 !text-[11px]"
       >
         {copy.switchLabel}
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
         onclick={stayGerman}
         data-testid="locale-prompt-stay"
         class="btn-arch-secondary !py-2 !px-3.5 !text-[11px]"
       >
         {copy.stayLabel}
-      </button>
+      </Button>
     </div>
   </aside>
 {/if}

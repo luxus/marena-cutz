@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from '@ui-sdk/svelte/button';
   import { openBookingDrawer } from '../lib/ui.svelte.js';
 
   let {
@@ -22,8 +23,7 @@
   );
 </script>
 
-<button
-  type="button"
+<Button
   aria-haspopup="dialog"
   onclick={() => openBookingDrawer({ barberSlug })}
   class="{baseClass} {extraClass}"
@@ -32,4 +32,4 @@
   {#if showArrow}
     <span aria-hidden="true">↗</span>
   {/if}
-</button>
+</Button>

@@ -1,4 +1,14 @@
 <script lang="ts">
+  import {
+    Timeline,
+    TimelineConnector,
+    TimelineDescription,
+    TimelineItem,
+    TimelineMarker,
+    TimelineTime,
+    TimelineTitle,
+  } from '@ui-sdk/svelte/timeline';
+
   export interface TimelineMilestone {
     period: string;
     title: string;
@@ -31,27 +41,33 @@
     </h3>
   </div>
 
-  <ol
-    class="relative mt-6 space-y-6 before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-px before:bg-outline-variant"
-  >
+  <Timeline aria-label={heading} class="relative mt-6 space-y-6">
     {#each items as item, idx (item.period + idx)}
-      <li class="relative pl-7">
-        <span
-          class="absolute left-0 top-1.5 h-[11px] w-[11px] border border-surface {accentBgClass(
+      <TimelineItem
+        class="relative pl-7 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <TimelineMarker
+          class="absolute left-0 top-1.5 z-10 h-[11px] w-[11px] border border-surface {accentBgClass(
             item.accent
           )}"
-          aria-hidden="true"
-        ></span>
-        <span
+        />
+        {#if idx < items.length - 1}
+          <TimelineConnector class="absolute left-[5px] top-4 -bottom-6 w-px bg-outline-variant" />
+        {/if}
+        <TimelineTime
           class="font-mono-num block text-[11px] font-semibold uppercase tracking-[0.12em] text-accent"
         >
           {item.period}
-        </span>
-        <h4 class="mt-1 font-display text-lg font-bold uppercase tracking-tight text-on-surface">
+        </TimelineTime>
+        <TimelineTitle
+          class="mt-1 font-display text-lg font-bold uppercase tracking-tight text-on-surface"
+        >
           {item.title}
-        </h4>
-        <p class="mt-1 text-sm leading-relaxed text-on-surface-variant">{item.description}</p>
-      </li>
+        </TimelineTitle>
+        <TimelineDescription class="mt-1 text-sm leading-relaxed text-on-surface-variant">
+          {item.description}
+        </TimelineDescription>
+      </TimelineItem>
     {/each}
-  </ol>
+  </Timeline>
 </div>

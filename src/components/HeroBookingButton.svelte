@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from '@ui-sdk/svelte/button';
   import { formatNextSlotLabel } from '../lib/booking';
   import { bookingStore, ensureSummary } from '../lib/booking-client.svelte';
   import { DEFAULT_LOCALE, getUiStrings, type SiteLocale } from '../lib/i18n';
@@ -54,8 +55,7 @@
   );
 </script>
 
-<button
-  type="button"
+<Button
   aria-haspopup="dialog"
   onclick={() =>
     openBookingDrawer({
@@ -123,4 +123,4 @@
       </span>
     {/if}
   </span>
-</button>
+</Button>

@@ -1,10 +1,12 @@
 ---
 import '../styles/global.css';
+import { preferencesScript } from '@ui-sdk/core';
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from 'emdash/ui';
 import { createPublicPageContext } from 'emdash/page';
 import LocalePrompt from '../components/LocalePrompt.svelte';
 import type { StudioSiteData } from '../lib/cms';
 import { parseTimeRange } from '../lib/hours';
+import { modePreference, themePreference } from '../lib/themes';
 import {
   DEFAULT_LOCALE,
   getUiStrings,
@@ -53,6 +55,7 @@ const canonicalUrl = is404 ? undefined : `${siteUrl}${Astro.url.pathname}`;
 
 const rawPath = Astro.url.pathname;
 const cleanBasePath = rawPath.replace(/^\/(en|fr|it)(?=\/|$)/, '') || '/';
+const prefInitScript = preferencesScript([themePreference, modePreference]);
 const fontsHref =
   'https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap';
 
@@ -222,7 +225,8 @@ const localBusinessJsonLd =
       />
     )}
 
-    <!-- Theme initialization (dark default; syncs .dark/.light + data-mode + cookie) -->
+    <!-- Theme initialization (ui-sdk global preferences + URL/cookie/class sync) -->
+    {prefInitScript && <script is:inline set:html={prefInitScript} />}
     <script is:inline>
       (function () {
         try {
@@ -230,15 +234,22 @@ const localBusinessJsonLd =
           let theme = params.get('theme');
           let mode = params.get('mode');
 
-          const validThemes = ['studio'];
+          const validThemes = ['studio', 'pale'];
           const validModes = ['light', 'dark', 'system'];
+          const metaColors = {
+            studio: { dark: '#0b0b0c', light: '#f5f4f0' },
+            pale: { dark: '#131313', light: '#f5f3f0' },
+          };
 
           if (!theme || !validThemes.includes(theme)) {
-            theme = localStorage.getItem('theme');
+            theme = document.documentElement.dataset.theme || localStorage.getItem('theme');
           }
           if (!mode || !validModes.includes(mode)) {
             const cookieMatch = document.cookie.match(/(?:^|;\s*)theme=(dark|light)/);
-            mode = (cookieMatch && cookieMatch[1]) || localStorage.getItem('mode');
+            mode =
+              (cookieMatch && cookieMatch[1]) ||
+              document.documentElement.dataset.mode ||
+              localStorage.getItem('mode');
           }
 
           if (!theme || !validThemes.includes(theme)) theme = 'studio';
@@ -260,7 +271,8 @@ const localBusinessJsonLd =
 
           const metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) {
-            metaTheme.setAttribute('content', mode === 'dark' ? '#0b0b0c' : '#f5f4f0');
+            const pair = metaColors[theme] || metaColors.studio;
+            metaTheme.setAttribute('content', mode === 'light' ? pair.light : pair.dark);
           }
         } catch (e) {}
       })();

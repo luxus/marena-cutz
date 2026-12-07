@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from '@ui-sdk/svelte/button';
   import type { BarberServiceRow, ChairAccent } from '../lib/cms';
   import { openBookingDrawer } from '../lib/ui.svelte.js';
 
@@ -105,8 +106,7 @@
       {...servicesEdit}
     >
       {#each services as svc, idx (svc.serviceId ?? `${svc.name}-${idx}`)}
-        <button
-          type="button"
+        <Button
           aria-haspopup="dialog"
           aria-label={`${svc.name}${svc.duration ? `, ${svc.duration}` : ''}, ${svc.price} (${barberName}) — ${bookActionLabel}`}
           onmouseenter={() => (activeImageUrl = svc.imageUrl ?? null)}
@@ -149,7 +149,7 @@
               ↗
             </span>
           </span>
-        </button>
+        </Button>
       {/each}
     </div>
   </div>
