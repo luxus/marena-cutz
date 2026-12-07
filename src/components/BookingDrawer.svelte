@@ -1,6 +1,5 @@
 <script lang="ts">
   import { Button } from '@ui-sdk/svelte/button';
-  import { Checkbox, CheckboxIndicator } from '@ui-sdk/svelte/checkbox';
   import { Field, FieldLabel } from '@ui-sdk/svelte/field';
   import { Input } from '@ui-sdk/svelte/input';
   import { OTPInput, OTPInputGroup, OTPInputSlot } from '@ui-sdk/svelte/otp-input';
@@ -130,7 +129,6 @@
   let firstName = $state('');
   let lastName = $state('');
   let phone = $state('');
-  let optIn = $state(false);
 
   let checkedEmail = $state<string | null>(null);
   let checkingClient = $state(false);
@@ -753,7 +751,7 @@
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           phone: phone.trim(),
-          optIn,
+          optIn: false,
         },
       });
 
@@ -1959,23 +1957,6 @@
               class="w-full rounded-none border border-outline-variant bg-surface-subtle px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             />
           </Field>
-
-          <!-- Optional marketing opt-in -->
-          {#if bookingForm?.fields.optIn}
-            <label class="flex items-start gap-2.5 cursor-pointer pt-0.5">
-              <Checkbox
-                bind:checked={optIn}
-                class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-none border border-outline-variant bg-surface-subtle data-[checked]:border-accent data-[checked]:bg-accent data-[checked]:text-on-accent"
-              >
-                <CheckboxIndicator class="text-[11px] font-bold leading-none" aria-hidden="true">
-                  ✓
-                </CheckboxIndicator>
-              </Checkbox>
-              <span class="text-xs leading-snug text-on-surface-variant">
-                {bookingForm.fields.optIn.label || ui.booking.marketingOptInLabel}
-              </span>
-            </label>
-          {/if}
 
           <p
             class="text-xs font-medium text-on-surface-variant border-l-2 border-accent pl-3 py-0.5"

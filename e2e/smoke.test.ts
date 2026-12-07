@@ -1291,6 +1291,12 @@ test.describe('Booking and parking drawers', () => {
     await drawer.getByTestId('booking-accept-policies').click();
 
     await expect(drawer.locator('h2')).toHaveText('Deine Angaben');
+    await expect(
+      drawer
+        .getByTestId('booking-details-form')
+        .locator('[role="checkbox"], input[type="checkbox"]')
+    ).toHaveCount(0);
+    await expect(drawer).not.toContainText(/Werbeaktionen|Aktuelle Informationen/i);
     await drawer.getByTestId('booking-input-email').fill('neu@example.ch');
     await drawer.getByTestId('booking-input-firstname').fill('Max');
     await drawer.getByTestId('booking-input-lastname').fill('Muster');
