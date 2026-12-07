@@ -337,11 +337,11 @@
               class="price-detail-reveal pb-3.5 pt-1.5"
             >
               <div
-                class="grid gap-3 border-t border-outline-variant/60 pt-3 sm:grid-cols-[160px_1fr] sm:items-start"
+                class="grid gap-3 border-t border-outline-variant/60 pt-3 sm:grid-cols-[160px_1fr] sm:items-stretch"
               >
                 {#if row.imageUrl}
                   <div
-                    class="aspect-[4/3] sm:aspect-square w-full overflow-hidden border border-outline-variant bg-surface-subtle"
+                    class="aspect-[4/3] sm:aspect-square sm:self-start w-full overflow-hidden border border-outline-variant bg-surface-subtle"
                   >
                     <img
                       src={row.imageUrl}
@@ -353,13 +353,13 @@
                   </div>
                 {/if}
 
-                <div class="flex min-w-0 flex-col gap-3">
+                <div class="flex min-w-0 flex-col gap-3 sm:justify-between">
                   <p class="max-w-[60ch] text-sm leading-relaxed text-on-surface-variant">
                     {row.description}
                   </p>
 
                   <!-- Moved prices & barber names + next-slot availability appear here when expanded -->
-                  <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                  <div class="mt-auto flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                     {#each row.offers as offer (`book-${offer.barberSlug}-${offer.serviceId ?? offer.price}`)}
                       {@const avail = getOfferAvailability(offer)}
                       <Button

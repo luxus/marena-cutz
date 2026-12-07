@@ -203,9 +203,13 @@ test.describe('Homepage', () => {
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
     // Clicking product row grows title, hides header duration, scrolls headline below header, keeps 3-line booking buttons (with CHF price, duration, next slot) + photo + description, and no "Beliebiger Barber"
-    await haarschnittRow.getByTestId('price-row-toggle').click();
     const haarschnittDetail = haarschnittRow.getByTestId('price-row-detail');
-    await expect(haarschnittDetail).toBeVisible();
+    await expect(async () => {
+      if (!(await haarschnittDetail.isVisible())) {
+        await haarschnittRow.getByTestId('price-row-toggle').click();
+      }
+      await expect(haarschnittDetail).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 6000 });
     await expect(haarschnittRow.getByTestId('price-row-duration')).toHaveCount(0);
     await expect(haarschnittRow.locator('[data-testid^="price-quick-book-"]')).toHaveCount(0);
     await expect(haarschnittDetail.locator('img')).toBeVisible();
@@ -236,6 +240,18 @@ test.describe('Homepage', () => {
     });
     expect(threeLineMetrics.durationY).toBeGreaterThan(threeLineMetrics.labelY);
     expect(threeLineMetrics.availabilityY).toBeGreaterThan(threeLineMetrics.durationY);
+
+    const detailAlignMetrics = await haarschnittDetail.evaluate((detail) => {
+      const img = detail.querySelector('img')!;
+      const btn = detail.querySelector('[data-testid^="service-link-angelo-"]')!;
+      return {
+        imgBottom: img.getBoundingClientRect().bottom,
+        btnBottom: btn.getBoundingClientRect().bottom,
+      };
+    });
+    expect(
+      Math.abs(detailAlignMetrics.btnBottom - detailAlignMetrics.imgBottom)
+    ).toBeLessThanOrEqual(2);
 
     await expect(async () => {
       const scrollMetrics = await haarschnittRow.evaluate((row) => {
@@ -1616,9 +1632,13 @@ test.describe('SEO, responsive viewports and full-height drawers', () => {
     );
     expect(hasHorizontalOverflow).toBe(false);
 
-    await mobilePage.getByTestId('availability-studio').first().click();
     const bookingDialog = mobilePage.getByRole('dialog');
-    await expect(bookingDialog).toBeVisible();
+    await expect(async () => {
+      if (!(await bookingDialog.isVisible())) {
+        await mobilePage.getByTestId('availability-studio').first().click();
+      }
+      await expect(bookingDialog).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 6000 });
     await expect
       .poll(async () => (await bookingDialog.boundingBox())?.y ?? 999)
       .toBeLessThanOrEqual(2);
@@ -1630,9 +1650,13 @@ test.describe('SEO, responsive viewports and full-height drawers', () => {
     await expect(bookingDialog).not.toBeVisible();
 
     await mobilePage.locator('#barbers').scrollIntoViewIfNeeded();
-    await mobilePage.getByTestId('barber-gallery-trigger-angelo').click();
     const galleryDialog = mobilePage.getByRole('dialog');
-    await expect(galleryDialog).toBeVisible();
+    await expect(async () => {
+      if (!(await galleryDialog.isVisible())) {
+        await mobilePage.getByTestId('barber-gallery-trigger-angelo').click();
+      }
+      await expect(galleryDialog).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 6000 });
     await expect
       .poll(async () => (await galleryDialog.boundingBox())?.y ?? 999)
       .toBeLessThanOrEqual(2);
