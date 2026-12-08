@@ -7,14 +7,12 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import HeroBookingButton from '../components/HeroBookingButton.svelte';
 import InstagramIcon from '../components/InstagramIcon.astro';
-import MailIcon from '../components/MailIcon.astro';
 import ParkingDrawer from '../components/ParkingDrawer.svelte';
-import PhoneIcon from '../components/PhoneIcon.astro';
 import Prices from '../components/Prices.astro';
-import SocialMedia from '../components/SocialMedia.astro';
 import StickyMobileNav from '../components/StickyMobileNav.astro';
 import StudioLocation from '../components/StudioLocation.astro';
 import TikTokIcon from '../components/TikTokIcon.astro';
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { collectInquiryServiceTargets, loadSiteData } from '../lib/cms';
 import { DEFAULT_LOCALE, getUiStrings, LOCALE_HTML_LANG, type SiteLocale } from '../lib/i18n';
@@ -50,26 +48,48 @@ const galleryBarbers = barbers.map((b) => ({
   gallery: b.gallery,
 }));
 
-const closingCopy: Record<SiteLocale, { title: string; headline: string; sub: string }> = {
+const closingCopy: Record<
+  SiteLocale,
+  {
+    title: string;
+    headline: string;
+    sub: string;
+    contactHeading: string;
+    followHeading: string;
+    reviewHeading: string;
+  }
+> = {
   de: {
     title: `${settings.name} | ${settings.tagline} in Bülach: Haarschnitte & Fades`,
     headline: 'Bereit für deinen Cut?',
     sub: `Online buchbar bis zu 3 Wochen im Voraus. ${booking.paymentNote}.`,
+    contactHeading: 'Kontakt',
+    followHeading: 'Folge uns auf Instagram & TikTok',
+    reviewHeading: 'Bewerte uns auf Google',
   },
   en: {
     title: `${settings.name} | ${settings.tagline} in Bülach: Haircuts & Fades`,
     headline: 'Ready for your cut?',
     sub: `Book online up to 3 weeks ahead. ${booking.paymentNote}.`,
+    contactHeading: 'Contact',
+    followHeading: 'Follow us on Instagram & TikTok',
+    reviewHeading: 'Review us on Google',
   },
   fr: {
     title: `${settings.name} | ${settings.tagline} à Bülach: Coupes & Dégradés`,
     headline: 'Prêt pour ta coupe ?',
     sub: `Réservation en ligne jusqu'à 3 semaines à l'avance. ${booking.paymentNote}.`,
+    contactHeading: 'Contact',
+    followHeading: 'Suivez-nous sur Instagram & TikTok',
+    reviewHeading: 'Laissez un avis sur Google',
   },
   it: {
     title: `${settings.name} | ${settings.tagline} a Bülach: Tagli & Sfumature`,
     headline: 'Pronto per il tuo taglio?',
     sub: `Prenotabile online fino a 3 settimane prima. ${booking.paymentNote}.`,
+    contactHeading: 'Contatti',
+    followHeading: 'Seguici su Instagram e TikTok',
+    reviewHeading: 'Recensiscici su Google',
   },
 };
 
@@ -77,6 +97,7 @@ const copy = closingCopy[locale] ?? closingCopy.de;
 const instagramMatch = settings.instagramUrl.match(/instagram\.com\/([A-Za-z0-9._-]+)/i);
 const instagramHandle = instagramMatch?.[1] ? `@${instagramMatch[1]}` : '@marenacutz';
 const tiktokHandle = settings.tiktokUrl.match(/@[A-Za-z0-9._-]+/)?.[0] ?? '@marenacutz';
+const whatsappHref = `https://wa.me/${settings.phone.replace(/\D/g, '')}`;
 ---
 
 <BaseLayout
@@ -95,7 +116,6 @@ const tiktokHandle = settings.tiktokUrl.match(/@[A-Za-z0-9._-]+/)?.[0] ?? '@mare
     <Hero {data} />
     <Prices {data} />
     <Barbers {data} />
-    <SocialMedia {data} />
     <StudioLocation {data} />
 
     <!-- Closing Architectural CTA Band -->
@@ -110,27 +130,6 @@ const tiktokHandle = settings.tiktokUrl.match(/@[A-Za-z0-9._-]+/)?.[0] ?? '@mare
             <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-on-surface-variant">
               {copy.sub}
             </p>
-            {hasReviews && (
-              <a
-                href={reviews.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="google-reviews-link"
-                aria-label={ui.hero.googleReviewsAria}
-                class="mt-4 inline-flex max-w-full items-baseline gap-1.5 text-sm font-medium tabular-nums leading-snug text-on-surface/90 transition-colors hover:text-accent underline-offset-4 hover:underline"
-                {...siteConfigEdit?.google_rating}
-              >
-                <span class="shrink-0 text-accent" aria-hidden="true">
-                  ★
-                </span>
-                <span class="min-w-0">
-                  {ui.hero.googleReviews(formattedRating, formattedReviewCount)}
-                </span>
-                <span aria-hidden="true" class="shrink-0 opacity-70">
-                  ↗
-                </span>
-              </a>
-            )}
           </div>
 
           <div class="lg:col-span-4 flex flex-col gap-3">
@@ -144,56 +143,115 @@ const tiktokHandle = settings.tiktokUrl.match(/@[A-Za-z0-9._-]+/)?.[0] ?? '@mare
         </div>
 
         <div
-          class="scroll-reveal mt-6 flex flex-col gap-3.5 border-t border-outline-variant pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+          class="scroll-reveal mt-6 grid gap-6 border-t border-outline-variant pt-6 md:grid-cols-3"
           data-testid="closing-contact-bar"
         >
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5">
-            <a
-              href={`tel:${settings.phone}`}
-              class="inline-flex items-center gap-2.5 text-sm font-medium tabular-nums text-on-surface transition-colors hover:text-accent"
-              {...siteConfigEdit?.phone}
-            >
-              <PhoneIcon class="h-4 w-4 shrink-0 text-accent" />
-              <span>{settings.phone}</span>
-            </a>
-            <a
-              href={`mailto:${settings.email}`}
-              class="inline-flex items-center gap-2.5 text-sm font-medium text-on-surface transition-colors hover:text-accent"
-              {...siteConfigEdit?.email}
-            >
-              <MailIcon class="h-4 w-4 shrink-0 text-accent" />
-              <span>{settings.email}</span>
-            </a>
+          <div class="space-y-2.5" data-testid="closing-contact-channels">
+            <p class="text-xs font-medium tracking-[0.02em] text-on-surface-variant">
+              {copy.contactHeading}
+            </p>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 text-sm font-medium text-on-surface transition-colors hover:text-accent"
+              >
+                <WhatsAppIcon class="h-4 w-4 shrink-0 text-accent" />
+                <span>WhatsApp</span>
+                <span aria-hidden="true" class="opacity-70">
+                  ↗
+                </span>
+              </a>
+              <a
+                href={settings.tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={ui.social.tiktokAria}
+                class="inline-flex items-center gap-2 text-sm font-medium text-on-surface transition-colors hover:text-accent"
+              >
+                <TikTokIcon class="h-4 w-4 shrink-0 text-accent" />
+                <span>TikTok</span>
+                <span aria-hidden="true" class="opacity-70">
+                  ↗
+                </span>
+              </a>
+              <a
+                href={settings.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={ui.social.instagramAria}
+                class="inline-flex items-center gap-2 text-sm font-medium text-on-surface transition-colors hover:text-accent"
+              >
+                <InstagramIcon class="h-4 w-4 shrink-0 text-accent" />
+                <span>Instagram</span>
+                <span aria-hidden="true" class="opacity-70">
+                  ↗
+                </span>
+              </a>
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a
-              href={settings.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={ui.social.instagramAria}
-              class="inline-flex items-center gap-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-accent"
-            >
-              <InstagramIcon class="h-4 w-4 shrink-0" />
-              <span>{instagramHandle}</span>
-              <span aria-hidden="true" class="opacity-70">
-                ↗
-              </span>
-            </a>
-            <a
-              href={settings.tiktokUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={ui.social.tiktokAria}
-              class="inline-flex items-center gap-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-accent"
-            >
-              <TikTokIcon class="h-4 w-4 shrink-0" />
-              <span>{tiktokHandle}</span>
-              <span aria-hidden="true" class="opacity-70">
-                ↗
-              </span>
-            </a>
+          <div class="space-y-2.5" data-testid="closing-follow-channels">
+            <p class="text-xs font-medium tracking-[0.02em] text-on-surface-variant">
+              {copy.followHeading}
+            </p>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a
+                href={settings.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={ui.social.instagramAria}
+                class="inline-flex items-center gap-2 text-sm font-medium text-on-surface transition-colors hover:text-accent"
+              >
+                <InstagramIcon class="h-4 w-4 shrink-0" />
+                <span>{instagramHandle}</span>
+                <span aria-hidden="true" class="opacity-70">
+                  ↗
+                </span>
+              </a>
+              <a
+                href={settings.tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={ui.social.tiktokAria}
+                class="inline-flex items-center gap-2 text-sm font-medium text-on-surface transition-colors hover:text-accent"
+              >
+                <TikTokIcon class="h-4 w-4 shrink-0" />
+                <span>{tiktokHandle}</span>
+                <span aria-hidden="true" class="opacity-70">
+                  ↗
+                </span>
+              </a>
+            </div>
           </div>
+
+          {hasReviews && (
+            <div class="space-y-2.5">
+              <a
+                href={reviews.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="google-reviews-link"
+                aria-label={ui.hero.googleReviewsAria}
+                class="group inline-flex flex-col gap-1.5 text-left transition-colors hover:text-accent"
+                {...siteConfigEdit?.google_rating}
+              >
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.02em] text-on-surface-variant group-hover:text-accent">
+                  <span>{copy.reviewHeading}</span>
+                  <span aria-hidden="true" class="opacity-70">
+                    ↗
+                  </span>
+                </span>
+                <span class="inline-flex items-baseline gap-1.5 text-sm font-medium tabular-nums leading-snug text-on-surface">
+                  <span class="shrink-0 text-accent" aria-hidden="true">
+                    ★
+                  </span>
+                  <span>{ui.hero.googleReviews(formattedRating, formattedReviewCount)}</span>
+                </span>
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </section>

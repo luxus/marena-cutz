@@ -95,7 +95,7 @@ export function initScrollReveals(): void {
   );
 }
 
-const TRACKED_SECTION_IDS = ['preise', 'barbers', 'cuts', 'standort', 'ueber'] as const;
+const TRACKED_SECTION_IDS = ['preise', 'barbers', 'standort', 'ueber'] as const;
 
 export function initSectionNavigation(): void {
   const sections = TRACKED_SECTION_IDS.map((id) => document.getElementById(id)).filter(

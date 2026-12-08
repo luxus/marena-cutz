@@ -98,15 +98,8 @@ test.describe('Homepage', () => {
     // Redundant Zahlungsmittel bar stays hidden while only Bar is enabled
     await expect(page.locator('#preise')).not.toContainText('Zahlungsmittel');
 
-    await expect(page.locator('#cuts')).toBeVisible();
-    await expect(page.locator('#cuts a[href*="tiktok.com"]').first()).toContainText('@marenacutz');
-    await expect(page.locator('#cuts a[href*="tiktok.com"]').first()).not.toContainText('TikTok');
-    await page.locator('#cuts').scrollIntoViewIfNeeded();
-    const cutImages = page.locator('#cuts .grid img');
-    await expect(cutImages).toHaveCount(6);
-    for (let i = 0; i < 6; i++) {
-      await expect(cutImages.nth(i)).toBeVisible();
-    }
+    await expect(page.locator('#cuts')).toHaveCount(0);
+    await expect(page.locator('#site-header nav a[href$="#cuts"]')).toHaveCount(0);
 
     await expect(page.locator('#barbers')).toBeVisible();
     await expect(page.locator('#barbers a[href="#preise"]')).toHaveCount(0);
@@ -168,17 +161,23 @@ test.describe('Homepage', () => {
 
     await expect(page.getByTestId('closing-booking-cta')).toBeVisible();
     const closingBand = page.getByTestId('closing-cta-band');
-    await expect(closingBand.getByTestId('google-reviews-link')).toBeVisible();
     await expect(closingBand.getByText('Kasernenstrasse 4')).toHaveCount(0);
     const closingContactBar = closingBand.getByTestId('closing-contact-bar');
     await expect(closingContactBar).toBeVisible();
-    await expect(closingContactBar.locator('a[href^="tel:"]')).toBeVisible();
-    await expect(closingContactBar.locator('a[href^="mailto:"]')).toBeVisible();
-    await expect(closingContactBar.locator('a[href*="instagram.com"]')).toContainText(
-      '@marenacutz'
-    );
-    await expect(closingContactBar.locator('a[href*="tiktok.com"]')).toContainText('@marenacutz');
-    await expect(closingContactBar.locator('a[href*="tiktok.com"]')).not.toContainText('TikTok');
+    const contactChannels = closingContactBar.getByTestId('closing-contact-channels');
+    await expect(contactChannels.locator('a[href^="https://wa.me/"]')).toContainText('WhatsApp');
+    await expect(contactChannels.locator('a[href*="tiktok.com"]')).toContainText('TikTok');
+    await expect(contactChannels.locator('a[href*="instagram.com"]')).toContainText('Instagram');
+    const followChannels = closingContactBar.getByTestId('closing-follow-channels');
+    await expect(followChannels).toContainText('Folge uns auf Instagram & TikTok');
+    await expect(followChannels.locator('a[href*="instagram.com"]')).toContainText('@marenacutz');
+    await expect(followChannels.locator('a[href*="tiktok.com"]')).toContainText('@marenacutz');
+    const closingReviewsLink = closingContactBar.getByTestId('google-reviews-link');
+    await expect(closingReviewsLink).toBeVisible();
+    await expect(closingReviewsLink).toContainText('Bewerte uns auf Google');
+    await expect(closingReviewsLink).toContainText('5.0');
+    await expect(closingReviewsLink).toContainText('46');
+    await expect(closingReviewsLink).toContainText('↗');
     await expect(page.locator('#hero a[href="#standort"]')).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
     await expect(page.locator('footer a[href="/#standort"]')).toBeVisible();
@@ -1720,6 +1719,11 @@ test.describe('SEO, responsive viewports and full-height drawers', () => {
     const mobileCtx = await browser.newContext({ viewport: { width: 375, height: 812 } });
     const mobilePage = await mobileCtx.newPage();
     await mobilePage.goto('/');
+
+    const mobileDockLabels = await mobilePage
+      .locator('[data-mobile-dock] > *')
+      .evaluateAll((els) => els.map((el) => el.textContent?.trim() ?? ''));
+    expect(mobileDockLabels).toEqual(['Preise', 'Barbers', 'Termin', 'Standort', 'Über uns']);
 
     const hasHorizontalOverflow = await mobilePage.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth

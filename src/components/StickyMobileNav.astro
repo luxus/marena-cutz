@@ -40,34 +40,6 @@ const homeHref = localePath(locale, '/');
   </a>
 
   <a
-    href={`${homeHref}#ueber`}
-    class="mobile-dock-link flex flex-col items-center justify-center gap-1 py-2.5 text-sm font-medium whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface"
-  >
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.6"
-      stroke-linecap="square"
-      stroke-linejoin="miter"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="8" r="3.5"></circle>
-      <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"></path>
-    </svg>
-    <span>{ui.nav.info}</span>
-  </a>
-
-  <BookingTrigger
-    client:media="(max-width: 1023px)"
-    variant="dock"
-    label={ui.nav.book}
-    showArrow={false}
-  />
-
-  <a
     href={`${homeHref}#barbers`}
     class="mobile-dock-link flex flex-col items-center justify-center gap-1 py-2.5 text-sm font-medium whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface"
   >
@@ -89,11 +61,39 @@ const homeHref = localePath(locale, '/');
     <span>{ui.nav.barbers}</span>
   </a>
 
+  <BookingTrigger
+    client:media="(max-width: 1023px)"
+    variant="dock"
+    label={ui.nav.book}
+    showArrow={false}
+  />
+
   <a
     href={`${homeHref}#standort`}
     class="mobile-dock-link flex flex-col items-center justify-center gap-1 py-2.5 text-sm font-medium whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface"
   >
     <MapPinIcon class="h-[17px] w-[17px]" />
     <span>{ui.nav.location}</span>
+  </a>
+
+  <a
+    href={`${homeHref}#ueber`}
+    class="mobile-dock-link flex flex-col items-center justify-center gap-1 py-2.5 text-sm font-medium whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface"
+  >
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="3.5"></circle>
+      <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"></path>
+    </svg>
+    <span>{ui.nav.info}</span>
   </a>
 </nav>
