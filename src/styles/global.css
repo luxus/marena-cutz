@@ -775,6 +775,150 @@ html[data-font="overpass"] .brand-logo__sub {
   }
 }
 
+@keyframes studioLogoWipeDown {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    clip-path: inset(0 0 0% 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes studioLogoScanline {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  84% {
+    opacity: 0.85;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes headerIntroDrop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mobileDockRise {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.studio-intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  place-items: center;
+  overflow: hidden;
+}
+
+html[data-intro="stage"] .studio-intro,
+html[data-intro="fly"] .studio-intro {
+  display: grid;
+}
+
+.studio-intro__backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-background);
+  opacity: 1;
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
+}
+
+html[data-intro="fly"] .studio-intro__backdrop {
+  opacity: 0;
+}
+
+.studio-intro__stage {
+  position: relative;
+  width: min(34rem, 84vw);
+  transform-origin: center center;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform;
+}
+
+html[data-intro="fly"] .studio-intro__stage {
+  transform: translate3d(var(--intro-dx, 0px), var(--intro-dy, 0px), 0)
+    scale(var(--intro-scale, 1));
+  transition: transform 680ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.studio-intro__logo {
+  width: 100%;
+  height: auto;
+}
+
+.studio-intro__scanline {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background-color: var(--logo-sub-color, var(--color-accent));
+  opacity: 0;
+}
+
+html[data-intro="stage"] .studio-intro__reveal {
+  animation: studioLogoWipeDown 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-intro="stage"] .studio-intro__scanline {
+  animation: studioLogoScanline 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-intro="stage"] #site-header .site-logo,
+html[data-intro="fly"] #site-header .site-logo {
+  opacity: 0;
+}
+
+html[data-intro-content="hold"] .hero-photo-reveal,
+html[data-intro-content="hold"] .hero-lights-curtain,
+html[data-intro-content="hold"] .hero-eyebrow-reveal,
+html[data-intro-content="hold"] .hero-slide-left,
+html[data-intro-content="hold"] .hero-slide-right,
+html[data-intro-content="hold"] .hero-cta-reveal {
+  animation-play-state: paused;
+}
+
+html[data-intro-content="hold"] .header-intro-reveal {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+}
+
+html[data-intro-content="reveal"] .header-intro-reveal {
+  animation: headerIntroDrop 460ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+html[data-intro-content="hold"] [data-mobile-dock] {
+  transform: translate3d(0, 100%, 0);
+}
+
+html[data-intro-content="reveal"] [data-mobile-dock] {
+  animation: mobileDockRise 440ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+}
+
 @keyframes heroLineRise {
   from {
     opacity: 1;
@@ -984,6 +1128,12 @@ html[data-font="overpass"] .brand-logo__sub {
     animation: none !important;
     opacity: 0 !important;
   }
+  .studio-intro {
+    display: none !important;
+  }
+  #site-header .site-logo,
+  .header-intro-reveal,
+  [data-mobile-dock],
   .hero-photo-reveal,
   .hero-rule-draw,
   .hero-eyebrow-reveal,

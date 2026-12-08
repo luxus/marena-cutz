@@ -12,6 +12,7 @@ import ParkingDrawer from '../components/ParkingDrawer.svelte';
 import PhoneIcon from '../components/PhoneIcon.astro';
 import Prices from '../components/Prices.astro';
 import StickyMobileNav from '../components/StickyMobileNav.astro';
+import StudioIntro from '../components/StudioIntro.astro';
 import StudioLocation from '../components/StudioLocation.astro';
 import TikTokIcon from '../components/TikTokIcon.astro';
 import WhatsAppIcon from '../components/WhatsAppIcon.astro';
@@ -109,9 +110,11 @@ const whatsappHref = `https://wa.me/${settings.phone.replace(/\D/g, '')}`;
   ogDescription={settings.ogDescription}
   ogImageAlt={settings.ogImageAlt}
   siteName={settings.name}
+  enableIntro={true}
   content={siteConfigId ? { collection: 'site_config', id: siteConfigId, slug: 'main' } : undefined}
   siteData={data}
 >
+  <StudioIntro />
   <Header {data} />
 
   <main id="main">

@@ -30,6 +30,7 @@ interface Props {
   siteName?: string;
   robots?: string;
   is404?: boolean;
+  enableIntro?: boolean;
   content?: { collection: string; id: string; slug?: string | null };
   siteData?: StudioSiteData;
 }
@@ -43,6 +44,7 @@ const {
   siteName = 'Marena Cutz',
   robots,
   is404 = false,
+  enableIntro = false,
   content,
   siteData,
 } = Astro.props;
@@ -200,8 +202,17 @@ const localBusinessJsonLd =
       </>
     )}
 
-    <!-- Self-hosted Hubot Sans variable font + LCP hero image preload -->
+    <!-- Self-hosted Hubot Sans variable font + LCP hero & intro logo preload -->
     <link rel="preload" href="/fonts/Hubot-Sans.woff2" as="font" type="font/woff2" crossorigin />
+    {enableIntro && (
+      <link
+        rel="preload"
+        as="image"
+        href="/images/logo.webp"
+        type="image/webp"
+        fetchpriority="high"
+      />
+    )}
     {heroPreloadSrc && (
       <link rel="preload" as="image" href={heroPreloadSrc} type="image/webp" fetchpriority="high" />
     )}
@@ -333,6 +344,17 @@ const localBusinessJsonLd =
         } catch (e) {}
       })();
     </script>
+    {enableIntro && <script is:inline>
+      (function () {
+        try {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!reduced && !window.location.hash) {
+            document.documentElement.dataset.intro = 'stage';
+            document.documentElement.dataset.introContent = 'hold';
+          }
+        } catch (e) {}
+      })();
+    </script>}
   </head>
   <body class="bg-background text-on-surface selection:bg-accent selection:text-on-accent">
     <EmDashBodyStart page={pageCtx} />

@@ -10,14 +10,20 @@ test.describe('Homepage', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'de-CH');
   });
 
-  test('hero section and headline are visible', async ({ page }) => {
+  test('hero section and headline are visible after intro choreography', async ({ page }) => {
     await page.goto('/');
+    const html = page.locator('html');
+    const studioIntro = page.getByTestId('studio-intro');
+    await expect(html).toHaveAttribute('data-intro', 'done', { timeout: 4000 });
+    await expect(studioIntro).toBeHidden();
+    await expect(page.locator('#site-header .site-logo')).toHaveCSS('opacity', '1');
+
     const hero = page.locator('#hero');
     await expect(hero).toBeVisible();
 
     const headline = page.locator('main h1');
     await expect(headline).toBeVisible();
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(800);
     const headlineStyle = await headline.evaluate((el) => {
       const style = getComputedStyle(el);
       return {
@@ -29,6 +35,15 @@ test.describe('Homepage', () => {
     expect(headlineStyle.opacity).toBeGreaterThan(0.9);
     expect(headlineStyle.textTransform).toBe('uppercase');
     expect(headlineStyle.fontWeight).toBe('300');
+
+    // Deep hash navigation skips full-screen intro staging
+    await page.goto('/#preise');
+    await expect(studioIntro).toBeHidden();
+    await expect(html).not.toHaveAttribute('data-intro', 'stage');
+    await expect(html).not.toHaveAttribute('data-intro', 'fly');
+
+    await page.goto('/');
+    await expect(html).toHaveAttribute('data-intro', 'done', { timeout: 4000 });
 
     // Hero subheadline is disabled by default, eyebrow links to #standort above h1 in orange, 2nd headline line is teal, no LiveStatus pill in hero
     await expect(hero).not.toContainText('Präzise Fades, klare Konturen');

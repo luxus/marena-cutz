@@ -3,15 +3,17 @@ interface Props {
   class?: string;
   alt: string;
   priority?: boolean;
+  decorative?: boolean;
 }
 
-const { class: className = 'site-logo', alt, priority = false } = Astro.props;
+const { class: className = 'site-logo', alt, priority = false, decorative = false } = Astro.props;
+const imgAlt = decorative ? '' : alt;
 ---
 
 <span class:list={['brand-logo', className]}>
   <img
     src="/images/logo.webp"
-    alt={alt}
+    alt={imgAlt}
     width="1024"
     height="178"
     class="brand-logo__img brand-logo__img--dark brand-logo__variant--default"
@@ -21,7 +23,7 @@ const { class: className = 'site-logo', alt, priority = false } = Astro.props;
   />
   <img
     src="/images/logo-light.webp"
-    alt={alt}
+    alt={imgAlt}
     width="1024"
     height="178"
     class="brand-logo__img brand-logo__img--light brand-logo__variant--default"
@@ -31,21 +33,27 @@ const { class: className = 'site-logo', alt, priority = false } = Astro.props;
   />
   <img
     src="/images/logo-overpass.webp"
-    alt={alt}
+    alt={imgAlt}
     width="1024"
     height="175"
     class="brand-logo__img brand-logo__img--dark brand-logo__variant--overpass"
     decoding="async"
-    loading="lazy"
+    fetchpriority={priority ? 'high' : undefined}
+    loading={priority ? 'eager' : 'lazy'}
   />
   <img
     src="/images/logo-overpass-light.webp"
-    alt={alt}
+    alt={imgAlt}
     width="1024"
     height="175"
     class="brand-logo__img brand-logo__img--light brand-logo__variant--overpass"
     decoding="async"
-    loading="lazy"
+    fetchpriority={priority ? 'high' : undefined}
+    loading={priority ? 'eager' : 'lazy'}
   />
-  <span class="brand-logo__sub" data-testid="logo-subtext-tint" aria-hidden="true"></span>
+  <span
+    class="brand-logo__sub"
+    data-testid={decorative ? undefined : 'logo-subtext-tint'}
+    aria-hidden="true"
+  ></span>
 </span>

@@ -1,0 +1,107 @@
+---
+import Logo from './Logo.astro';
+---
+
+<div id="studio-intro" data-testid="studio-intro" class="studio-intro" aria-hidden="true">
+  <div class="studio-intro__backdrop"></div>
+  <div class="studio-intro__stage" data-intro-stage>
+    <div class="studio-intro__reveal">
+      <Logo alt="" class="studio-intro__logo" priority decorative />
+    </div>
+    <span class="studio-intro__scanline"></span>
+  </div>
+</div>
+
+<script>
+  const REVEAL_HOLD_MS = 880;
+  const CONTENT_REVEAL_OFFSET_MS = 240;
+  const FLY_DURATION_MS = 680;
+  const FAILSAFE_MS = 2300;
+
+  const html = document.documentElement;
+  if (html.dataset.intro === 'stage') {
+    const stage = document.querySelector<HTMLElement>('[data-intro-stage]');
+    const timers: number[] = [];
+    let finished = false;
+
+    const cleanup = () => {
+      while (timers.length > 0) {
+        const id = timers.pop();
+        if (id !== undefined) window.clearTimeout(id);
+      }
+      window.removeEventListener('scroll', onEarlyScroll);
+    };
+
+    const finishIntro = () => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      html.dataset.intro = 'done';
+      delete html.dataset.introContent;
+      if (stage) {
+        stage.style.removeProperty('--intro-dx');
+        stage.style.removeProperty('--intro-dy');
+        stage.style.removeProperty('--intro-scale');
+      }
+    };
+
+    const onEarlyScroll = () => {
+      if (window.scrollY > 24) {
+        finishIntro();
+      }
+    };
+
+    if (!stage || window.scrollY > 24) {
+      finishIntro();
+    } else {
+      window.addEventListener('scroll', onEarlyScroll, { passive: true });
+      timers.push(window.setTimeout(finishIntro, FAILSAFE_MS));
+
+      timers.push(
+        window.setTimeout(() => {
+          if (finished) return;
+          const targetLogo = document.querySelector<HTMLElement>('#site-header .site-logo');
+          if (!targetLogo || window.scrollY > 24) {
+            finishIntro();
+            return;
+          }
+
+          const fromRect = stage.getBoundingClientRect();
+          const toRect = targetLogo.getBoundingClientRect();
+          if (fromRect.width <= 0 || toRect.width <= 0) {
+            finishIntro();
+            return;
+          }
+
+          const scale = toRect.width / fromRect.width;
+          const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+          const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+
+          stage.style.setProperty('--intro-dx', `${dx}px`);
+          stage.style.setProperty('--intro-dy', `${dy}px`);
+          stage.style.setProperty('--intro-scale', String(scale));
+          void stage.offsetWidth;
+
+          html.dataset.intro = 'fly';
+
+          const onTransitionEnd = (event: TransitionEvent) => {
+            if (event.target === stage && event.propertyName === 'transform') {
+              finishIntro();
+            }
+          };
+          stage.addEventListener('transitionend', onTransitionEnd, { once: true });
+
+          timers.push(
+            window.setTimeout(() => {
+              if (!finished) {
+                html.dataset.introContent = 'reveal';
+              }
+            }, CONTENT_REVEAL_OFFSET_MS)
+          );
+
+          timers.push(window.setTimeout(finishIntro, FLY_DURATION_MS + 80));
+        }, REVEAL_HOLD_MS)
+      );
+    }
+  }
+</script>
