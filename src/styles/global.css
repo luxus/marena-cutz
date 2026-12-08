@@ -48,7 +48,7 @@
   --font-sans: 'Hubot Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display-weight: 300;
   --font-heading-weight: 300;
-  --header-height: 60px;
+  --header-height: 68px;
   --text-heading: clamp(2rem, 3.8vw, 3rem);
   --text-body: 1rem;
   --text-sm: 0.875rem;
@@ -56,7 +56,7 @@
 
 @media (min-width: 768px) {
   :root {
-    --header-height: 72px;
+    --header-height: 80px;
   }
 }
 
@@ -656,15 +656,15 @@ html[data-font="overpass"] .brand-logo__sub {
 }
 
 .site-logo {
-  width: 13rem;
-  max-width: min(13rem, 53vw);
+  width: 11.5rem;
+  max-width: min(11.5rem, 47vw);
   height: auto;
 }
 
 @media (min-width: 768px) {
   .site-logo {
-    width: 16.15rem;
-    max-width: 16.15rem;
+    width: 14.25rem;
+    max-width: 14.25rem;
     height: auto;
   }
 }

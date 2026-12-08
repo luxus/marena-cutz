@@ -20,7 +20,7 @@ const homeHref = localePath(locale, '/');
   id="site-header"
   class="fixed left-0 top-0 z-50 w-full border-b transition-colors duration-200 header-top"
 >
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-3.5 pt-3.5 pb-2 md:px-6 md:pt-4 md:pb-2.5">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-3.5 py-4 md:px-6 md:py-5">
     <div class="flex items-center gap-4 min-w-0">
       <a
         href={homeHref}
@@ -72,7 +72,7 @@ const homeHref = localePath(locale, '/');
   </div>
 </header>
 
-<ScrollProgress client:idle class="top-[calc(var(--header-height,60px)-1px)]" />
+<ScrollProgress client:idle class="top-[calc(var(--header-height,68px)-1px)]" />
 
 <script>
   const header = document.getElementById('site-header');
