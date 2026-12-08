@@ -1490,6 +1490,17 @@ test.describe('Dark/Light toggle and hero image swap', () => {
 
     const headerLogoTint = page.locator('header [data-testid="logo-subtext-tint"]');
     const footerLogoTint = page.locator('footer [data-testid="logo-subtext-tint"]');
+    const headerDefaultDarkLogo = page.locator(
+      'header img.brand-logo__variant--default.brand-logo__img--dark'
+    );
+    const headerOverpassDarkLogo = page.locator(
+      'header img.brand-logo__variant--overpass.brand-logo__img--dark'
+    );
+    const headerOverpassLightLogo = page.locator(
+      'header img.brand-logo__variant--overpass.brand-logo__img--light'
+    );
+    await expect(headerDefaultDarkLogo).toBeVisible();
+    await expect(headerOverpassDarkLogo).toBeHidden();
     await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(255, 182, 139)');
     await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(255, 182, 139)');
 
@@ -1527,11 +1538,19 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(page.locator('head link[data-font-sheet="overpass"]')).toHaveCount(1);
     const overpassBodyFont = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
     expect(overpassBodyFont).toContain('Overpass');
+    await expect(headerOverpassDarkLogo).toBeVisible();
+    await expect(headerDefaultDarkLogo).toBeHidden();
+    await expect(headerOverpassLightLogo).toBeHidden();
+    expect(await headerLogoTint.evaluate((el) => getComputedStyle(el).maskImage)).toContain(
+      'logo-overpass.webp'
+    );
 
     await page.reload();
     await expect(html).toHaveAttribute('data-theme', 'studio');
     await expect(html).toHaveAttribute('data-mode', 'dark');
     await expect(html).toHaveAttribute('data-font', 'overpass');
+    await expect(headerOverpassDarkLogo).toBeVisible();
+    await expect(headerDefaultDarkLogo).toBeHidden();
     await expect(html).toHaveAttribute('data-logo-accent', 'teal');
     await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(32, 178, 163)');
     await expect(footerLogoTint).toHaveCSS('background-color', 'rgb(32, 178, 163)');
@@ -1547,6 +1566,8 @@ test.describe('Dark/Light toggle and hero image swap', () => {
       await expect(html).toHaveAttribute('data-mode', 'light', { timeout: 500 });
     }).toPass();
     await expect(body).toHaveCSS('background-color', 'rgb(245, 244, 240)');
+    await expect(headerOverpassLightLogo).toBeVisible();
+    await expect(headerOverpassDarkLogo).toBeHidden();
 
     await modeBtn.click();
     await expect(html).toHaveAttribute('data-mode', 'dark');
@@ -1558,6 +1579,8 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await page.getByTestId('font-switcher').click();
     await page.getByTestId('font-option-gantari').click();
     await expect(html).toHaveAttribute('data-font', 'gantari');
+    await expect(headerDefaultDarkLogo).toBeVisible();
+    await expect(headerOverpassDarkLogo).toBeHidden();
     await expect(page.locator('head link[data-font-sheet="gantari"]')).toHaveCount(1);
   });
 });

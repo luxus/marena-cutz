@@ -14,7 +14,7 @@ const { class: className = 'site-logo', alt, priority = false } = Astro.props;
     alt={alt}
     width="1024"
     height="178"
-    class="brand-logo__img brand-logo__img--dark"
+    class="brand-logo__img brand-logo__img--dark brand-logo__variant--default"
     decoding="async"
     fetchpriority={priority ? 'high' : undefined}
     loading={priority ? 'eager' : 'lazy'}
@@ -24,10 +24,28 @@ const { class: className = 'site-logo', alt, priority = false } = Astro.props;
     alt={alt}
     width="1024"
     height="178"
-    class="brand-logo__img brand-logo__img--light"
+    class="brand-logo__img brand-logo__img--light brand-logo__variant--default"
     decoding="async"
     fetchpriority={priority ? 'high' : undefined}
     loading={priority ? 'eager' : 'lazy'}
+  />
+  <img
+    src="/images/logo-overpass.webp"
+    alt={alt}
+    width="1024"
+    height="175"
+    class="brand-logo__img brand-logo__img--dark brand-logo__variant--overpass"
+    decoding="async"
+    loading="lazy"
+  />
+  <img
+    src="/images/logo-overpass-light.webp"
+    alt={alt}
+    width="1024"
+    height="175"
+    class="brand-logo__img brand-logo__img--light brand-logo__variant--overpass"
+    decoding="async"
+    loading="lazy"
   />
   <span class="brand-logo__sub" data-testid="logo-subtext-tint" aria-hidden="true"></span>
 </span>

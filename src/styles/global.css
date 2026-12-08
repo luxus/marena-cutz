@@ -554,6 +554,28 @@ html[data-logo-accent="orange"] {
   display: none;
 }
 
+:where(html:not([data-font="overpass"])) .brand-logo__variant--overpass {
+  display: none;
+}
+
+html[data-font="overpass"] .brand-logo__variant--default {
+  display: none;
+}
+
+html[data-font="overpass"] .brand-logo {
+  aspect-ratio: 1024 / 175;
+}
+
+html[data-font="overpass"] .brand-logo__img {
+  clip-path: inset(0 0 29% 0);
+}
+
+html[data-font="overpass"] .brand-logo__sub {
+  clip-path: inset(71% 0 0 0);
+  -webkit-mask-image: url('/images/logo-overpass.webp');
+  mask-image: url('/images/logo-overpass.webp');
+}
+
 .site-logo {
   width: 13rem;
   max-width: min(13rem, 53vw);
