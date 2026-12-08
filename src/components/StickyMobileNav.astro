@@ -1,5 +1,4 @@
 ---
-import BookingTrigger from './BookingTrigger.svelte';
 import MapPinIcon from './MapPinIcon.astro';
 import { DEFAULT_LOCALE, getUiStrings, localePath, type SiteLocale } from '../lib/i18n';
 
@@ -14,7 +13,7 @@ const homeHref = localePath(locale, '/');
 
 <nav
   data-mobile-dock
-  class="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-outline-variant bg-surface/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+  class="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-outline-variant bg-surface/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
   aria-label={ui.nav.mobileMenuLabel}
 >
   <a
@@ -60,13 +59,6 @@ const homeHref = localePath(locale, '/');
     </svg>
     <span>{ui.nav.barbers}</span>
   </a>
-
-  <BookingTrigger
-    client:media="(max-width: 1023px)"
-    variant="dock"
-    label={ui.nav.book}
-    showArrow={false}
-  />
 
   <a
     href={`${homeHref}#standort`}

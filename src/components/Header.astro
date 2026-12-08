@@ -1,5 +1,4 @@
 ---
-import BookingTrigger from './BookingTrigger.svelte';
 import InstagramIcon from './InstagramIcon.astro';
 import Logo from './Logo.astro';
 import { ScrollProgress } from './ui/scroll-progress';
@@ -69,9 +68,6 @@ const homeHref = localePath(locale, '/');
       >
         <TikTokIcon class="h-[18px] w-[18px]" />
       </a>
-      <div class="hidden lg:block">
-        <BookingTrigger client:media="(min-width: 1024px)" variant="header" label={ui.nav.book} />
-      </div>
     </div>
   </div>
 </header>

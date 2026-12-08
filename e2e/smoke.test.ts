@@ -65,6 +65,7 @@ test.describe('Homepage', () => {
   }) => {
     await page.goto('/');
     await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('header').getByRole('button', { name: /termin/i })).toHaveCount(0);
     await expect(page.locator('header a[href*="instagram.com"]')).toHaveCount(1);
     await expect(page.locator('header a[href*="tiktok.com"]')).toHaveCount(1);
     await expect(page.locator('header a[href$="#oeffnungszeiten"]')).toHaveCount(0);
@@ -165,6 +166,8 @@ test.describe('Homepage', () => {
     const closingContactBar = closingBand.getByTestId('closing-contact-bar');
     await expect(closingContactBar).toBeVisible();
     const contactChannels = closingContactBar.getByTestId('closing-contact-channels');
+    await expect(contactChannels.locator('a[href^="tel:"]')).toBeVisible();
+    await expect(contactChannels.locator('a[href^="mailto:"]')).toBeVisible();
     await expect(contactChannels.locator('a[href^="https://wa.me/"]')).toContainText('WhatsApp');
     await expect(contactChannels.locator('a[href*="tiktok.com"]')).toContainText('TikTok');
     await expect(contactChannels.locator('a[href*="instagram.com"]')).toContainText('Instagram');
@@ -1723,7 +1726,7 @@ test.describe('SEO, responsive viewports and full-height drawers', () => {
     const mobileDockLabels = await mobilePage
       .locator('[data-mobile-dock] > *')
       .evaluateAll((els) => els.map((el) => el.textContent?.trim() ?? ''));
-    expect(mobileDockLabels).toEqual(['Preise', 'Barbers', 'Termin', 'Standort', 'Über uns']);
+    expect(mobileDockLabels).toEqual(['Preise', 'Barbers', 'Standort', 'Über uns']);
 
     const hasHorizontalOverflow = await mobilePage.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth

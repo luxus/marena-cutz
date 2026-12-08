@@ -7,7 +7,9 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import HeroBookingButton from '../components/HeroBookingButton.svelte';
 import InstagramIcon from '../components/InstagramIcon.astro';
+import MailIcon from '../components/MailIcon.astro';
 import ParkingDrawer from '../components/ParkingDrawer.svelte';
+import PhoneIcon from '../components/PhoneIcon.astro';
 import Prices from '../components/Prices.astro';
 import StickyMobileNav from '../components/StickyMobileNav.astro';
 import StudioLocation from '../components/StudioLocation.astro';
@@ -151,6 +153,22 @@ const whatsappHref = `https://wa.me/${settings.phone.replace(/\D/g, '')}`;
               {copy.contactHeading}
             </p>
             <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a
+                href={`tel:${settings.phone}`}
+                class="inline-flex items-center gap-2 text-sm font-medium tabular-nums text-on-surface transition-colors hover:text-accent"
+                {...siteConfigEdit?.phone}
+              >
+                <PhoneIcon class="h-4 w-4 shrink-0 text-accent" />
+                <span>{settings.phone}</span>
+              </a>
+              <a
+                href={`mailto:${settings.email}`}
+                class="inline-flex items-center gap-2 text-sm font-medium text-on-surface transition-colors hover:text-accent"
+                {...siteConfigEdit?.email}
+              >
+                <MailIcon class="h-4 w-4 shrink-0 text-accent" />
+                <span>{settings.email}</span>
+              </a>
               <a
                 href={whatsappHref}
                 target="_blank"
