@@ -788,7 +788,7 @@
         "data": {
           "name": "Eros",
           "position": "Barber",
-          "chair_accent": "orange",
+          "chair_accent": "pink",
           "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros bringt frische Energie und moderne Technik in jeden Cut. Spezialisiert auf präzise Haarschnitte und stylische Looks.",
@@ -835,7 +835,7 @@
         "data": {
           "name": "Eros",
           "position": "Barber",
-          "chair_accent": "orange",
+          "chair_accent": "pink",
           "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros brings fresh energy and modern technique to every session. Specialized in clean haircuts and sharp contemporary styles.",
@@ -882,7 +882,7 @@
         "data": {
           "name": "Eros",
           "position": "Barber",
-          "chair_accent": "orange",
+          "chair_accent": "pink",
           "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros apporte une énergie fraîche et des techniques modernes à chaque coupe. Spécialiste des looks actuels.",
@@ -929,7 +929,7 @@
         "data": {
           "name": "Eros",
           "position": "Barber",
-          "chair_accent": "orange",
+          "chair_accent": "pink",
           "staff_id": "kg807exysq8ze1p9",
           "sort_order": 2,
           "bio": "Eros porta energia fresca e tecniche moderne in ogni sessione, specializzato in look contemporanei e tagli curati.",
@@ -975,7 +975,7 @@
         "data": {
           "name": "Sean",
           "position": "Barber",
-          "chair_accent": "pink",
+          "chair_accent": "orange",
           "sort_order": 3,
           "bio": "Sean ist ein leidenschaftlicher Barber, der sich auf saubere Übergänge und moderne Stylings spezialisiert hat.",
           "fallback_image": "/images/sean.webp",

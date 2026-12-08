@@ -1,7 +1,7 @@
 import { createLocalStorage, createPreference } from '@ui-sdk/core';
 
 export interface ThemeMeta {
-  id: 'pale' | 'studio';
+  id: 'pale' | 'soft' | 'studio';
   label: string;
   swatch: string;
   metaDark: string;
@@ -17,6 +17,13 @@ export const THEMES: readonly ThemeMeta[] = [
     metaLight: '#f5f3f0',
   },
   {
+    id: 'soft',
+    label: 'Soft',
+    swatch: '#c4957a',
+    metaDark: '#141415',
+    metaLight: '#f3f3f1',
+  },
+  {
     id: 'studio',
     label: 'Studio',
     swatch: '#ff6b2c',
@@ -29,7 +36,7 @@ export type ThemeName = (typeof THEMES)[number]['id'];
 export type ThemeMode = 'dark' | 'light';
 export type LogoAccent = 'teal' | 'orange';
 
-export const VALID_THEMES = ['pale', 'studio'] as const;
+export const VALID_THEMES = ['pale', 'soft', 'studio'] as const;
 export const VALID_MODES = ['dark', 'light'] as const;
 export const VALID_LOGO_ACCENTS = ['teal', 'orange'] as const;
 

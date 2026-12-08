@@ -41,7 +41,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Theme Tokens: Pale Dark (Default) & Light, plus Studio Obsidian & Paper
+   Theme Tokens: Pale (Default), Soft & Studio Obsidian & Paper (Dark & Light)
    -------------------------------------------------------------------------- */
 :root {
   --font-display: 'Hubot Sans', ui-sans-serif, system-ui, sans-serif;
@@ -97,6 +97,45 @@ html,
     rgba(19, 19, 19, 0.96) 0%,
     rgba(19, 19, 19, 0.78) 46%,
     rgba(19, 19, 19, 0.26) 78%,
+    transparent 100%
+  );
+}
+
+[data-theme="soft"][data-mode="dark"] {
+  color-scheme: dark;
+  --color-background: #141415;
+  --color-surface: #1b1b1c;
+  --color-surface-subtle: #232325;
+  --color-surface-ink: #0f0f10;
+  --color-on-surface: #d8d6d4;
+  --color-on-surface-variant: #a3a19e;
+  --color-primary: #c4957a;
+  --color-on-primary: #181310;
+  --color-accent: #c4957a;
+  --color-on-accent: #181310;
+  --color-accent-soft: #242120;
+  --color-chair-teal: #84a9a6;
+  --color-chair-pink: #b88fa1;
+  --color-chair-orange: #c4957a;
+  --color-status-open: #7aa88f;
+  --color-outline: #555452;
+  --color-outline-variant: #2b2b2d;
+  --color-error: #d99b94;
+  --color-on-error: #380b09;
+
+  --hero-veil: rgba(20, 20, 21, 0.34);
+  --hero-scrim-top: linear-gradient(
+    to bottom,
+    rgba(20, 20, 21, 0.94) 0%,
+    rgba(20, 20, 21, 0.74) 44%,
+    rgba(20, 20, 21, 0.28) 76%,
+    transparent 100%
+  );
+  --hero-scrim-bottom: linear-gradient(
+    to top,
+    rgba(20, 20, 21, 0.96) 0%,
+    rgba(20, 20, 21, 0.78) 46%,
+    rgba(20, 20, 21, 0.26) 78%,
     transparent 100%
   );
 }
@@ -216,6 +255,46 @@ html,
     rgba(245, 243, 240, 0.96) 0%,
     rgba(245, 243, 240, 0.82) 48%,
     rgba(245, 243, 240, 0.2) 82%,
+    transparent 100%
+  );
+}
+
+[data-theme="soft"][data-mode="light"] {
+  color-scheme: light;
+  --color-background: #f3f3f1;
+  --color-surface: #f9f9f7;
+  --color-surface-subtle: #e7e7e4;
+  --color-surface-ink: #18181a;
+  --color-on-surface: #262628;
+  --color-on-surface-variant: #57575a;
+  --color-primary: #262628;
+  --color-on-primary: #f3f3f1;
+  --color-accent: #985b3f;
+  --color-accent-hover: #7f4b33;
+  --color-on-accent: #fafaf8;
+  --color-accent-soft: #ede6e2;
+  --color-chair-teal: #457370;
+  --color-chair-pink: #8c566d;
+  --color-chair-orange: #985b3f;
+  --color-status-open: #376f52;
+  --color-outline: #b4b4b0;
+  --color-outline-variant: #d8d8d4;
+  --color-error: #a63d35;
+  --color-on-error: #fafaf8;
+
+  --hero-veil: transparent;
+  --hero-scrim-top: linear-gradient(
+    to bottom,
+    rgba(243, 243, 241, 0.94) 0%,
+    rgba(243, 243, 241, 0.65) 48%,
+    rgba(243, 243, 241, 0.22) 78%,
+    transparent 100%
+  );
+  --hero-scrim-bottom: linear-gradient(
+    to top,
+    rgba(243, 243, 241, 0.96) 0%,
+    rgba(243, 243, 241, 0.82) 48%,
+    rgba(243, 243, 241, 0.2) 82%,
     transparent 100%
   );
 }

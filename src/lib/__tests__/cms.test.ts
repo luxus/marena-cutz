@@ -84,7 +84,9 @@ describe('cms helpers', () => {
 
   it('normalizes legacy tangerine accent safely', () => {
     expect(normalizeChairAccent('tangerine', 'Angelo', 1)).toBe('teal');
-    expect(normalizeChairAccent('orange', 'Eros', 2)).toBe('orange');
+    expect(normalizeChairAccent('orange', 'Eros', 2)).toBe('pink');
+    expect(normalizeChairAccent(undefined, 'Eros', 2)).toBe('pink');
+    expect(normalizeChairAccent('orange', 'Sean', 3)).toBe('orange');
     expect(normalizeChairAccent('pink', 'Sean', 3)).toBe('pink');
   });
 
@@ -122,7 +124,7 @@ describe('cms helpers', () => {
       {
         slug: 'eros',
         name: 'Eros',
-        chairAccent: 'orange',
+        chairAccent: 'pink',
         services: [
           {
             serviceId: 'svc-e-cut',
@@ -151,7 +153,7 @@ describe('cms helpers', () => {
     expect(merged[0].durationLabel).toBe('30 min');
     expect(merged[0].offers.map((o) => [o.barberSlug, o.price, o.chairAccent])).toEqual([
       ['angelo', '45 CHF', 'teal'],
-      ['eros', '35 CHF', 'orange'],
+      ['eros', '35 CHF', 'pink'],
     ]);
     expect(merged[0].description).toContain('Präziser Haarschnitt');
     expect(merged[0].videoUrl).toBe('/videos/service-schnitt.mp4');

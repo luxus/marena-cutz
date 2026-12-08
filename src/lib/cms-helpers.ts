@@ -165,7 +165,7 @@ export function resolveHeroImages(
 export function inferChairAccent(name: string, order: number): ChairAccent {
   const lower = name.toLowerCase();
   if (lower.includes('angelo')) return 'teal';
-  if (lower.includes('eros')) return 'orange';
+  if (lower.includes('eros')) return 'pink';
   const accents: ChairAccent[] = ['teal', 'orange', 'pink'];
   return accents[Math.abs(order - 1) % accents.length] ?? 'teal';
 }
@@ -175,6 +175,8 @@ export function normalizeChairAccent(
   name: string,
   order: number
 ): ChairAccent {
+  // Production D1 still holds legacy chair_accent="orange" for Eros; override to pink.
+  if (name.toLowerCase().includes('eros') && raw === 'orange') return 'pink';
   if (raw === 'orange' || raw === 'teal' || raw === 'pink') return raw;
   return inferChairAccent(name, order);
 }

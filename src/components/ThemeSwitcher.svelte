@@ -39,6 +39,7 @@
     logoAccentAria = 'Logo-Farbe wählen',
     studioLabel = 'Studio',
     paleLabel = 'Pale',
+    softLabel = 'Soft',
   }: {
     toLightLabel?: string;
     toDarkLabel?: string;
@@ -47,6 +48,7 @@
     logoAccentAria?: string;
     studioLabel?: string;
     paleLabel?: string;
+    softLabel?: string;
   } = $props();
 
   const themeState = usePreference(themePreference);
@@ -67,6 +69,7 @@
 
   const themeLabels = $derived<Record<ThemeName, string>>({
     pale: paleLabel,
+    soft: softLabel,
     studio: studioLabel,
   });
 
@@ -108,7 +111,7 @@
   }
 
   function selectTheme(next: string | null) {
-    if (next !== 'studio' && next !== 'pale') return;
+    if (next !== 'studio' && next !== 'pale' && next !== 'soft') return;
     if (next === activeTheme) return;
     withTransition(() => {
       themePreference.set(next);

@@ -363,8 +363,8 @@
     const explicit = barberAccents[key];
     if (explicit) return explicit;
     const lower = `${key} ${displayName.toLowerCase()}`;
-    if (lower.includes('eros')) return 'orange';
-    if (lower.includes('pink')) return 'pink';
+    if (lower.includes('eros') || lower.includes('pink')) return 'pink';
+    if (lower.includes('orange')) return 'orange';
     return 'teal';
   }
 

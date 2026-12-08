@@ -80,6 +80,7 @@ export interface UiStrings {
     logoAccentAria: string;
     studioLabel: string;
     paleLabel: string;
+    softLabel: string;
   };
   hero: {
     scrollToPrices: string;
@@ -256,6 +257,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       logoAccentAria: 'Logo-Farbe wählen',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
+      softLabel: 'Soft',
     },
     hero: {
       scrollToPrices: 'Preise ansehen',
@@ -442,6 +444,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       logoAccentAria: 'Choose logo color',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
+      softLabel: 'Soft',
     },
     hero: {
       scrollToPrices: 'View prices',
@@ -624,6 +627,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       logoAccentAria: 'Choisir la couleur du logo',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
+      softLabel: 'Soft',
     },
     hero: {
       scrollToPrices: 'Voir les tarifs',
@@ -813,6 +817,7 @@ const UI_STRINGS: Record<SiteLocale, UiStrings> = {
       logoAccentAria: 'Scegli il colore del logo',
       studioLabel: 'Studio',
       paleLabel: 'Pale',
+      softLabel: 'Soft',
     },
     hero: {
       scrollToPrices: 'Vedi i prezzi',

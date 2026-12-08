@@ -214,11 +214,11 @@ test.describe('Homepage', () => {
     await expect(haarschnittChips).toHaveCount(2);
     await expect(haarschnittChips.nth(0)).toHaveAttribute('data-chair-accent', 'teal');
     await expect(haarschnittChips.nth(0)).toHaveClass(/text-chair-teal/);
-    await expect(haarschnittChips.nth(1)).toHaveAttribute('data-chair-accent', 'orange');
-    await expect(haarschnittChips.nth(1)).toHaveClass(/text-chair-orange/);
-    await expect(haarschnittChips.locator('span.bg-chair-teal, span.bg-chair-orange')).toHaveCount(
-      0
-    );
+    await expect(haarschnittChips.nth(1)).toHaveAttribute('data-chair-accent', 'pink');
+    await expect(haarschnittChips.nth(1)).toHaveClass(/text-chair-pink/);
+    await expect(
+      haarschnittChips.locator('span.bg-chair-teal, span.bg-chair-pink, span.bg-chair-orange')
+    ).toHaveCount(0);
     await expect(preiseSection.getByTestId('price-row-detail')).toHaveCount(0);
 
     const collapsedTitleSize = await haarschnittRow
@@ -363,6 +363,7 @@ test.describe('Homepage', () => {
 
     const scrollProgress = page.getByTestId('scroll-progress');
     await expect(scrollProgress).toBeAttached();
+    await expect(scrollProgress).not.toHaveClass(/via-chair-pink/);
     const readScaleX = () =>
       scrollProgress.evaluate((el) => el.getBoundingClientRect().width / window.innerWidth);
     await expect(async () => {
@@ -712,8 +713,8 @@ test.describe('Booking and parking drawers', () => {
     await expect(drawer.locator('#booking-service-select')).toHaveCount(0);
     await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Eros');
     await expect(
-      drawer.getByTestId('drawer-selected-barber').locator('[data-chair-accent="orange"]')
-    ).toHaveClass(/bg-chair-orange/);
+      drawer.getByTestId('drawer-selected-barber').locator('[data-chair-accent="pink"]')
+    ).toHaveClass(/bg-chair-pink/);
     await expect(drawer.getByTestId('booking-service-picker')).toBeVisible();
     const erosHaarschnittOption = drawer
       .getByTestId('drawer-service-option')
@@ -764,8 +765,8 @@ test.describe('Booking and parking drawers', () => {
       drawer.getByTestId('drawer-barber-angelo').locator('[data-chair-accent="teal"]')
     ).toHaveClass(/bg-chair-teal/);
     await expect(
-      drawer.getByTestId('drawer-barber-eros').locator('[data-chair-accent="orange"]')
-    ).toHaveClass(/bg-chair-orange/);
+      drawer.getByTestId('drawer-barber-eros').locator('[data-chair-accent="pink"]')
+    ).toHaveClass(/bg-chair-pink/);
     await drawer.getByTestId('drawer-barber-any').click();
     await expect(drawer.getByTestId('drawer-selected-barber')).toContainText('Beliebiger Barber');
     await drawer
@@ -1526,6 +1527,30 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     expect(bodyFontInPale).toContain('Space Grotesk');
     expect(headingFontInPale).toContain('Space Grotesk');
 
+    const softBtn = page.getByTestId('theme-option-soft');
+    await softBtn.scrollIntoViewIfNeeded();
+    await softBtn.click();
+
+    await expect(html).toHaveAttribute('data-theme', 'soft');
+    await expect(body).toHaveCSS('background-color', 'rgb(20, 20, 21)');
+    await expect(headerLogoTint).toHaveCSS('background-color', 'rgb(132, 169, 166)');
+
+    await page.reload();
+    await expect(html).toHaveAttribute('data-theme', 'soft');
+    await expect(body).toHaveCSS('background-color', 'rgb(20, 20, 21)');
+
+    const modeBtn = page.getByTestId('mode-switcher');
+    await modeBtn.scrollIntoViewIfNeeded();
+    await expect(async () => {
+      if ((await html.getAttribute('data-mode')) !== 'light') {
+        await modeBtn.click();
+      }
+      await expect(html).toHaveAttribute('data-mode', 'light', { timeout: 500 });
+    }).toPass();
+    await expect(body).toHaveCSS('background-color', 'rgb(243, 243, 241)');
+    await modeBtn.click();
+    await expect(html).toHaveAttribute('data-mode', 'dark');
+
     const studioBtn = page.getByTestId('theme-option-studio');
     await studioBtn.scrollIntoViewIfNeeded();
     await studioBtn.click();
@@ -1559,7 +1584,6 @@ test.describe('Dark/Light toggle and hero image swap', () => {
     await expect(body).toHaveCSS('background-color', 'rgb(11, 11, 12)');
     await expect(page.locator('head link[data-font-sheet="overpass"]')).toHaveCount(1);
 
-    const modeBtn = page.getByTestId('mode-switcher');
     await modeBtn.scrollIntoViewIfNeeded();
     await expect(async () => {
       if ((await html.getAttribute('data-mode')) !== 'light') {
